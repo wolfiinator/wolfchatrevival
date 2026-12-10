@@ -958,6 +958,53 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
   apply();
 })();
 </script>
+<style>
+/* maximize settings */
+#maxPanel{border-radius:50%;width:36px;height:36px;padding:0;align-self:flex-start;margin-top:12px}
+#panel.max{width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;border-width:0!important;max-width:none!important}
+#panel.max .scont{padding-left:max(28px,4vw);padding-right:max(28px,4vw)}
+#panel.max .sbar{flex-basis:240px}
+@media(max-width:700px){#maxPanel{display:none}}
+/* maximize animation */
+#panel{transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),border-radius .45s ease,box-shadow .45s ease}
+#panel.max{box-shadow:0 0 0 transparent}
+#panel.max .scont,#panel:not(.max) .scont{animation:scIn .45s ease}
+@keyframes scIn{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
+#maxPanel{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .15s}
+#panel.max #maxPanel{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#panel,#panel .scont,#maxPanel{transition:none!important;animation:none!important}}
+/* crop editor */
+#plvCrop{margin-top:10px;padding:10px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-radius:10px;background:rgba(0,0,0,.2)}
+#plvCrop[hidden]{display:none}
+#plvCropView{width:160px;height:160px;margin:6px auto;border:2px solid var(--glow);border-radius:14px;overflow:hidden;background:#000;cursor:grab;touch-action:none;position:relative}
+#plvCropView.drag{cursor:grabbing}
+#plvCropView img,.plv-av img,.pl-img img{object-fit:cover}
+#plvCropView img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#plvZoom{width:100%}
+/* alters on profiles */
+.alx-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px}
+.alx-h .alx-nav{display:flex;gap:4px}.alx-h button{padding:3px 9px;font-size:12px}
+.alx-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.alx-c{flex:0 0 190px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-top:3px solid var(--c,var(--bd));border-radius:10px;background:rgba(0,0,0,.2)}
+.alx-c .plv-av{width:48px;height:48px;font-size:18px}
+.alx-c b{font-weight:normal;font-size:13px;word-break:break-word}.alx-c small{font-size:10px;opacity:.75;word-break:break-word}
+.alx-c .alx-top{display:flex;gap:8px;align-items:center}
+.plv-vis{font-size:9px;opacity:.8;margin-left:6px}
+/* plurality tab */
+#tab-plurality .g2 input[type=color]{height:34px;padding:2px}
+.plv-now{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-radius:10px;background:rgba(0,0,0,.2)}
+.plv-av{flex:none;width:56px;height:56px;border-radius:12px;border:2px solid var(--c,var(--bd));background:rgba(127,127,127,.12);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.plv-av img{width:100%;height:100%;object-fit:cover;display:block}
+.plv-tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.plv-tx b{font-weight:normal;font-size:14px;word-break:break-word}.plv-tx small{opacity:.7;font-size:10px;word-break:break-word}
+.plv-card{display:flex;gap:12px;align-items:flex-start;padding:10px;margin-bottom:8px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-left:4px solid var(--c,var(--bd));border-radius:10px;background:rgba(0,0,0,.2)}
+.plv-card.fr{box-shadow:0 0 12px color-mix(in srgb,var(--c,var(--glow)) 45%,transparent)}
+.plv-card .plv-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.plv-card .plv-btns button{font-size:10px;padding:5px 8px}
+.plv-time{font-size:11px;color:var(--c,var(--tx))}
+.plv-facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10px;opacity:.85;margin-top:2px}
+.plv-empty{opacity:.6;font-size:11px;padding:6px 2px}
+</style>
 </head>
 <body>
 <div class="stars"></div>
@@ -1011,9 +1058,29 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
   </div></div>
 </div>
 
-<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>performance</small><button class="tab" data-tab="optimization">optimization</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">vape store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
+<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button><button class="tab" data-tab="plurality">plurality</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>performance</small><button class="tab" data-tab="optimization">optimization</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">vape store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="maxPanel" title="maximize / restore" aria-label="maximize settings">⛶</button><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
 
   <section class="tc" id="tab-optimization"></section>
+
+<section class="tc" id="tab-plurality">
+<details class="card" open><summary>currently fronting</summary><div class="cb2">
+<div id="plvNow"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>show fronting alter on my profile</span><button type="button" class="sw" id="plvSw" role="switch" aria-checked="false" title="toggle plurality on profile"></button></div>
+<small style="opacity:.6;display:block;margin-top:6px">alters are saved on this device. using an alter puts it in the "currently fronting" box on your profile's activity tab.</small>
+</div></details>
+<details class="card" open id="plvFormCard"><summary id="plvFormT">new alter</summary><div class="cb2">
+<div class="g2"><div><label>alter name</label><input type="text" id="plvName" maxlength="40" placeholder="e.g. luna"></div><div><label>pronouns</label><input type="text" id="plvPro" maxlength="20" placeholder="e.g. they/them"></div><div><label>role</label><input type="text" id="plvRole" maxlength="40" placeholder="e.g. protector, host, little"></div><div><label>age</label><input type="text" id="plvAge" maxlength="20" placeholder="e.g. 17 or unknown"></div><div><label>verbility</label><input type="text" id="plvVerb" maxlength="60" placeholder="e.g. semi-verbal, limited verbility"></div><div><label>pfp (https link only)</label><input type="text" id="plvPfp" maxlength="500" placeholder="https://.../pic.png"></div><div><label>status</label><input type="text" id="plvStatus" maxlength="100" placeholder="what are they up to?"></div><div><label>favorite food</label><input type="text" id="plvFood" maxlength="60" placeholder="e.g. mac and cheese"></div><div><label>favorite drink</label><input type="text" id="plvDrink" maxlength="60" placeholder="e.g. strawberry milk"></div><div><label>favorite animal</label><input type="text" id="plvAnimal" maxlength="60" placeholder="e.g. wolf"></div><div><label>favorite song / artist</label><input type="text" id="plvSong" maxlength="80" placeholder=""></div><div><label>hobbies / interests</label><input type="text" id="plvHobby" maxlength="120" placeholder="drawing, games..."></div><div><label>favorite color</label><input type="color" id="plvColor" value="#3b82f6"></div></div>
+<div class="row"><button type="button" id="plvCropBtn">✂ crop pfp</button></div>
+<div id="plvCrop" hidden><small style="opacity:.7;display:block;text-align:center">drag the picture to move it, use the slider to zoom</small><div id="plvCropView"><img alt="" referrerpolicy="no-referrer"></div><label>zoom</label><input type="range" id="plvZoom" min="1" max="4" step="0.05" value="1"><div class="row"><button type="button" id="plvCropReset">reset</button><button type="button" id="plvCropDone">done</button></div></div>
+<label>notes / description</label><textarea id="plvNotes" maxlength="600" placeholder="anything else about them..."></textarea>
+<div class="row"><button id="plvSave">save alter</button><button id="plvCancel">clear</button></div>
+</div></details>
+<details class="card" open><summary id="plvListT">my alters</summary><div class="cb2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>show an "alters" section on my profile</span><button type="button" class="sw" id="plvShow" role="switch" aria-checked="true" title="show or hide the alters section"></button></div>
+<div class="row"><button type="button" id="plvAllPriv">🔒 all private</button><button type="button" id="plvAllPub">🌐 all public</button></div>
+<small id="plvPubInfo" style="opacity:.65;display:block;margin:6px 0 10px"></small>
+<div id="plvList"></div></div></details>
+</section>
+
 
   <section class="tc" id="tab-music">
     <details class="card" open><summary>mp3 player</summary><div class="cb2">
@@ -1074,16 +1141,7 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
     <label>interests (optional)</label><input type="text" id="fInt" placeholder="music, games...">
     <label>join date</label><input type="date" id="fJoin">
 </div></details>
-<details class="card" id="plCard"><summary>plurality</summary><div class="cb2">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>show plurality on my profile</span><button type="button" class="sw" id="plSw" role="switch" aria-checked="false" title="toggle plurality"></button></div>
-    <div id="plFields" hidden>
-      <small style="opacity:.65;display:block;margin-top:8px">adds a "currently fronting" box to your profile's activity tab. the time since last update resets only when you change the alter name and save. an alter name is needed for the box to show.</small>
-      <label>alter name</label><input type="text" id="plName" maxlength="40" placeholder="alter name">
-      <label>alter pronouns</label><input type="text" id="plPro" maxlength="20" placeholder="e.g. they/them">
-      <label>alter pfp <span style="opacity:.6">(https link only)</span></label><input type="text" id="plPfp" maxlength="500" placeholder="https://.../pic.png">
-      <label>custom secondary status</label><input type="text" id="plStatus" maxlength="100" placeholder="what are they up to?">
-    </div>
-</div></details>
+
 <details class="card" open><summary>pictures</summary><div class="cb2">
     <label>profile picture (upload or link, gifs stay animated)</label><input type="file" accept="image/*" id="fPfp">
     <div class="row"><input type="text" id="fPfpUrl" placeholder="https://.../pic.png"><button id="pfpUrlBtn">use link</button></div>
@@ -1810,9 +1868,21 @@ function cleanPrivacy(p) {
   return o;
 }
 function cleanPlural(p) {
-  if (!p || typeof p !== "object") return { on: false, name: "", pronouns: "", pfp: "", status: "", ts: 0 };
+  if (!p || typeof p !== "object") return { on: false, name: "", pronouns: "", pfp: "", status: "", ts: 0, crop: { x: 50, y: 50, z: 1 } };
   const t = (k, n) => typeof p[k] === "string" ? p[k].slice(0, n) : "", u = t("pfp", 500);
-  return { on: p.on === true, name: t("name", 40), pronouns: t("pronouns", 20), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", status: t("status", 100), ts: Number.isFinite(+p.ts) && +p.ts > 0 ? +p.ts : 0 };
+  return { on: p.on === true, name: t("name", 40), pronouns: t("pronouns", 20), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", status: t("status", 100), ts: Number.isFinite(+p.ts) && +p.ts > 0 ? +p.ts : 0, crop: (() => { const c = p.crop || {}, n = (v, lo, hi, d) => Number.isFinite(+v) && v !== null ? Math.min(hi, Math.max(lo, +v)) : d; return { x: n(c.x, 0, 100, 50), y: n(c.y, 0, 100, 50), z: n(c.z, 1, 4, 1) }; })() };
+}
+function cleanAltersPub(a) {
+  if (!Array.isArray(a)) return [];
+  const hx = s => /^#[0-9a-f]{6}$/i.test(s || "") ? s : "#3b82f6", nn = (v, lo, hi, d) => Number.isFinite(+v) && v !== null && v !== undefined ? Math.min(hi, Math.max(lo, +v)) : d;
+  return a.slice(0, 30).map(x => {
+    if (!x || typeof x !== "object") return null;
+    const t = (k, n) => typeof x[k] === "string" ? x[k].slice(0, n) : "", u = t("pfp", 500), c = x.crop || {};
+    const o = { name: t("name", 40), pronouns: t("pronouns", 20), role: t("role", 40), age: t("age", 20), verbility: t("verbility", 60), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", status: t("status", 100),
+      food: t("food", 60), drink: t("drink", 60), animal: t("animal", 60), song: t("song", 80), hobby: t("hobby", 120), notes: t("notes", 600), color: hx(x.color),
+      crop: { x: nn(c.x, 0, 100, 50), y: nn(c.y, 0, 100, 50), z: nn(c.z, 1, 4, 1) } };
+    return o.name ? o : null;
+  }).filter(Boolean);
 }
 function cleanProfile(d) {
   const s = (k, n = 300) => typeof d[k] === "string" ? d[k].slice(0, n) : "";
@@ -1831,7 +1901,7 @@ function cleanProfile(d) {
     coins: d.coins === undefined ? 1000 : (Number.isFinite(+d.coins) ? Math.max(0, Math.floor(+d.coins)) : 0),
     secret: s("secret", 64), xp: Math.max(0, Math.floor(+d.xp) || 0), streak: Math.max(0, Math.floor(+d.streak) || 0), lastDay: s("lastDay", 10), gsBonus: Math.max(-1e7, Math.min(1e9, Math.floor(+d.gsBonus) || 0)), ach: Array.isArray(d.ach) ? d.ach.slice(0, 600).map(x => String(x).slice(0, 20)) : [],
     achT: d.achT && typeof d.achT === "object" ? Object.fromEntries(Object.entries(d.achT).slice(0, 600).filter(([k, v]) => /^\w{1,20}$/.test(k) && Number.isFinite(+v) && +v > 0).map(([k, v]) => [k, +v])) : {},
-    privacy: cleanPrivacy(d.privacy), plural: cleanPlural(d.plural),
+    privacy: cleanPrivacy(d.privacy), plural: cleanPlural(d.plural), altersPub: cleanAltersPub(d.altersPub),
     location: s("location", 40), birthday: s("birthday", 10), interests: s("interests", 80), nameColor: hex(s("nameColor", 7)),
     bubColor: hex(s("bubColor", 7)), bubText: hex(s("bubText", 7)), bubImg: im("bubImg"), textColor: hex(s("textColor", 7)), scrollColor: hex(s("scrollColor", 7)),
     ...(d.vape && typeof d.vape === "object" ? { vape: cleanVape(d.vape) } : {}),
@@ -1929,10 +1999,7 @@ function hydrate() {
   $("fJoin").value = (me.joinDate || "").slice(0, 10); $("fColor").value = me.color; $("fBg").value = me.bg;
   $("fBubColor").value = me.bubColor || "#1e3a8a"; $("fBubText").value = me.bubText || "#c7d2fe"; $("fTextColor").value = me.textColor || "#c7d2fe"; ["fBubColor", "fBubText", "fTextColor"].forEach(i => delete $(i).dataset.t);
   $("fScrollColor").value = me.scrollColor || "#3b82f6"; delete $("fScrollColor").dataset.t; delete $("fScrollClear").dataset.c;
-  try { const pl = cleanPlural(me.plural); $("plName").value = pl.name; $("plPro").value = pl.pronouns; $("plPfp").value = pl.pfp; $("plStatus").value = pl.status; plSet(pl.on); } catch {}
 }
-function plSet(on) { const b = $("plSw"); b.classList.toggle("on", !!on); b.setAttribute("aria-checked", !!on); $("plFields").hidden = !on; }
-$("plSw").onclick = () => plSet(!$("plSw").classList.contains("on"));
 
 function cropImage(src, w, h) {
   return new Promise(res => {
@@ -3510,13 +3577,6 @@ $("saveProfile").onclick = async () => {
     scrollColor: $("fScrollClear").dataset.c ? "" : $("fScrollColor").dataset.t ? $("fScrollColor").value : (me.scrollColor || ""),
     joinDate: $("fJoin").value ? new Date($("fJoin").value).toISOString() : me.joinDate
   });
-  { // plurality: https-only pfp, and the "last update" clock resets only when the name changes
-    const o = cleanPlural(me.plural), rawPfp = v("plPfp"), pfp = /^https:\/\/\S+$/i.test(rawPfp) ? rawPfp.slice(0, 500) : "";
-    if (rawPfp && !pfp) toast("alter pfp has to be an https link", 3500);
-    const n = { on: $("plSw").classList.contains("on"), name: v("plName").slice(0, 40), pronouns: v("plPro").slice(0, 20), pfp, status: v("plStatus").slice(0, 100) };
-    n.ts = (!o.ts || o.name !== n.name) ? Date.now() : o.ts;
-    me.plural = n; $("plPfp").value = pfp;
-  }
   await pushProfile(); toast("profile saved ✅"); try { window.__wcChk?.(); } catch {}
 };
 
@@ -5493,7 +5553,7 @@ const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"
   const ago=t=>{const s=Math.max(0,(Date.now()-t)/1e3);if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago"};
   const box=document.createElement("div");box.className="rev plur";
   const im=document.createElement("div");im.className="pl-img";
-  if(pl.pfp){const i=document.createElement("img");i.alt="";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();im.textContent=[...pl.name][0].toUpperCase()};i.src=pl.pfp;im.append(i)}else im.textContent=[...pl.name][0].toUpperCase();
+  if(pl.pfp){const i=document.createElement("img");i.alt="";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();im.textContent=[...pl.name][0].toUpperCase()};i.src=pl.pfp;try{window.__plvCrop&&window.__plvCrop(i,pl.crop)}catch{}im.append(i)}else im.textContent=[...pl.name][0].toUpperCase();
   const tx=document.createElement("div");tx.className="pl-txt";
   const add=(c,t)=>{const e=document.createElement("div");e.className=c;e.textContent=t;tx.append(e);return e};
   add("pl-lbl","currently fronting:");
@@ -5502,6 +5562,118 @@ const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"
   if(pl.ts)add("pl-up","time since last update: "+ago(pl.ts));
   box.append(im,tx);
   const first=$("pBody").firstElementChild;if(first&&first.classList.contains("rev"))first.after(box);else $("pBody").prepend(box)};
+
+/* ---- plurality tab: create, save and use alters, with time tracking ---- */
+(function(){
+const K=()=>"wc_alters_"+me.name;
+let S={alters:[],front:null,show:true},loadedFor=null,editId=null;
+const load=()=>{if(loadedFor===me.name)return;loadedFor=me.name;try{const d=JSON.parse(localStorage.getItem(K())||"{}");S={alters:Array.isArray(d.alters)?d.alters:[],front:d.front&&d.front.id?d.front:null,show:d.show!==false}}catch{S={alters:[],front:null,show:true}}};
+const save=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch{toast("couldn't save alters (storage full?)",3000)}};
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!=="")e.textContent=x;return e};
+const FIELDS=[["name","plvName",40],["pronouns","plvPro",20],["role","plvRole",40],["age","plvAge",20],["verbility","plvVerb",60],["pfp","plvPfp",500],["status","plvStatus",100],["food","plvFood",60],["drink","plvDrink",60],["animal","plvAnimal",60],["song","plvSong",80],["hobby","plvHobby",120],["notes","plvNotes",600]];
+const hexOk=s=>/^#[0-9a-f]{6}$/i.test(s||"");
+const find=id=>S.alters.find(a=>a.id===id);
+const live=a=>(a.total||0)+(S.front&&S.front.id===a.id?Date.now()-S.front.since:0);
+function dur(ms){let s=Math.floor(Math.max(0,ms)/1000);const d=Math.floor(s/86400);s-=d*86400;const hh=Math.floor(s/3600);s-=hh*3600;const m=Math.floor(s/60);s-=m*60;
+  return d?`${d}d ${hh}h ${m}m`:hh?`${hh}h ${m}m ${s}s`:m?`${m}m ${s}s`:`${s}s`}
+const ago=t=>{if(!t)return"never";const s=(Date.now()-t)/1e3;if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+"m ago";const hh=Math.floor(m/60);if(hh<24)return hh+"h ago";return Math.floor(hh/24)+"d ago"};
+const DC={x:50,y:50,z:1};let cur={...DC};
+const cl=(v,lo,hi,d)=>Number.isFinite(+v)&&v!==null&&v!==undefined?Math.min(hi,Math.max(lo,+v)):d;
+function applyCrop(img,c){c=c||{};const x=cl(c.x,0,100,50),y=cl(c.y,0,100,50),z=cl(c.z,1,4,1);
+  img.style.objectPosition=x+"% "+y+"%";img.style.transformOrigin=x+"% "+y+"%";img.style.transform=z>1?"scale("+z+")":""}
+window.__plvCrop=applyCrop;
+function avatar(a){const d=h("div","plv-av");d.style.setProperty("--c",hexOk(a.color)?a.color:"var(--bd)");
+  const ini=[...(a.name||"?")][0].toUpperCase();
+  if(a.pfp&&/^https:\/\/\S+$/i.test(a.pfp)){const i=document.createElement("img");i.alt="";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();d.textContent=ini};i.src=a.pfp;applyCrop(i,a.crop);d.append(i)}else d.textContent=ini;return d}
+async function syncPub(){me.altersPub=cleanAltersPub(S.show===false?[]:S.alters.filter(a=>a.pub).map(a=>({name:a.name,pronouns:a.pronouns,role:a.role,age:a.age,verbility:a.verbility,pfp:a.pfp,status:a.status,food:a.food,drink:a.drink,animal:a.animal,song:a.song,hobby:a.hobby,notes:a.notes,color:a.color,crop:a.crop})));await pushProfile()}
+function closeSession(){if(!S.front)return;const a=find(S.front.id);if(a){a.total=(a.total||0)+(Date.now()-S.front.since);a.last=Date.now()}S.front=null}
+async function useAlter(id){const a=find(id);if(!a)return;closeSession();const now=Date.now();
+  S.front={id,since:now};a.sessions=(a.sessions||0)+1;a.last=now;
+  me.plural={on:true,name:a.name.slice(0,40),pronouns:(a.pronouns||"").slice(0,20),pfp:/^https:\/\/\S+$/i.test(a.pfp||"")?a.pfp:"",status:(a.status||"").slice(0,100),ts:now,crop:{...DC,...(a.crop||{})}};
+  save();render();await pushProfile();toast(a.name+" is now fronting ✅")}
+async function stopFront(){closeSession();me.plural={...cleanPlural(me.plural),on:false};save();render();await pushProfile();toast("stopped fronting")}
+function fillForm(a){a=a||{};FIELDS.forEach(([k,id])=>{$(id).value=a[k]||""});$("plvColor").value=hexOk(a.color)?a.color:"#3b82f6";cur={...DC,...(a.crop||{})};$("plvCrop").hidden=true}
+function startEdit(id){editId=id;const a=find(id);fillForm(a);$("plvFormT").textContent="edit alter: "+a.name;$("plvCancel").textContent="cancel";$("plvFormCard").open=true;$("plvFormCard").scrollIntoView({behavior:"smooth",block:"start"})}
+function clearForm(){editId=null;fillForm(null);$("plvFormT").textContent="new alter";$("plvCancel").textContent="clear"}
+function saveAlter(){const o={};FIELDS.forEach(([k,id,n])=>{o[k]=$(id).value.trim().slice(0,n)});
+  if(!o.name)return toast("give the alter a name",2500);
+  if(o.pfp&&!/^https:\/\/\S+$/i.test(o.pfp)){toast("pfp has to be an https link",3000);o.pfp=""}
+  o.color=$("plvColor").value;o.crop=o.pfp?{x:cl(cur.x,0,100,50),y:cl(cur.y,0,100,50),z:cl(cur.z,1,4,1)}:{...DC};
+  let a=editId&&find(editId);
+  if(a){Object.assign(a,o)}else{a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),total:0,sessions:0,last:0,...o};S.alters.push(a)}
+  save();
+  // keep the profile box in sync if this is the alter currently fronting
+  if(S.front&&S.front.id===a.id){me.plural={...cleanPlural(me.plural),name:a.name,pronouns:a.pronouns,pfp:/^https:\/\/\S+$/i.test(a.pfp)?a.pfp:"",status:a.status,crop:{...DC,...(a.crop||{})}};pushProfile()}
+  toast("alter saved ✅");clearForm();render();syncPub()}
+function delAlter(id){const a=find(id);if(!a||!confirm("delete "+a.name+"? their time stats are lost."))return;
+  if(S.front&&S.front.id===id)S.front=null;S.alters=S.alters.filter(x=>x.id!==id);if(editId===id)clearForm();save();render();syncPub()}
+function render(){load();
+  const now=$("plvNow");now.replaceChildren();
+  const f=S.front&&find(S.front.id);
+  if(f){const box=h("div","plv-now");box.style.setProperty("--c",hexOk(f.color)?f.color:"var(--bd)");box.append(avatar(f));
+    const tx=h("div","plv-tx");tx.append(h("small","","currently fronting"));const nm=h("b","",f.name);if(f.pronouns)nm.append(h("small","","  ("+f.pronouns+")"));tx.append(nm);
+    if(f.status)tx.append(h("small","","\u201c"+f.status+"\u201d"));
+    const t=h("small","plv-time");t.dataset.live="since";t.textContent="this session: "+dur(Date.now()-S.front.since);tx.append(t);box.append(tx);
+    const sb=h("button","","stop fronting");sb.onclick=stopFront;box.append(sb);now.append(box)}
+  else now.append(h("div","plv-empty","nobody is fronting right now. pick an alter below and press \"front\"."));
+  const ps=$("plvShow");ps.classList.toggle("on",S.show!==false);ps.setAttribute("aria-checked",S.show!==false);
+  const np=S.alters.filter(a=>a.pub).length;$("plvPubInfo").textContent=S.alters.length?(S.show===false?"profile section hidden · nothing is shown to others":np+" of "+S.alters.length+" alters are public. new alters start private."):"";
+  const on=!!cleanPlural(me.plural).on,sw=$("plvSw");sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on);
+  const L=$("plvList");L.replaceChildren();$("plvListT").textContent="my alters ("+S.alters.length+")";
+  if(!S.alters.length)L.append(h("div","plv-empty","no alters yet. add one above."));
+  [...S.alters].sort((x,y)=>(live(y)-live(x))).forEach(a=>{
+    const c=h("div","plv-card"+(f&&f.id===a.id?" fr":""));c.style.setProperty("--c",hexOk(a.color)?a.color:"var(--bd)");c.append(avatar(a));
+    const tx=h("div","plv-tx");const nm=h("b","",a.name);if(a.pronouns)nm.append(h("small","","  ("+a.pronouns+")"));tx.append(nm);
+    if(a.role)tx.append(h("small","",a.role+(a.age?" · age "+a.age:"")));else if(a.age)tx.append(h("small","","age "+a.age));
+    if(a.verbility)tx.append(h("small","","🗣 verbility: "+a.verbility));
+    if(a.status)tx.append(h("small","","\u201c"+a.status+"\u201d"));
+    const tm=h("div","plv-time");tm.dataset.live="total";tm.dataset.id=a.id;tm.textContent="time fronted: "+dur(live(a));tx.append(tm);
+    tx.append(h("small","","sessions: "+(a.sessions||0)+" · last: "+(f&&f.id===a.id?"now":ago(a.last))));
+    const facts=h("div","plv-facts");
+    [["🎨",null],["🍕",a.food],["🥤",a.drink],["🐾",a.animal],["🎵",a.song],["✨",a.hobby]].forEach(([i,v])=>{
+      if(i==="🎨"){const s=h("span","","🎨 "+(a.color||""));s.style.color=a.color;if(hexOk(a.color))facts.append(s)}else if(v)facts.append(h("span","",i+" "+v))});
+    if(facts.childNodes.length)tx.append(facts);
+    if(a.notes)tx.append(h("small","",a.notes));
+    nm.append(h("span","plv-vis",a.pub?"🌐 public":"🔒 private"));
+    const bt=h("div","plv-btns");
+    const fb=h("button","",f&&f.id===a.id?"fronting ✓":"front");fb.disabled=!!(f&&f.id===a.id);fb.onclick=()=>useAlter(a.id);
+    const eb=h("button","","edit");eb.onclick=()=>startEdit(a.id);
+    const db=h("button","","delete");db.onclick=()=>delAlter(a.id);
+    const vb=h("button","",a.pub?"make private":"make public");vb.onclick=()=>{a.pub=!a.pub;save();render();syncPub()};
+    bt.append(fb,eb,vb,db);tx.append(bt);c.append(tx);L.append(c)})}
+const cv=$("plvCropView"),ci=cv.querySelector("img");
+const paintCrop=()=>{applyCrop(ci,cur);$("plvZoom").value=cur.z};
+const loadCropImg=()=>{const u=$("plvPfp").value.trim();if(/^https:\/\/\S+$/i.test(u)){if(ci.src!==u)ci.src=u;return true}return false};
+$("plvCropBtn").onclick=()=>{const box=$("plvCrop");if(!box.hidden){box.hidden=true;return}
+  if(!loadCropImg())return toast("add an https pfp link first",2500);box.hidden=false;paintCrop()};
+$("plvPfp").addEventListener("change",()=>{cur={...DC};if(!$("plvCrop").hidden){if(loadCropImg())paintCrop();else $("plvCrop").hidden=true}});
+$("plvZoom").oninput=e=>{cur.z=+e.target.value;paintCrop()};
+$("plvCropReset").onclick=()=>{cur={...DC};paintCrop()};
+$("plvCropDone").onclick=()=>{$("plvCrop").hidden=true};
+let dg=null;
+cv.addEventListener("pointerdown",e=>{dg={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add("drag")});
+cv.addEventListener("pointermove",e=>{if(!dg)return;const s=cv.clientWidth||160,k=100/(s*Math.max(cur.z-1,.5));
+  cur.x=cl(cur.x-(e.clientX-dg.x)*k,0,100,50);cur.y=cl(cur.y-(e.clientY-dg.y)*k,0,100,50);dg={x:e.clientX,y:e.clientY};paintCrop()});
+const endDrag=()=>{dg=null;cv.classList.remove("drag")};
+cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
+$("plvShow").onclick=()=>{load();S.show=S.show===false;save();render();syncPub()};
+$("plvAllPriv").onclick=()=>{load();S.alters.forEach(a=>a.pub=false);save();render();syncPub();toast("all alters are private 🔒")};
+$("plvAllPub").onclick=()=>{load();if(!S.alters.length)return;if(!confirm("make every alter public on your profile?"))return;S.alters.forEach(a=>a.pub=true);save();render();syncPub();toast("all alters are public 🌐")};
+$("plvSave").onclick=saveAlter;$("plvCancel").onclick=clearForm;
+$("plvSw").onclick=async()=>{load();const p=cleanPlural(me.plural);if(!p.on&&!p.name){toast("front an alter first",2500);return}
+  me.plural={...p,on:!p.on};render();await pushProfile()};
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b&&b.dataset.tab==="plurality")render()});
+setInterval(()=>{if(!$("tab-plurality").classList.contains("active")||!$("panel").classList.contains("open"))return;
+  document.querySelectorAll("#tab-plurality [data-live]").forEach(el=>{
+    if(el.dataset.live==="since"&&S.front)el.textContent="this session: "+dur(Date.now()-S.front.since);
+    else if(el.dataset.live==="total"){const a=find(el.dataset.id);if(a)el.textContent="time fronted: "+dur(live(a))}})},1000);
+/* ---- maximize settings ---- */
+const mp=$("maxPanel"),pn=$("panel");
+const setMax=m=>{pn.classList.toggle("max",m);mp.textContent=m?"🗗":"⛶";mp.title=m?"restore size":"maximize";try{localStorage.setItem("wc_panelMax",m?1:0)}catch{}};
+mp.onclick=()=>setMax(!pn.classList.contains("max"));
+document.querySelector(".scont>.ph").addEventListener("dblclick",()=>setMax(!pn.classList.contains("max")));
+try{setMax(localStorage.getItem("wc_panelMax")==="1")}catch{}
+})();
 const fmtT=t=>new Date(t).toLocaleString([],{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const accard=(a,got,t)=>{const [,i,n,,how,,cur,goal,sec]=a,c=cur(),p=Math.min(1,c/goal);
   if(!got&&sec)return mk("div","ach lock",`<div class="ai">❓</div><div class="at"><b>secret achievement</b><small>keep exploring wolfchat to find this one.</small></div><div class="gsc">G ${gpts(a[0])}</div>`);
