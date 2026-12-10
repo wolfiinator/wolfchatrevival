@@ -5929,12 +5929,79 @@ const view=()=>sel==="all"?[...T.values()].sort((a,b)=>a.t-b.t).map(x=>x.id):(PL
 function drawPl(){const s=$("mpPl");s.replaceChildren(...[["all","all songs"],...Object.keys(PL).map(n=>[n,"💿 "+n])].map(([v,l])=>{const o=mk("option","",esc(l));o.value=v;o.selected=v===sel;return o}));$("mpRen").hidden=$("mpDel").hidden=sel==="all"}
 function drawList(){drawPl();const l=$("mpList"),ids=view();l.replaceChildren(...ids.map(id=>{const x=T.get(id),r=mk("div","frow mpr"+(cur===id?" on":""),`<img src="${x.cu||NO}" alt=""><span>${esc(x.title)}<small style="opacity:.55"> ${esc(x.artist)}</small></span>`);r.onclick=()=>play(id);
   const b=(t,ti,f)=>{const k=mk("button","",t);k.title=ti;k.onclick=e=>{e.stopPropagation();f()};r.append(k)};
+  b("✎","edit song details (name, artist, album cover)",()=>editSongMeta(id));
   if(sel==="all")b("＋","add to playlist",()=>addTo(id));
   b("✕",sel==="all"?"delete from library":"remove from playlist",()=>sel==="all"?delTrack(id):(PL[sel]=PL[sel].filter(z=>z!==id),svP(),drawList()));return r}));
   if(!ids.length)l.textContent=sel==="all"?"no music yet. add some mp3s!":"this playlist is empty. add songs from 'all songs'.";}
 function addTo(id){const n=Object.keys(PL);if(!n.length)return toast("make a playlist first");let t=n[0];if(n.length>1){const i=+prompt("add to which playlist?\n"+n.map((x,i)=>`${i+1}. ${x}`).join("\n"));if(!(i>=1&&i<=n.length))return;t=n[i-1]}
   if(!PL[t].includes(id))PL[t].push(id);svP();toast("added to "+t+" ✅")}
 async function delTrack(id){if(!confirm("delete this song from your library?"))return;if(cur===id){au.pause();au.removeAttribute("src");cur=null;paint()}const x=T.get(id);URL.revokeObjectURL(x.url);x.cu&&URL.revokeObjectURL(x.cu);T.delete(id);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==id));svP();await st("readwrite",s=>s.delete(id)).catch(()=>{});drawList()}
+/* ---- manual song metadata editor ---- */
+let metaEditorOpen=false;
+function editSongMeta(id){
+  const x=T.get(id);if(!x||metaEditorOpen)return;metaEditorOpen=true;
+  const root=mk("section","",""),head=mk("div","",""),body=mk("div","",""),foot=mk("div","","");
+  root.id="mpMetaEditor";
+  root.style.cssText="position:fixed;right:18px;bottom:18px;z-index:99999;width:min(360px,calc(100vw - 28px));max-height:min(78vh,620px);overflow:auto;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 12px 44px rgba(0,0,0,.65);font:12px/1.6 inherit";
+  head.style.cssText="display:flex;align-items:center;gap:8px;margin-bottom:9px";
+  head.innerHTML='<b style="font-weight:normal;flex:1;font-size:13px">♫ edit song details</b>';
+  const mini=mk("button","","−"),closeBtn=mk("button","","×");
+  mini.title="minimize";closeBtn.title="close";head.append(mini,closeBtn);
+  const field=(label,type,value,placeholder)=>{
+    const wrap=mk("label","","");wrap.style.cssText="display:block;margin:9px 0 4px;font-size:11px";
+    wrap.textContent=label;
+    const input=mk("input","","");input.type=type;input.value=value||"";input.placeholder=placeholder||"";
+    input.style.cssText="display:block;width:100%;margin-top:4px;padding:8px;background:#000;border:1px solid var(--bd);border-radius:5px;color:var(--tx);font:12px inherit;box-sizing:border-box";
+    wrap.append(input);body.append(wrap);return input;
+  };
+  const title=field("song name","text",x.title,"song title");
+  const artist=field("artist","text",x.artist,"artist name");
+  const album=field("album","text",x.album,"album name");
+  const preview=mk("img","","");preview.alt="album cover preview";
+  preview.src=x.cu||NO;preview.style.cssText="display:block;width:112px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);margin:10px 0;background:#000";
+  const coverLabel=mk("label","","album cover image");coverLabel.style.cssText="display:block;margin:9px 0 4px;font-size:11px";
+  const coverFile=mk("input","","");coverFile.type="file";coverFile.accept="image/*";
+  coverFile.style.cssText="display:block;width:100%;margin-top:4px;font:11px inherit;color:var(--tx)";
+  coverLabel.append(coverFile);body.append(preview,coverLabel);
+  const coverUrl=field("or image URL","url","","https://example.com/cover.jpg");
+  let chosenBlob=null,chosenUrl="";
+  coverFile.onchange=()=>{
+    const f=coverFile.files&&coverFile.files[0];if(!f)return;
+    if(!f.type.startsWith("image/")){toast("please choose an image file",3000);coverFile.value="";return}
+    chosenBlob=f;chosenUrl="";
+    const u=URL.createObjectURL(f);preview.src=u;
+  };
+  coverUrl.oninput=()=>{chosenUrl=coverUrl.value.trim();chosenBlob=null;coverFile.value="";if(chosenUrl)preview.src=chosenUrl;else preview.src=x.cu||NO};
+  body.style.cssText="overflow:auto";
+  const note=mk("small","","Changes apply to this music-library entry and Rich Presence when it is playing. The original audio file is not modified.");
+  note.style.cssText="display:block;opacity:.55;line-height:1.5;margin-top:9px";body.append(note);
+  foot.style.cssText="display:flex;gap:6px;margin-top:12px";
+  const hide=()=>{body.hidden=!body.hidden;foot.hidden=body.hidden;mini.textContent=body.hidden?"□":"−";mini.title=body.hidden?"restore":"minimize"};
+  let closed=false;
+  const close=()=>{if(closed)return;closed=true;root.remove();metaEditorOpen=false;removeEventListener("keydown",kd,true);if(preview.src.startsWith("blob:")&&preview.src!==x.cu)URL.revokeObjectURL(preview.src)};
+  const kd=e=>{if(e.key==="Escape"&&!closed){e.stopPropagation();close()}};
+  mini.onclick=hide;closeBtn.onclick=close;addEventListener("keydown",kd,true);
+  const save=mk("button","","save changes");save.style.flex="1";
+  const cancel=mk("button","","cancel");cancel.onclick=close;
+  save.onclick=async()=>{
+    if(closed)return;
+    const nextTitle=title.value.trim(),nextArtist=artist.value.trim(),nextAlbum=album.value.trim();
+    if(!nextTitle){toast("song name can't be empty",3000);title.focus();return}
+    save.disabled=true;save.textContent="saving…";
+    let cover=chosenBlob;
+    if(!cover&&chosenUrl){
+      try{const r=await fetch(chosenUrl);if(!r.ok)throw new Error("image fetch failed");const b=await r.blob();if(!b.type.startsWith("image/"))throw new Error("not an image");cover=b}
+      catch{save.disabled=false;save.textContent="save changes";toast("couldn't load that cover URL; try uploading the image instead",3500);return}
+    }
+    x.title=nextTitle.slice(0,120);x.artist=nextArtist.slice(0,120);x.album=nextAlbum.slice(0,120);
+    if(cover){if(x.cu)URL.revokeObjectURL(x.cu);x.cover=cover;x.cu=URL.createObjectURL(cover);x.th=undefined}
+    try{
+      await st("readwrite",store=>store.put({id:x.id,t:x.t,blob:x.blob,title:x.title,artist:x.artist,album:x.album,cover:x.cover||null}));
+      drawList();if(cur===id)paint();toast("song details updated ✓");close();
+    }catch(e){save.disabled=false;save.textContent="save changes";toast("couldn't save the song details",3000)}
+  };
+  foot.append(save,cancel);root.append(head,body,foot);document.body.append(root);
+}
 /* ---- playback ---- */
 function paint(){const x=cur&&T.get(cur);$("mpT").textContent=x?x.title:"nothing playing";$("mpA").textContent=x?.artist||"";$("mpAl").textContent=x?.album||"";$("mpCov").src=x?.cu||NO;
   $("mpPlay").textContent=au.paused?"▶":"⏸";hb.textContent=au.paused?"♪":"⏸";hb.title=x?x.title+(x.artist?" — "+x.artist:""):"mp3 player (settings > music)";
