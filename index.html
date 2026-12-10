@@ -663,7 +663,301 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
 .thc:hover .thx{opacity:1}
 .thc.pr .sw3{height:42px;position:relative}
 .thc.pr .sw3 b{position:absolute;left:6px;bottom:4px;font-size:9px;font-weight:normal}
+
+/* ===== optimization mode: effects (html.o-* classes are set by the engine) ===== */
+html.o-flatBg body{background:var(--bg2)!important;animation:none!important}
+html.o-noBgAnim body{animation:none!important}
+html.o-noStars .stars{display:none!important}
+html.o-noReact{--lvl:0!important}
+html.o-noReact .pulse{display:none!important}
+html.o-noBgFx body>canvas:first-child{display:none!important}
+html.o-noParticles canvas#lkFx{display:none!important}
+html.o-noConfetti canvas.conf,html.o-noConfetti #conf{display:none!important}
+html.o-noDecor .decor{display:none!important}
+
+html.o-noBlur *,html.o-noBlur *::before,html.o-noBlur *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.o-noBlur #panel{background:var(--bg)!important}
+html.o-noBlur #card{background:var(--cardc,#111827)!important}
+html.o-noBlur .scont>.ph,html.o-noBlur .savebar,html.o-noBlur header{background:var(--bg)!important}
+html.o-noBlur #pStatus,html.o-noBlur #mStatus{background:rgba(0,0,0,.72)!important}
+html.o-noBlur #archProf{background:rgba(0,0,0,.82)!important}
+
+html.o-noShadow *,html.o-noShadow *::before,html.o-noShadow *::after{box-shadow:none!important;text-shadow:none!important}
+html.o-noShadow .tab.active{box-shadow:inset 3px 0 0 var(--glow)!important}
+html.o-noShadow .seg button.on{box-shadow:inset 0 -2px 0 var(--glow)!important}
+
+html.o-noAnim *,html.o-noAnim *::before,html.o-noAnim *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html.o-noAnim .loader{animation-duration:1s!important;animation-iteration-count:infinite!important}
+html.o-noMsgAnim .message{animation:none!important}
+html.o-instantPanels #panel,html.o-instantPanels #scrim,html.o-instantPanels #modal,html.o-instantPanels #card,html.o-instantPanels #decor,html.o-instantPanels #acc,html.o-instantPanels #keys,html.o-instantPanels #hub,html.o-instantPanels #lb,html.o-instantPanels #jump,html.o-instantPanels #cmds,html.o-instantPanels #sug,html.o-instantPanels #gp,html.o-instantPanels #mediaP,html.o-instantPanels #toast,html.o-instantPanels .tc.active,html.o-instantPanels .gc{animation:none!important;transition:none!important}
+html.o-hideClosed #panel:not(.open){content-visibility:hidden}
+html.o-hideClosed #modal:not(.active),html.o-hideClosed #decor:not(.active),html.o-hideClosed #acc:not(.active),html.o-hideClosed #scrim:not(.open){visibility:hidden}
+html.o-noHover button:hover,html.o-noHover .tab:hover,html.o-noHover .gmcard:hover,html.o-noHover .ach:hover,html.o-noHover summary:hover,html.o-noHover .dtile:hover,html.o-noHover [role=button]:hover{transform:none!important;box-shadow:none!important;filter:none!important}
+html.o-fastText body{text-rendering:optimizeSpeed;-webkit-font-smoothing:auto}
+html.o-noSmooth *{scroll-behavior:auto!important}
+html.o-paused *,html.o-paused *::before,html.o-paused *::after{animation-play-state:paused!important}
+
+html.o-cv .message:not(:hover):not(:focus-within){content-visibility:auto;contain-intrinsic-size:auto 72px}
+html.o-hideAv .message .avw,html.o-hideAv .message>.avatar{display:none!important}
+html.o-smallEmbeds .emb{max-width:min(220px,100%)!important;max-height:140px!important}
+html.o-noEmbed .embw{display:contents}
+html.o-sysFont *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}
+html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospace,Menlo,Consolas,monospace!important}
+
+/* ===== optimization tab ui ===== */
+#tab-optimization .ostats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-top:8px}
+#tab-optimization .ostat{border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.25)}
+#tab-optimization .ostat b{display:block;font-size:17px;font-weight:normal;line-height:1.25;white-space:nowrap}
+#tab-optimization .ostat small{display:block;opacity:.55;font-size:9px;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+#tab-optimization .ostat b.g{color:#4ade80}#tab-optimization .ostat b.y{color:#fbbf24}#tab-optimization .ostat b.r{color:#f87171}
+#tab-optimization .odev{font-size:11px;line-height:1.7;margin-top:10px;opacity:.85}
+#tab-optimization .odev em{font-style:normal;color:var(--glow)}
+#tab-optimization .opres{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
+#tab-optimization .opb{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:10px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);background:rgba(0,0,0,.25)}
+#tab-optimization .opb b{font-size:12px;font-weight:normal}
+#tab-optimization .opb small{font-size:9px;opacity:.6;line-height:1.5}
+#tab-optimization .opb.on{border-color:var(--glow);background:color-mix(in srgb,var(--bd) 55%,transparent);box-shadow:inset 0 -2px 0 var(--glow)}
+#tab-optimization .orow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bd) 40%,transparent)}
+#tab-optimization .orow:first-child{border-top:0}
+#tab-optimization .ot{min-width:0;cursor:pointer;flex:1}
+#tab-optimization .ot b{font-weight:normal;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#tab-optimization .ot small{display:block;opacity:.6;font-size:10px;line-height:1.55;margin-top:3px}
+#tab-optimization .oimp{font-size:8px;letter-spacing:.5px;text-transform:uppercase;padding:1px 6px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+#tab-optimization .oimp.i3{color:#4ade80}#tab-optimization .oimp.i2{color:#fbbf24}#tab-optimization .oimp.i1{color:#93c5fd}
+#tab-optimization .ocnt{opacity:.55;font-size:10px;margin-left:8px}
+#tab-optimization .orow.live .ot b::after{content:"on";font-size:8px;padding:1px 6px;border-radius:99px;background:var(--ac);color:#fff}
+#tab-optimization .orow.batt .ot b::after{content:"battery saver";background:#b45309}
+#tab-optimization .osearch{position:sticky;top:46px;z-index:2;margin:0 0 10px}
+#tab-optimization .oempty{opacity:.55;font-size:11px;text-align:center;padding:18px 0}
+#tab-optimization.off .ogroups{opacity:.45}
+#tab-optimization .osel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bd) 40%,transparent);flex-wrap:wrap}
+#tab-optimization .osel:first-child{border-top:0}
+#tab-optimization .osel .seg button{padding:6px 11px;font-size:11px}
+#tab-optimization .onote{font-size:10px;opacity:.6;line-height:1.6;margin-top:8px}
+#optHud{position:fixed;left:8px;bottom:8px;z-index:99998;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:4px 8px;background:rgba(0,0,0,.78);color:#e5e7eb;border:1px solid var(--bd);border-radius:6px;pointer-events:none;display:none;white-space:nowrap}
+#optHud.on{display:block}
 </style>
+<script>
+/* ===== optimization engine (chromebook / low-end mode) ===== */
+(function () {
+  "use strict";
+  var KEY = "wc_opt", root = document.documentElement;
+
+  var GROUPS = [
+    { id: "bg", name: "background & effects", open: true },
+    { id: "gpu", name: "rendering (gpu)", open: true },
+    { id: "chat", name: "chat & content", open: false },
+    { id: "pwr", name: "behavior & power", open: false }
+  ];
+
+  /* impact: 3 = big win, 2 = medium, 1 = small */
+  var OPTS = [
+    { id: "flatBg", g: "bg", i: 3, label: "flat background", desc: "solid color instead of the animated gradient" },
+    { id: "noBgAnim", g: "bg", i: 3, label: "freeze background animation", desc: "stops the gradient from shifting forever. repaints the whole screen otherwise" },
+    { id: "noStars", g: "bg", i: 2, label: "hide stars", desc: "removes the drifting star layer" },
+    { id: "noReact", g: "bg", i: 3, label: "music-reactive glow off", desc: "no audio analysis + glow pulse on every frame while music plays" },
+    { id: "noBgFx", g: "bg", i: 3, label: "chat background effects off", desc: "snow / rain / fireflies / matrix won't run" },
+    { id: "noParticles", g: "bg", i: 2, label: "login screen particles off", desc: "skips the floating dots canvas on the lock screen" },
+    { id: "noConfetti", g: "bg", i: 2, label: "no confetti", desc: "skips confetti bursts" },
+    { id: "noDecor", g: "bg", i: 2, label: "hide avatar decorations", desc: "animated decoration overlays on avatars are heavy" },
+
+    { id: "noBlur", g: "gpu", i: 3, label: "disable blur / frosted glass", desc: "removes backdrop-filter everywhere and uses solid colors. the single biggest gpu saver" },
+    { id: "noShadow", g: "gpu", i: 2, label: "disable glows & shadows", desc: "no box-shadow or text-shadow" },
+    { id: "noAnim", g: "gpu", i: 3, label: "disable all animations & transitions", desc: "the nuclear option. everything snaps instantly" },
+    { id: "noMsgAnim", g: "gpu", i: 2, label: "no message pop-in", desc: "new messages appear instantly" },
+    { id: "instantPanels", g: "gpu", i: 2, label: "instant menus & windows", desc: "settings, profile cards and pickers open with no animation" },
+    { id: "hideClosed", g: "gpu", i: 2, label: "unload closed windows", desc: "closed settings and popups aren't rendered at all" },
+    { id: "noHover", g: "gpu", i: 1, label: "no hover effects", desc: "buttons stop lifting or scaling on hover" },
+    { id: "fastText", g: "gpu", i: 1, label: "faster text rendering", desc: "trades some smoothing for speed" },
+    { id: "noSmooth", g: "gpu", i: 1, label: "no smooth scrolling", desc: "scroll jumps instead of easing" },
+
+    { id: "cv", g: "chat", i: 3, label: "skip offscreen messages", desc: "the browser only draws messages you can see. huge for long chats" },
+    { id: "hideAv", g: "chat", i: 2, label: "hide chat avatars", desc: "fewer images to load and paint" },
+    { id: "smallEmbeds", g: "chat", i: 1, label: "smaller image embeds", desc: "caps how big pictures get in chat" },
+    { id: "noEmbed", g: "chat", i: 3, label: "don't auto-embed links", desc: "image links stay as text. applies to new messages" },
+    { id: "lazyImg", g: "chat", i: 2, label: "lazy-load images", desc: "only fetch images when you scroll near them" },
+    { id: "nativeEmoji", g: "chat", i: 2, label: "native emoji", desc: "skips twemoji conversion on new messages (uses your system's emoji)" },
+    { id: "sysFont", g: "chat", i: 2, label: "system font", desc: "skips the pixel web font. less memory, faster text" },
+
+    { id: "reduceMotion", g: "pwr", i: 2, label: "ask the app for reduced motion", desc: "built-in effects behave as if your os 'reduce motion' is on" },
+    { id: "pauseBlur", g: "pwr", i: 2, label: "pause animations in the background", desc: "when this tab or window isn't focused" },
+    { id: "muteUi", g: "pwr", i: 1, label: "mute ui sounds", desc: "beeps and chimes off. the music player isn't affected" },
+    { id: "noVibrate", g: "pwr", i: 1, label: "no vibration", desc: "ignore vibrate requests" },
+    { id: "autoBatt", g: "pwr", i: 2, label: "auto battery saver", desc: "at 20% battery or less and unplugged, the lite preset applies temporarily" }
+  ];
+  var IDS = OPTS.map(function (o) { return o.id; });
+
+  var BAL = ["noBgAnim", "noBgFx", "noParticles", "noConfetti", "noBlur", "noMsgAnim", "hideClosed", "cv", "lazyImg", "pauseBlur", "noReact"];
+  var LITE = BAL.concat(["flatBg", "noStars", "noShadow", "instantPanels", "noDecor", "smallEmbeds", "nativeEmoji", "noSmooth", "noHover", "fastText"]);
+  var POTATO = IDS.filter(function (x) { return x !== "muteUi" && x !== "autoBatt"; });
+  var PRESETS = {
+    off: { name: "off", sub: "everything as designed", list: [], fps: 0, msgs: 100 },
+    balanced: { name: "balanced", sub: "invisible wins, looks the same", list: BAL, fps: 0, msgs: 100 },
+    lite: { name: "lite", sub: "chromebooks & older laptops", list: LITE, fps: 30, msgs: 60 },
+    potato: { name: "potato", sub: "bare minimum, max speed", list: POTATO, fps: 20, msgs: 30 }
+  };
+
+  var S = { on: true, fps: 0, msgs: 100, hud: false, o: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved === "object") {
+      S.on = saved.on !== false; S.fps = +saved.fps || 0; S.msgs = +saved.msgs || 100; S.hud = !!saved.hud;
+      IDS.forEach(function (id) { S.o[id] = !!(saved.o && saved.o[id]); });
+    }
+  } catch (e) {}
+  IDS.forEach(function (id) { if (S.o[id] === undefined) S.o[id] = false; });
+
+  var battLow = false;
+  function eff(id) {
+    if (!S.on) return false;
+    if (S.o[id]) return true;
+    return !!(S.o.autoBatt && battLow && LITE.indexOf(id) > -1);
+  }
+  function capNow() {
+    if (!S.on) return 0;
+    if (S.fps) return S.fps;
+    return (S.o.autoBatt && battLow) ? 30 : 0;
+  }
+  window.__wcOptLimit = S.on ? S.msgs : 100; /* read once when the chat loads */
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ on: S.on, fps: S.fps, msgs: S.msgs, hud: S.hud, o: S.o })); } catch (e) {} }
+
+  /* ---- requestAnimationFrame: fps cap + dropping known heavy loops ---- */
+  var raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
+  var kinds = new WeakMap();
+  function kindOf(cb) {
+    var k = kinds.get(cb); if (k !== undefined) return k;
+    var s = ""; try { s = Function.prototype.toString.call(cb); } catch (e) {}
+    k = cb.name === "fxLoop" ? "noParticles"
+      : /getByteFrequencyData/.test(s) ? "noReact"
+      : /fireflies/.test(s) ? "noBgFx"
+      : /p\.vy\s*\+=\s*\.45/.test(s) ? "noConfetti" : "";
+    kinds.set(cb, k); return k;
+  }
+  var nid = 1e9, live = new Map();
+  window.requestAnimationFrame = function (cb) {
+    if (typeof cb !== "function") return raf0(cb);
+    var dk = kindOf(cb); if (dk && eff(dk)) return 0;
+    var cap = capNow(); if (!cap) return raf0(cb);
+    var gap = 1000 / cap - 2, t0 = performance.now(), id = ++nid;
+    var step = function (ts) {
+      if (performance.now() - t0 < gap) { live.set(id, raf0(step)); return; }
+      live.delete(id); cb(ts);
+    };
+    live.set(id, raf0(step)); return id;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (live.has(id)) { caf0(live.get(id)); live.delete(id); } else caf0(id);
+  };
+
+  /* ---- matchMedia: pretend the os asked for reduced motion ---- */
+  var mm0 = window.matchMedia.bind(window);
+  window.matchMedia = function (q) {
+    var r = mm0(q);
+    if (eff("reduceMotion") && /prefers-reduced-motion\s*:\s*reduce/.test(String(q))) {
+      return new Proxy(r, { get: function (t, k) { if (k === "matches") return true; var v = t[k]; return typeof v === "function" ? v.bind(t) : v; } });
+    }
+    return r;
+  };
+
+  /* ---- ui sounds (oscillator tones only; music uses a media element) ---- */
+  if (window.OscillatorNode) {
+    var OP = OscillatorNode.prototype, s0 = OP.start, e0 = OP.stop;
+    OP.start = function () { if (eff("muteUi")) { this.__m = 1; return; } return s0.apply(this, arguments); };
+    OP.stop = function () { if (this.__m) return; try { return e0.apply(this, arguments); } catch (e) {} };
+  }
+  try {
+    if (navigator.vibrate) { var v0 = navigator.vibrate.bind(navigator); navigator.vibrate = function (p) { return eff("noVibrate") ? false : v0(p); }; }
+  } catch (e) {}
+
+  /* ---- smooth scrolling ---- */
+  function strip(a) { return (eff("noSmooth") && a && typeof a === "object" && a.behavior === "smooth") ? Object.assign({}, a, { behavior: "auto" }) : a; }
+  ["scrollTo", "scrollBy", "scrollIntoView"].forEach(function (n) {
+    var P = Element.prototype, o = P[n]; if (o) P[n] = function (a) { var r = Array.prototype.slice.call(arguments, 1); return o.apply(this, [strip(a)].concat(r)); };
+  });
+  ["scrollTo", "scrollBy"].forEach(function (n) {
+    var o = window[n]; if (o) window[n] = function (a) { var r = Array.prototype.slice.call(arguments, 1); return o.apply(window, [strip(a)].concat(r)); };
+  });
+
+  /* ---- lazy images ---- */
+  var lazyMO = null;
+  function lazyFix(n) {
+    if (n.nodeType !== 1) return;
+    var list = n.tagName === "IMG" ? [n] : (n.querySelectorAll ? n.querySelectorAll("img") : []);
+    for (var i = 0; i < list.length; i++) {
+      var im = list[i];
+      if (!im.hasAttribute("loading")) im.loading = "lazy";
+      if (!im.hasAttribute("decoding")) im.decoding = "async";
+    }
+  }
+  function lazySync() {
+    var on = eff("lazyImg") && document.body;
+    if (on && !lazyMO) {
+      lazyFix(document.body);
+      lazyMO = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) lazyFix(ms[i].addedNodes[j]); });
+      lazyMO.observe(document.body, { childList: true, subtree: true });
+    } else if (!on && lazyMO) { lazyMO.disconnect(); lazyMO = null; }
+  }
+
+  /* ---- pause animations when not focused ---- */
+  function pauseSync() {
+    root.classList.toggle("o-paused", eff("pauseBlur") && (document.hidden || !document.hasFocus()));
+  }
+  addEventListener("blur", pauseSync); addEventListener("focus", pauseSync);
+  document.addEventListener("visibilitychange", pauseSync);
+
+  /* ---- battery ---- */
+  try {
+    if (navigator.getBattery) navigator.getBattery().then(function (b) {
+      var u = function () { var l = b.level <= 0.2 && !b.charging; if (l !== battLow) { battLow = l; apply(); } };
+      b.addEventListener("levelchange", u); b.addEventListener("chargingchange", u); u();
+    }).catch(function () {});
+  } catch (e) {}
+
+  var listeners = [];
+  function apply() {
+    root.classList.toggle("o-on", S.on);
+    for (var i = 0; i < OPTS.length; i++) root.classList.toggle("o-" + OPTS[i].id, eff(OPTS[i].id));
+    lazySync(); pauseSync();
+    listeners.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lazySync); else lazySync();
+
+  function active() { var n = 0; IDS.forEach(function (id) { if (eff(id)) n++; }); return n; }
+  function same(p) {
+    var P = PRESETS[p];
+    return IDS.every(function (id) { return id === "autoBatt" || !!S.o[id] === (P.list.indexOf(id) > -1); }) && S.fps === P.fps && S.msgs === P.msgs;
+  }
+  function setOpt(id, v) { S.o[id] = !!v; save(); apply(); }
+  function preset(name) {
+    var P = PRESETS[name]; if (!P) return;
+    IDS.forEach(function (id) { if (id !== "autoBatt") S.o[id] = P.list.indexOf(id) > -1; });
+    S.fps = P.fps; S.msgs = P.msgs; save(); apply();
+  }
+  function detect() {
+    var c = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4, cros = /CrOS/.test(navigator.userAgent);
+    var sd = !!(navigator.connection && navigator.connection.saveData), sc = 0;
+    if (c <= 2) sc += 2; else if (c <= 4) sc += 1;
+    if (m <= 2) sc += 2; else if (m <= 4) sc += 1;
+    if (cros) sc += 1; if (sd) sc += 1;
+    if ((devicePixelRatio || 1) >= 2 && c <= 4) sc += 1;
+    return { cores: c, mem: navigator.deviceMemory || 0, cros: cros, saveData: sd, dpr: devicePixelRatio || 1,
+      tier: sc >= 5 ? "potato" : sc >= 3 ? "lite" : sc >= 2 ? "balanced" : "off" };
+  }
+
+  window.WCOPT = {
+    S: S, OPTS: OPTS, GROUPS: GROUPS, PRESETS: PRESETS, eff: eff, apply: apply, save: save, set: setOpt, preset: preset,
+    detect: detect, active: active, same: same, raf: raf0, onChange: function (f) { listeners.push(f); },
+    setMaster: function (v) { S.on = !!v; save(); apply(); },
+    setFps: function (v) { S.fps = +v || 0; save(); apply(); },
+    setMsgs: function (v) { S.msgs = +v || 100; save(); apply(); },
+    setHud: function (v) { S.hud = !!v; save(); apply(); },
+    reset: function () { preset("off"); S.on = true; S.hud = false; S.o.autoBatt = false; save(); apply(); },
+    battery: function () { return battLow; }
+  };
+  apply();
+})();
+</script>
 </head>
 <body>
 <div class="stars"></div>
@@ -717,7 +1011,9 @@ input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[
   </div></div>
 </div>
 
-<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">vape store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
+<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>performance</small><button class="tab" data-tab="optimization">optimization</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">vape store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
+
+  <section class="tc" id="tab-optimization"></section>
 
   <section class="tc" id="tab-music">
     <details class="card" open><summary>mp3 player</summary><div class="cb2">
@@ -1203,6 +1499,197 @@ where ADMIN is:
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script>
+/* ===== optimization tab ui ===== */
+(function () {
+  "use strict";
+  var W = window.WCOPT, sec = document.getElementById("tab-optimization");
+  if (!W || !sec) return;
+  var S = W.S;
+
+  /* native emoji: skip twemoji conversion when enabled */
+  try {
+    if (window.twemoji && twemoji.parse) {
+      var tp = twemoji.parse;
+      twemoji.parse = function (a) { return W.eff("nativeEmoji") ? a : tp.apply(this, arguments); };
+    }
+  } catch (e) {}
+
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function card(title, open) {
+    var d = el("details", "card"); if (open) d.open = true;
+    var s = el("summary"), sp = el("span", "", title), cnt = el("span", "ocnt"); sp.append(cnt); s.append(sp);
+    var b = el("div", "cb2"); d.append(s, b); return { d: d, b: b, cnt: cnt };
+  }
+  function seg(opts, get, set) {
+    var w = el("div", "seg"), bs = [];
+    opts.forEach(function (o) {
+      var b = el("button", "", o[1]); b.type = "button";
+      b.onclick = function () { set(o[0]); };
+      b.__v = o[0]; bs.push(b); w.append(b);
+    });
+    w.__paint = function () { bs.forEach(function (b) { b.classList.toggle("on", get() === b.__v); }); };
+    return w;
+  }
+
+  var dev = W.detect(), segs = [], rows = {}, groupCards = {};
+
+  /* ---- 1. live stats + device ---- */
+  var c1 = card("this device", true); sec.append(c1.d);
+  var stats = el("div", "ostats"), st = {};
+  [["fps", "fps"], ["ft", "frame time"], ["mem", "js memory"], ["dom", "dom nodes"], ["act", "tweaks active"]].forEach(function (p) {
+    var s = el("div", "ostat"), b = el("b", "", "–"), sm = el("small", "", p[1]); s.append(b, sm); stats.append(s); st[p[0]] = b;
+  });
+  var info = el("div", "odev");
+  info.innerHTML = "";
+  var infoTxt = (dev.cros ? "chromeos · " : "") + dev.cores + " cores · " + (dev.mem ? dev.mem + "+ gb ram" : "ram unknown") + " · " + dev.dpr + "x screen" + (dev.saveData ? " · data saver on" : "");
+  var line1 = el("div", "", infoTxt), line2 = el("div", "");
+  line2.append("recommended for this device: ");
+  var rec = el("em", "", dev.tier); line2.append(rec);
+  info.append(line1, line2);
+  var r1 = el("div", "row");
+  var bAuto = el("button", "", "auto-detect & apply"), bReload = el("button", "", "reload app");
+  bAuto.type = bReload.type = "button";
+  bAuto.onclick = function () { W.preset(dev.tier); if (typeof toast === "function") toast("applied " + dev.tier + " preset ✅"); };
+  bReload.onclick = function () { location.reload(); };
+  r1.append(bAuto, bReload);
+  c1.b.append(stats, info, r1);
+  var hudRow = el("div", "osel"), hudT = el("div", "ot"), hudB = el("b", "", "fps overlay");
+  hudB.style.fontWeight = "normal"; hudB.style.fontSize = "12px";
+  var hudS = el("small", "", "tiny counter in the corner of the app so you can see what each tweak does");
+  hudS.style.cssText = "display:block;opacity:.6;font-size:10px;margin-top:3px";
+  hudT.append(hudB, hudS);
+  var hudSw = el("button", "sw"); hudSw.type = "button"; hudSw.setAttribute("role", "switch");
+  hudSw.onclick = hudT.onclick = function () { W.setHud(!S.hud); };
+  hudRow.append(hudT, hudSw); c1.b.append(hudRow);
+
+  /* ---- 2. presets + master ---- */
+  var c2 = card("presets", true); sec.append(c2.d);
+  var mrow = el("div", "osel"), mt = el("div", "ot"), mb = el("b", "", "optimization mode");
+  mb.style.cssText = "font-weight:normal;font-size:12px;display:block";
+  var ms = el("small", "", "master switch. off = the app looks and runs exactly as designed, your choices stay saved");
+  ms.style.cssText = "display:block;opacity:.6;font-size:10px;margin-top:3px;line-height:1.55";
+  mt.append(mb, ms);
+  var msw = el("button", "sw"); msw.type = "button"; msw.setAttribute("role", "switch");
+  msw.onclick = mt.onclick = function () { W.setMaster(!S.on); };
+  mrow.append(mt, msw); c2.b.append(mrow);
+  var pres = el("div", "opres"), pbs = {};
+  Object.keys(W.PRESETS).forEach(function (k) {
+    var P = W.PRESETS[k], b = el("button", "opb"); b.type = "button";
+    b.append(el("b", "", P.name), el("small", "", P.sub));
+    b.onclick = function () { W.preset(k); };
+    pbs[k] = b; pres.append(b);
+  });
+  c2.b.append(pres);
+  c2.b.append(el("div", "onote", "presets only change the toggles below, so you can start from one and tweak it. everything is saved on this device only."));
+
+  /* ---- 3. search + toggles ---- */
+  var q = el("input"); q.type = "text"; q.placeholder = "search options…"; q.className = "osearch"; q.maxLength = 40;
+  sec.append(q);
+  var gwrap = el("div", "ogroups"); sec.append(gwrap);
+  W.GROUPS.forEach(function (g) {
+    var c = card(g.name, g.open); groupCards[g.id] = c; c.d.dataset.open0 = g.open ? "1" : ""; gwrap.append(c.d);
+  });
+  W.OPTS.forEach(function (o) {
+    var r = el("div", "orow"), t = el("div", "ot"), b = el("b", "", o.label);
+    b.append(el("span", "oimp i" + o.i, ["", "small", "medium", "big"][o.i] + " win"));
+    t.append(b, el("small", "", o.desc));
+    var sw = el("button", "sw"); sw.type = "button"; sw.setAttribute("role", "switch");
+    sw.onclick = t.onclick = function () { W.set(o.id, !S.o[o.id]); };
+    r.append(t, sw); r.dataset.q = (o.label + " " + o.desc).toLowerCase();
+    r.__sw = sw; rows[o.id] = r; groupCards[o.g].b.append(r);
+  });
+  var empty = el("div", "oempty", "nothing matches that"); empty.hidden = true; gwrap.append(empty);
+
+  /* ---- 4. advanced ---- */
+  var c4 = card("limits", false); sec.append(c4.d);
+  var fr = el("div", "osel"), ft = el("div", "ot"), fb = el("b", "", "frame rate cap");
+  fb.style.cssText = "font-weight:normal;font-size:12px;display:block";
+  var fs = el("small", "", "limits every animation loop. 30 is smooth enough and halves the cpu use");
+  fs.style.cssText = "display:block;opacity:.6;font-size:10px;margin-top:3px;line-height:1.55";
+  ft.append(fb, fs);
+  var fsg = seg([[0, "off"], [60, "60"], [30, "30"], [20, "20"], [15, "15"]], function () { return S.fps; }, W.setFps);
+  fr.append(ft, fsg); segs.push(fsg);
+  var mr = el("div", "osel"), mt2 = el("div", "ot"), mb2 = el("b", "", "messages loaded per room");
+  mb2.style.cssText = "font-weight:normal;font-size:12px;display:block";
+  var ms2 = el("small", "", "fewer messages = less to build and keep in memory. takes effect after a reload");
+  ms2.style.cssText = "display:block;opacity:.6;font-size:10px;margin-top:3px;line-height:1.55";
+  mt2.append(mb2, ms2);
+  var msg = seg([[100, "100"], [60, "60"], [30, "30"], [20, "20"]], function () { return S.msgs; }, W.setMsgs);
+  mr.append(mt2, msg); segs.push(msg);
+  var rr = el("div", "row"), bRes = el("button", "", "reset everything"); bRes.type = "button";
+  bRes.onclick = function () { W.reset(); if (typeof toast === "function") toast("optimization reset"); };
+  rr.append(bRes);
+  c4.b.append(fr, mr, rr);
+  c4.b.append(el("div", "onote", "tip: turn on the fps overlay, change one toggle at a time, and watch the number. blur, background animation and offscreen-message skipping usually matter most."));
+
+  /* ---- search ---- */
+  q.oninput = function () {
+    var v = q.value.trim().toLowerCase(), any = false;
+    W.OPTS.forEach(function (o) { var show = !v || rows[o.id].dataset.q.indexOf(v) > -1; rows[o.id].hidden = !show; if (show) any = true; });
+    W.GROUPS.forEach(function (g) {
+      var c = groupCards[g.id], n = c.b.querySelectorAll(".orow:not([hidden])").length;
+      c.d.hidden = !n; if (v) c.d.open = n > 0; else c.d.open = !!c.d.dataset.open0;
+    });
+    empty.hidden = any;
+  };
+
+  /* ---- paint ---- */
+  function paint() {
+    sec.classList.toggle("off", !S.on);
+    msw.classList.toggle("on", S.on); msw.setAttribute("aria-checked", S.on);
+    hudSw.classList.toggle("on", S.hud); hudSw.setAttribute("aria-checked", S.hud);
+    W.OPTS.forEach(function (o) {
+      var on = !!S.o[o.id], r = rows[o.id], live = W.eff(o.id);
+      r.__sw.classList.toggle("on", on); r.__sw.setAttribute("aria-checked", on);
+      r.classList.toggle("live", live && on); r.classList.toggle("batt", live && !on);
+    });
+    W.GROUPS.forEach(function (g) {
+      var ids = W.OPTS.filter(function (o) { return o.g === g.id; }), n = ids.filter(function (o) { return S.o[o.id]; }).length;
+      groupCards[g.id].cnt.textContent = n + "/" + ids.length;
+    });
+    Object.keys(pbs).forEach(function (k) { pbs[k].classList.toggle("on", W.same(k)); });
+    segs.forEach(function (s) { s.__paint(); });
+    st.act.textContent = W.active() + "/" + W.OPTS.length;
+    hud.classList.toggle("on", S.hud); meterSync();
+  }
+
+  /* ---- live meter (fps, frame time, memory, dom) ---- */
+  var hud = el("div"); hud.id = "optHud"; document.body.append(hud);
+  var mOn = false, frames = 0, last = performance.now(), worst = 0, prev = last, lastDom = 0;
+  function tabShown() {
+    var p = document.getElementById("panel");
+    return sec.classList.contains("active") && p && p.classList.contains("open");
+  }
+  function cls(v) { return v >= 50 ? "g" : v >= 28 ? "y" : "r"; }
+  function tick(now) {
+    if (!mOn) return;
+    frames++; worst = Math.max(worst, now - prev); prev = now;
+    if (now - last >= 700) {
+      var fps = Math.round(frames * 1000 / (now - last));
+      if (S.hud) hud.textContent = fps + " fps · " + worst.toFixed(0) + " ms worst";
+      if (tabShown()) {
+        st.fps.textContent = fps; st.fps.className = cls(fps);
+        st.ft.textContent = (1000 / Math.max(fps, 1)).toFixed(0) + " ms"; 
+        var pm = performance.memory;
+        st.mem.textContent = pm ? Math.round(pm.usedJSHeapSize / 1048576) + " mb" : "n/a";
+        if (now - lastDom > 2500) { lastDom = now; st.dom.textContent = document.getElementsByTagName("*").length.toLocaleString(); }
+      }
+      frames = 0; worst = 0; last = now;
+    }
+    W.raf(tick);
+  }
+  function meterSync() {
+    var want = S.hud || tabShown();
+    if (want && !mOn) { mOn = true; frames = 0; last = prev = performance.now(); lastDom = 0; W.raf(tick); }
+    else if (!want && mOn) mOn = false;
+  }
+  new MutationObserver(meterSync).observe(sec, { attributes: true, attributeFilter: ["class"] });
+  var pn = document.getElementById("panel"); if (pn) new MutationObserver(meterSync).observe(pn, { attributes: true, attributeFilter: ["class"] });
+
+  W.onChange(paint); paint();
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, push, set, get, onValue, onChildAdded, onChildRemoved, remove, query, limitToLast, orderByKey, startAfter, endBefore, limitToFirst, update, runTransaction, onChildChanged, onDisconnect }
@@ -1232,7 +1719,7 @@ const accProfile = id => { try { return JSON.parse(localStorage.getItem(pkey(id)
 function lockPass() { try { sessionStorage.setItem("wc_lock_pass", String(Date.now())); } catch {} }
 const switchTo = id => { localStorage.setItem("wc_active", id); lockPass(); location.reload(); };
 const messagesRef = ref(db, "messages");
-const messagesQuery = query(messagesRef, limitToLast(100));
+const messagesQuery = query(messagesRef, limitToLast(window.__wcOptLimit||100));
 const OWNER = "wolf";
 const BOOKMARKED = ["echidna", "navidson", "shirou"];
 // admin panel access: the owner + every tagged (bookmarked) account
@@ -2195,12 +2682,12 @@ function enterRoom(r) {
   room = r; roomGen++; oldDone = false; oldKey = null; wcAShown = null; wcADone = false; chat.replaceChildren(); msgs = {}; pins = {}; loaded = false;
   $("loading").classList.remove("done"); $("loader").classList.remove("stop"); $("loadTxt").textContent = "loading messages...";
   $("replyX").onclick(); $("roomTitle").textContent = r.title; tw($("roomTitle")); renderRooms(); renderPins();
-  const q = query(ref(db, r.path), limitToLast(100)), find = k => chat.querySelector(`.message[data-key="${k}"]`);
+  const q = query(ref(db, r.path), limitToLast(window.__wcOptLimit||100)), find = k => chat.querySelector(`.message[data-key="${k}"]`);
   unsub.push(
     onChildAdded(q, s => { const m = s.val(); if (m && m.name) { addMessage(s.key, m); if (typeof m.text === "string" && /christmas/i.test(m.text) && Date.now() - (+m.ts || 0) < 10000) window.__xmasPop?.(s.key); if (typeof m.text === "string" && /touhou/i.test(m.text) && Date.now() - (+m.ts || 0) < 10000) window.__touhou?.(s.key); } hideLoad(); }, fail),
     onChildChanged(q, s => { const el = find(s.key); if (el) fill(el, s.key, s.val()); }),
     onChildRemoved(q, s => { const el = find(s.key); if (!el) return; const g = roomGen;
-      /* firebase also fires "removed" when a new message pushes an old one out of the limitToLast(100) window; only remove if it was really deleted */
+      /* firebase also fires "removed" when a new message pushes an old one out of the limitToLast(window.__wcOptLimit||100) window; only remove if it was really deleted */
       get(ref(db, r.path + "/" + s.key)).then(x => { if (g !== roomGen || x.exists()) return; el.classList.add("out"); setTimeout(() => el.remove(), 250); }).catch(() => {}); }),
     onValue(ref(db, "typing/" + tkey()), s => showTyping(s.val() || {})),
     onValue(ref(db, "pins/" + tkey()), s => { pins = s.val() || {}; renderPins(); })
@@ -3231,6 +3718,7 @@ function embNode(n) {
 }
 function embScan(root) {
   if (!root) return;
+  if (document.documentElement.classList.contains("o-noEmbed")) return;
   if (root.nodeType === 3) return embNode(root);
   if (root.nodeType !== 1 || root.closest(EMB_SKIP)) return;
   const w = document.createTreeWalker(root, 4, { acceptNode: n => n.parentElement && !n.parentElement.closest(EMB_SKIP) && EMB_RX.test(n.nodeValue) ? 1 : 3 }), ns = [];
