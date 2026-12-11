@@ -1083,13 +1083,14 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 }</pre>add inside "rules". without it, alters only save on this device.</details>
 </div></details>
 <details class="card"><summary>import alters</summary><div class="cb2">
-<small style="opacity:.6;display:block;margin-bottom:8px">pluralspace data.json. imports name, pronouns, role, color and verbality as private alters. existing names are skipped, pfps aren't included. tick to add more:</small>
+<small style="opacity:.6;display:block;margin-bottom:8px">pluralspace data.json, or an openplural export (.zip or openplural.json). imports name, pronouns, role, color and verbality as alters. names that already exist let you keep the original or use the uploaded one. pfps aren't included. tick to add more:</small>
 <label class="modtoggle"><input type="checkbox" id="plvImpDesc"> descriptions</label>
 <label class="modtoggle"><input type="checkbox" id="plvImpFields"> extra fields</label>
 <label class="modtoggle"><input type="checkbox" id="plvImpNames"> display names / aliases</label>
-<label class="modtoggle"><input type="checkbox" id="plvImpHist"> front history</label>
-<div class="row"><button type="button" id="plvImpBtn">choose pluralspace file</button></div>
+<label class="modtoggle"><input type="checkbox" id="plvImpHist" checked> front history</label>
+<div class="row"><button type="button" id="plvImpBtn">choose pluralspace file</button><button type="button" id="opImpBtn">choose openplural file (.zip)</button></div>
 <input type="file" id="plvImpFile" accept=".json,application/json" hidden>
+<input type="file" id="opImpFile" accept=".zip,.json,application/zip,application/json" hidden>
 <div class="box" id="plvImpOut" hidden></div></div></details>
 <details class="card" open id="plvFormCard"><summary id="plvFormT">new alter</summary><div class="cb2">
 <div class="g2"><div><label>alter name</label><input type="text" id="plvName" maxlength="40" placeholder="e.g. luna"></div><div><label>pronouns</label><input type="text" id="plvPro" maxlength="20" placeholder="e.g. they/them"></div><div><label>role</label><input type="text" id="plvRole" maxlength="40" placeholder="e.g. protector, host, little"></div><div><label>age</label><input type="text" id="plvAge" maxlength="20" placeholder="e.g. 17 or unknown"></div><div><label>verbality</label><input type="text" id="plvVerb" maxlength="60" placeholder="e.g. semi-verbal"></div><div><label>pfp link</label><input type="text" id="plvPfp" maxlength="500" placeholder="https://.../pic.png"></div><div><label>status</label><input type="text" id="plvStatus" maxlength="100" placeholder="what are they up to?"></div><div><label>favorite food</label><input type="text" id="plvFood" maxlength="60" placeholder="e.g. mac and cheese"></div><div><label>favorite drink</label><input type="text" id="plvDrink" maxlength="60" placeholder="e.g. strawberry milk"></div><div><label>favorite animal</label><input type="text" id="plvAnimal" maxlength="60" placeholder="e.g. wolf"></div><div><label>favorite song</label><input type="text" id="plvSong" maxlength="80" placeholder=""></div><div><label>hobbies</label><input type="text" id="plvHobby" maxlength="120" placeholder="drawing, games..."></div><div><label>favorite color</label><input type="color" id="plvColor" value="#3b82f6"></div></div>
@@ -5781,14 +5782,131 @@ $("plvImpFile").onchange=async e=>{
     if(f.size>25e6)throw new Error("that file is too big");
     let d;try{d=JSON.parse(await f.text())}catch{throw new Error("not a json file")}
     if(!d||!Array.isArray(d.members)||typeof d.system!=="object")throw new Error("not a pluralspace export");
-    const list=fromPluralSpace(d,{desc:$("plvImpDesc").checked,fields:$("plvImpFields").checked,names:$("plvImpNames").checked,hist:$("plvImpHist").checked}),have=new Set(S.alters.map(a=>String(a.name).toLowerCase()));
-    const add=list.filter(a=>{const k=a.name.toLowerCase();if(have.has(k))return false;have.add(k);return true});
-    const skipped=list.length-add.length;
-    if(!add.length){out.textContent=list.length?"nothing new, all "+list.length+" already exist":"no alters found";return}
-    if(!confirm("import "+add.length+" alters"+(skipped?" ("+skipped+" skipped)":"")+"?"))return;
-    S.alters.push(...add);save();render();syncPub();
-    out.textContent="imported "+add.length+" alters"+(skipped?", "+skipped+" skipped":"")+". all private.";
-    toast("imported "+add.length+" alters \u2705",3000);
+    const o={desc:$("plvImpDesc").checked,fields:$("plvImpFields").checked,names:$("plvImpNames").checked,hist:$("plvImpHist").checked};
+    await impFinish(fromPluralSpace(d,o),o,out);
+  }catch(err){out.textContent="couldn't import: "+err.message}};
+/* ---- import: openplural export (.zip or openplural.json) ----
+   goes inside the plurality-tab IIFE, right after the pluralspace import handler
+   (uses iCap, mdClean, DC, $, load, S, save, render, syncPub, toast from there).
+   no libraries: reads the zip's central directory and inflates with the browser's DecompressionStream.
+   media files in the zip are never read, so big exports stay cheap. */
+async function opZip(f){
+  const rd=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer());
+  const tail=Math.min(f.size,65557),t=await rd(f.size-tail,f.size);
+  let e=-1;for(let i=tail-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("that isn't a zip file");
+  const n=t.getUint16(e+10,true),cs=t.getUint32(e+12,true),co=t.getUint32(e+16,true);
+  if(n===0xffff||co===0xffffffff)throw new Error("zip64 zips aren't supported");
+  const cd=await rd(co,co+cs),files=[];let p=0;
+  for(let i=0;i<n;i++){
+    if(p+46>cd.byteLength||cd.getUint32(p,true)!==0x02014b50)throw new Error("that zip looks damaged");
+    const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+    files.push({name:new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,nl)),flag:cd.getUint16(p+8,true),meth:cd.getUint16(p+10,true),
+      csz:cd.getUint32(p+20,true),usz:cd.getUint32(p+24,true),off:cd.getUint32(p+42,true)});
+    p+=46+nl+xl+cl}
+  const read=async(zf,cap)=>{
+    if(zf.flag&1)throw new Error("that zip is password protected");
+    if(zf.usz>cap)throw new Error(zf.name+" is too big");
+    const lh=await rd(zf.off,zf.off+30);
+    if(lh.getUint32(0,true)!==0x04034b50)throw new Error("that zip looks damaged");
+    const s=zf.off+30+lh.getUint16(26,true)+lh.getUint16(28,true),raw=f.slice(s,s+zf.csz);
+    if(zf.meth===0)return new Uint8Array(await raw.arrayBuffer());
+    if(zf.meth!==8)throw new Error("that zip uses a compression we can't read");
+    if(typeof DecompressionStream==="undefined")throw new Error("this browser can't open zips. update it, or unzip and upload openplural.json instead");
+    const r=raw.stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(),parts=[];let tot=0;
+    for(;;){const {done,value}=await r.read();if(done)break;tot+=value.length;if(tot>cap){await r.cancel();throw new Error(zf.name+" is too big")}parts.push(value)}
+    const out=new Uint8Array(tot);let k=0;for(const c of parts){out.set(c,k);k+=c.length}return out};
+  return{files,read}}
+async function readOpenPlural(f){
+  const parse=(u8,label)=>{let d;try{d=JSON.parse(new TextDecoder().decode(u8))}catch{throw new Error(label+" isn't valid json")}
+    if(!d||typeof d!=="object"||!d.openplural_version||!Array.isArray(d.members))throw new Error("not an openplural export");return d};
+  const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
+  if(head[0]!==0x50||head[1]!==0x4b){if(f.size>25e6)throw new Error("that file is too big");return[parse(new Uint8Array(await f.arrayBuffer()),f.name)]}
+  const z=await opZip(f),hits=z.files.filter(x=>/(^|\/)openplural\.json$/.test(x.name)&&!/^__MACOSX\//.test(x.name));
+  if(!hits.length)throw new Error("no openplural.json found in that zip");
+  if(hits.length>25)throw new Error("too many systems in that zip");
+  const docs=[];for(const x of hits)docs.push(parse(await z.read(x,25e6),x.name));return docs}
+function fromOpenPlural(d,o){o=o||{};
+  const nz=s=>String(s||"").toLowerCase().replace(/[\s_-]+/g," ").trim(),SKIP=new Set(["lurking","watching main threat"]);
+  const terms=new Map((d.taxonomy_terms||[]).map(t=>[t&&t.id,t])),roles={},stat={};
+  (d.taxonomy_assignments||[]).forEach(a=>{const t=a&&terms.get(a.term_id);if(!t||!t.name)return;
+    if(t.kind==="role"&&a.subject_type==="member")(roles[a.subject_id]||(roles[a.subject_id]=[])).push(String(t.name).trim());
+    else if(t.kind==="status"&&a.subject_type==="front_period")(stat[a.subject_id]||(stat[a.subject_id]=[])).push(nz(t.name))});
+  const st={};
+  (o.hist?d.front_periods||[]:[]).forEach(f=>{if(!f||!f.id||!f.ended_at||(stat[f.id]||[]).some(x=>SKIP.has(x)))return;
+    const a=Date.parse(f.started_at),b=Date.parse(f.ended_at);if(!(a>0)||!(b>a))return;
+    new Set((f.assignments||[]).map(x=>x&&x.member_id).filter(Boolean)).forEach(mid=>{
+      const x=st[mid]||(st[mid]={total:0,sessions:0,last:0});x.total+=b-a;x.sessions++;x.last=Math.max(x.last,b)})});
+  const fl=new Map((d.custom_fields||[]).map(f=>[f&&f.id,f])),vals={};
+  (d.custom_field_values||[]).forEach(v=>{const f=v&&fl.get(v.field_id);if(!f||!f.name||v.subject_type!=="member"||v.value==null||String(v.value).trim()==="")return;
+    const m=vals[v.subject_id]||(vals[v.subject_id]={});(m[f.name]||(m[f.name]=[])).push(String(v.value).trim())});
+  return(d.members||[]).filter(m=>m&&m.name&&!m.is_custom_front&&!(m.extensions&&m.extensions.is_template))
+    .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map((m,i)=>{
+    const fields={...(vals[m.id]||{})};delete fields["Profile Decor"];
+    const all=roles[m.id]||[],vb=all.filter(r=>/verbal|non.?speaking/i.test(r)),rl=all.filter(r=>!vb.includes(r));
+    let role="";for(const r of rl){const t=role?role+", "+r:r;if(t.length>40)break;role=t}
+    const parts=[],desc=o.desc?mdClean(m.description):"";if(desc)parts.push(desc);
+    if(o.names&&m.display_name&&m.display_name!==m.name)parts.push("display name: "+m.display_name);
+    if(m.pronouns&&String(m.pronouns).trim().length>20)parts.push("pronouns: "+String(m.pronouns).trim());
+    if(o.names&&Array.isArray(m.aliases)&&m.aliases.length)parts.push("also known as: "+m.aliases.join(", "));
+    if(rl.length&&role!==rl.join(", "))parts.push("roles: "+rl.join(", "));
+    if(o.fields)Object.entries(fields).forEach(([k,v])=>parts.push(k+": "+v.join("; ")));
+    const s=st[m.id]||{total:0,sessions:0,last:0};
+    return{id:Date.now().toString(36)+i.toString(36)+Math.random().toString(36).slice(2,5),created:Date.parse(m.created_at)||Date.now(),
+      total:s.total,sessions:s.sessions,last:s.last,name:iCap(m.name,40),pronouns:iCap(m.pronouns,20),role:iCap(role,40),age:"",
+      verbility:iCap(vb.join(", "),60),pfp:"",status:"",food:"",drink:"",animal:"",song:"",hobby:"",notes:iCap(parts.join("\n\n"),1500),
+      color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color.toLowerCase():"#3b82f6",crop:{...DC},pub:false}})}
+/*--flow--*/
+/* shared by both importers: new names are added, names that already exist get a keep-original / use-uploaded choice */
+/*--dialog--*/
+function impDupDialog(dups,o,nNew){return new Promise(res=>{
+  const pick=dups.map(()=>"orig"),ov=document.createElement("div"),bx=document.createElement("div"),rows=[];
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:12px";
+  bx.style.cssText="background:var(--bg,#0b1020);border:1px solid var(--bd,#334155);border-radius:12px;max-width:540px;width:100%;max-height:88vh;overflow:auto;padding:14px";
+  bx.append(h("b","",dups.length+" alter"+(dups.length===1?"":"s")+" already exist"));
+  const sm=h("small","","pick which version to keep for each. \"use uploaded\" only overwrites what the file actually has, so your pfp, crop, visibility and anything it doesn't carry stay put."+(nNew?" "+nNew+" new alter"+(nNew===1?"":"s")+" will be added too.":""));
+  sm.style.cssText="display:block;opacity:.7;margin:4px 0 8px";bx.append(sm);
+  const paint=()=>rows.forEach(([a,b],i)=>{a.classList.toggle("on",pick[i]==="orig");b.classList.toggle("on",pick[i]==="up")});
+  const bulk=h("div","row"),ko=h("button","","keep all originals"),ku=h("button","","use all uploaded");
+  ko.onclick=()=>{pick.fill("orig");paint()};ku.onclick=()=>{pick.fill("up");paint()};bulk.append(ko,ku);bx.append(bulk);
+  const stat=a=>(a.sessions||0)+" sessions \u00b7 "+dur(a.total||0);
+  dups.forEach((d,i)=>{
+    const r=h("div"),l=h("small","","original: "+stat(d.ex)+" \u00b7 uploaded: "+(o.hist?stat(d.up):"history off"));
+    r.style.cssText="margin:10px 0 0;padding-top:8px;border-top:1px solid var(--bd,#334155)";l.style.cssText="display:block;opacity:.7;margin:2px 0 4px";
+    const row=h("div","row"),a=h("button","","keep original"),b=h("button","","use uploaded");
+    a.onclick=()=>{pick[i]="orig";paint()};b.onclick=()=>{pick[i]="up";paint()};
+    row.append(a,b);r.append(h("b","",d.up.name),l,row);bx.append(r);rows.push([a,b])});
+  const end=h("div","row"),go=h("button","","continue"),no=h("button","","cancel"),done=v=>{ov.remove();res(v)};
+  go.onclick=()=>done(pick);no.onclick=()=>done(null);ov.addEventListener("click",e=>{if(e.target===ov)done(null)});
+  end.style.marginTop="12px";end.append(go,no);bx.append(end);ov.append(bx);document.body.append(ov);paint()})}
+/*--enddialog--*/
+/* "use uploaded": the file wins wherever it has a value, the original fills the rest. id, pfp, crop and visibility are never touched.
+   front time is only replaced when front history is on and the file has some for this alter */
+function impMerge(ex,up,o){
+  ["name","pronouns","role","age","verbility","status","food","drink","animal","song","hobby","notes","color"].forEach(k=>{if(up[k])ex[k]=up[k]});
+  if(o.hist&&up.sessions>0){ex.total=up.total;ex.sessions=up.sessions;ex.last=Math.max(up.last||0,ex.last||0)}}
+async function impFinish(list,o,out){
+  const idx=new Map(S.alters.map(a=>[String(a.name).toLowerCase(),a])),seen=new Set(),fresh=[],dups=[];
+  list.forEach(a=>{const k=a.name.toLowerCase();if(seen.has(k))return;seen.add(k);const ex=idx.get(k);if(ex)dups.push({ex,up:a});else fresh.push(a)});
+  if(!fresh.length&&!dups.length){out.textContent="no alters found";return}
+  let pick=[];
+  if(dups.length){out.textContent="waiting for your choice...";pick=await impDupDialog(dups,o,fresh.length);if(!pick){out.textContent="cancelled";return}}
+  else if(!confirm("import "+fresh.length+" alters?")){out.textContent="cancelled";return}
+  const rep=dups.filter((d,i)=>pick[i]==="up"),kept=dups.length-rep.length;
+  rep.forEach(d=>impMerge(d.ex,d.up,o));
+  if(!fresh.length&&!rep.length){out.textContent="nothing changed, kept all "+kept+" originals";return}
+  S.alters.push(...fresh);save();render();syncPub();
+  const bits=[];if(fresh.length)bits.push("added "+fresh.length);if(rep.length)bits.push("updated "+rep.length);if(kept)bits.push("kept "+kept+" original"+(kept===1?"":"s"));
+  out.textContent=bits.join(", ")+(fresh.length&&fresh.every(a=>!a.pub)?". new ones are private":"")+". pfps aren't included.";
+  toast(bits.join(", ")+" \u2705",3000)}
+/*--wiring--*/
+$("opImpBtn").onclick=()=>$("opImpFile").click();
+$("opImpFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  load();const out=$("plvImpOut");out.hidden=false;out.textContent="reading...";
+  try{
+    const docs=await readOpenPlural(f),o={desc:$("plvImpDesc").checked,fields:$("plvImpFields").checked,names:$("plvImpNames").checked,hist:$("plvImpHist").checked};
+    await impFinish(docs.flatMap(d=>fromOpenPlural(d,o)),o,out);
   }catch(err){out.textContent="couldn't import: "+err.message}};
 /* ---- profile: public alters section (activity tab, under the fronting box) ---- */
 const _rpA=renderPTabs;renderPTabs=function(){_rpA();
