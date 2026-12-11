@@ -362,6 +362,13 @@ details.card>.cb2>*:first-child{margin-top:8px}
 .decor{position:absolute;pointer-events:none;max-width:none;object-fit:contain}
 .ubav .decor,.avw .decor,.dpv .decor{left:-10%;top:-10%;width:120%;height:120%}
 .avw{position:relative;width:36px;height:36px;margin:0 8px;flex:none}.avw .avatar{margin:0;display:block}
+/* fronting alter: small alter pfp overlapping the main pfp + (alter name) next to the name */
+.avw .altav{position:absolute;right:-9px;bottom:-9px;width:20px;height:20px;border:2px solid var(--c,var(--bd));border-radius:4px;background:#000;overflow:hidden;z-index:3;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--tx);cursor:pointer;transition:.2s}
+.avw .altav:hover{transform:scale(1.15);box-shadow:0 0 10px var(--glow)}
+.avw .altav img{width:100%;height:100%;object-fit:cover;display:block}
+.name .pl-alt{font-size:.8em;opacity:.8;margin-left:2px}
+body.compact .avw .altav{width:15px;height:15px;right:-7px;bottom:-7px;font-size:8px}
+html.o-hideAv .avw .altav{display:none}
 #pDecor{left:7px;top:-9px;width:110px;height:110px}
 #mDecor{left:8px;top:-6px;width:77px;height:77px}
 #decor{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:400}#decor.active{opacity:1;pointer-events:all}
@@ -989,6 +996,8 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 .alx-c .plv-av{width:48px;height:48px;font-size:18px}
 .alx-c b{font-weight:normal;font-size:13px;word-break:break-word}.alx-c small{font-size:10px;opacity:.75;word-break:break-word}
 .alx-c .alx-top{display:flex;gap:8px;align-items:center}
+.plv-tx small,.alx-c small{white-space:pre-line}
+.alx-more summary{cursor:pointer;font-size:10px;opacity:.8;margin-top:2px;list-style:none}.alx-more summary::-webkit-details-marker{display:none}.alx-more summary::before{content:"\25b8 "}.alx-more[open] summary::before{content:"\25be "}.alx-more[open] summary{margin-bottom:4px}.alx-more-b{display:flex;flex-direction:column;gap:4px}
 .plv-vis{font-size:9px;opacity:.8;margin-left:6px}
 /* plurality tab */
 #tab-plurality .g2 input[type=color]{height:34px;padding:2px}
@@ -1065,18 +1074,32 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 <section class="tc" id="tab-plurality">
 <details class="card" open><summary>currently fronting</summary><div class="cb2">
 <div id="plvNow"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>show fronting alter on my profile</span><button type="button" class="sw" id="plvSw" role="switch" aria-checked="false" title="toggle plurality on profile"></button></div>
-<small style="opacity:.6;display:block;margin-top:6px">alters are saved on this device. using an alter puts it in the "currently fronting" box on your profile's activity tab.</small>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>show fronting on profile</span><button type="button" class="sw" id="plvSw" role="switch" aria-checked="false" title="toggle plurality on profile"></button></div>
+<details class="box" style="margin-top:8px"><summary>firebase rule (one time)</summary><pre>"alters": {
+  "$name": {
+    ".read": "auth != null &amp;&amp; root.child('uidMap').child(auth.uid).val() === $name",
+    ".write": "auth != null &amp;&amp; root.child('uidMap').child(auth.uid).val() === $name"
+  }
+}</pre>add inside "rules". without it, alters only save on this device.</details>
 </div></details>
+<details class="card"><summary>import alters</summary><div class="cb2">
+<small style="opacity:.6;display:block;margin-bottom:8px">pluralspace data.json. imports name, pronouns, role, color and verbality as private alters. existing names are skipped, pfps aren't included. tick to add more:</small>
+<label class="modtoggle"><input type="checkbox" id="plvImpDesc"> descriptions</label>
+<label class="modtoggle"><input type="checkbox" id="plvImpFields"> extra fields</label>
+<label class="modtoggle"><input type="checkbox" id="plvImpNames"> display names / aliases</label>
+<label class="modtoggle"><input type="checkbox" id="plvImpHist"> front history</label>
+<div class="row"><button type="button" id="plvImpBtn">choose pluralspace file</button></div>
+<input type="file" id="plvImpFile" accept=".json,application/json" hidden>
+<div class="box" id="plvImpOut" hidden></div></div></details>
 <details class="card" open id="plvFormCard"><summary id="plvFormT">new alter</summary><div class="cb2">
-<div class="g2"><div><label>alter name</label><input type="text" id="plvName" maxlength="40" placeholder="e.g. luna"></div><div><label>pronouns</label><input type="text" id="plvPro" maxlength="20" placeholder="e.g. they/them"></div><div><label>role</label><input type="text" id="plvRole" maxlength="40" placeholder="e.g. protector, host, little"></div><div><label>age</label><input type="text" id="plvAge" maxlength="20" placeholder="e.g. 17 or unknown"></div><div><label>verbility</label><input type="text" id="plvVerb" maxlength="60" placeholder="e.g. semi-verbal, limited verbility"></div><div><label>pfp (https link only)</label><input type="text" id="plvPfp" maxlength="500" placeholder="https://.../pic.png"></div><div><label>status</label><input type="text" id="plvStatus" maxlength="100" placeholder="what are they up to?"></div><div><label>favorite food</label><input type="text" id="plvFood" maxlength="60" placeholder="e.g. mac and cheese"></div><div><label>favorite drink</label><input type="text" id="plvDrink" maxlength="60" placeholder="e.g. strawberry milk"></div><div><label>favorite animal</label><input type="text" id="plvAnimal" maxlength="60" placeholder="e.g. wolf"></div><div><label>favorite song / artist</label><input type="text" id="plvSong" maxlength="80" placeholder=""></div><div><label>hobbies / interests</label><input type="text" id="plvHobby" maxlength="120" placeholder="drawing, games..."></div><div><label>favorite color</label><input type="color" id="plvColor" value="#3b82f6"></div></div>
+<div class="g2"><div><label>alter name</label><input type="text" id="plvName" maxlength="40" placeholder="e.g. luna"></div><div><label>pronouns</label><input type="text" id="plvPro" maxlength="20" placeholder="e.g. they/them"></div><div><label>role</label><input type="text" id="plvRole" maxlength="40" placeholder="e.g. protector, host, little"></div><div><label>age</label><input type="text" id="plvAge" maxlength="20" placeholder="e.g. 17 or unknown"></div><div><label>verbality</label><input type="text" id="plvVerb" maxlength="60" placeholder="e.g. semi-verbal"></div><div><label>pfp link</label><input type="text" id="plvPfp" maxlength="500" placeholder="https://.../pic.png"></div><div><label>status</label><input type="text" id="plvStatus" maxlength="100" placeholder="what are they up to?"></div><div><label>favorite food</label><input type="text" id="plvFood" maxlength="60" placeholder="e.g. mac and cheese"></div><div><label>favorite drink</label><input type="text" id="plvDrink" maxlength="60" placeholder="e.g. strawberry milk"></div><div><label>favorite animal</label><input type="text" id="plvAnimal" maxlength="60" placeholder="e.g. wolf"></div><div><label>favorite song</label><input type="text" id="plvSong" maxlength="80" placeholder=""></div><div><label>hobbies</label><input type="text" id="plvHobby" maxlength="120" placeholder="drawing, games..."></div><div><label>favorite color</label><input type="color" id="plvColor" value="#3b82f6"></div></div>
 <div class="row"><button type="button" id="plvCropBtn">✂ crop pfp</button></div>
-<div id="plvCrop" hidden><small style="opacity:.7;display:block;text-align:center">drag the picture to move it, use the slider to zoom</small><div id="plvCropView"><img alt="" referrerpolicy="no-referrer"></div><label>zoom</label><input type="range" id="plvZoom" min="1" max="4" step="0.05" value="1"><div class="row"><button type="button" id="plvCropReset">reset</button><button type="button" id="plvCropDone">done</button></div></div>
-<label>notes / description</label><textarea id="plvNotes" maxlength="600" placeholder="anything else about them..."></textarea>
+<div id="plvCrop" hidden><small style="opacity:.7;display:block;text-align:center">drag to move, slider to zoom</small><div id="plvCropView"><img alt="" referrerpolicy="no-referrer"></div><label>zoom</label><input type="range" id="plvZoom" min="1" max="4" step="0.05" value="1"><div class="row"><button type="button" id="plvCropReset">reset</button><button type="button" id="plvCropDone">done</button></div></div>
+<label>notes</label><textarea id="plvNotes" maxlength="1500" placeholder="anything else..."></textarea>
 <div class="row"><button id="plvSave">save alter</button><button id="plvCancel">clear</button></div>
 </div></details>
-<details class="card" open><summary id="plvListT">my alters</summary><div class="cb2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>show an "alters" section on my profile</span><button type="button" class="sw" id="plvShow" role="switch" aria-checked="true" title="show or hide the alters section"></button></div>
-<div class="row"><button type="button" id="plvAllPriv">🔒 all private</button><button type="button" id="plvAllPub">🌐 all public</button></div>
+<details class="card" open><summary id="plvListT">my alters</summary><div class="cb2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>show alters on profile</span><button type="button" class="sw" id="plvShow" role="switch" aria-checked="true" title="show or hide the alters section"></button></div>
+<div class="row"><button type="button" id="plvAllPriv">🔒 all private</button><button type="button" id="plvAllPub">🌐 all public</button><button type="button" id="plvDelAll">🗑 clear local alters</button></div>
 <small id="plvPubInfo" style="opacity:.65;display:block;margin:6px 0 10px"></small>
 <div id="plvList"></div></div></details>
 </section>
@@ -1875,11 +1898,11 @@ function cleanPlural(p) {
 function cleanAltersPub(a) {
   if (!Array.isArray(a)) return [];
   const hx = s => /^#[0-9a-f]{6}$/i.test(s || "") ? s : "#3b82f6", nn = (v, lo, hi, d) => Number.isFinite(+v) && v !== null && v !== undefined ? Math.min(hi, Math.max(lo, +v)) : d;
-  return a.slice(0, 30).map(x => {
+  return a.slice(0, 40).map(x => {
     if (!x || typeof x !== "object") return null;
     const t = (k, n) => typeof x[k] === "string" ? x[k].slice(0, n) : "", u = t("pfp", 500), c = x.crop || {};
     const o = { name: t("name", 40), pronouns: t("pronouns", 20), role: t("role", 40), age: t("age", 20), verbility: t("verbility", 60), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", status: t("status", 100),
-      food: t("food", 60), drink: t("drink", 60), animal: t("animal", 60), song: t("song", 80), hobby: t("hobby", 120), notes: t("notes", 600), color: hx(x.color),
+      food: t("food", 60), drink: t("drink", 60), animal: t("animal", 60), song: t("song", 80), hobby: t("hobby", 120), notes: t("notes", 1500), color: hx(x.color),
       crop: { x: nn(c.x, 0, 100, 50), y: nn(c.y, 0, 100, 50), z: nn(c.z, 1, 4, 1) } };
     return o.name ? o : null;
   }).filter(Boolean);
@@ -2408,16 +2431,34 @@ function paint(el) {
   if (el.__kids) { el.__dirty = 1; return; } // hidden (off-screen) message: repaint when it comes back
   if (el.classList.contains("cbx")) return;
   const p = profiles[el.dataset.name] || {};
+  const pr = cleanPlural((el.dataset.name === me.name ? me : p).plural);
   el.querySelector(".avatar").src = safeImg(p.pfp) || avatar(el.dataset.name);
   setDecor(el.querySelector(".decor"), (el.dataset.name === me.name ? me : p).decor);
   const n = el.querySelector(".name");
   imgInto(n, p.displayName || el.dataset.name); n.style.color = hex(p.nameColor);
+  if (pr.on && pr.name) { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = " (" + pr.name + ")"; n.append(s); }
   if (el.dataset.name === OWNER) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "owner"; s.textContent = "★"; n.append(s); }
   if (BOOKMARKED.includes(String(el.dataset.name).trim().toLowerCase())) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "of the record"; s.textContent = "🔖"; n.append(s); }
   tw(n);
   const bb = el.querySelector(".bubble");
   bb.style.background = safeImg(p.bubImg) ? `linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),url("${p.bubImg}") center/cover` : hex(p.bubColor);
   bb.style.color = hex(p.bubText);
+  /* fronting alter: small alter pfp on the corner of the main pfp */
+  const aw = el.querySelector(".avw");
+  if (aw) {
+    let ab = aw.querySelector(".altav");
+    if (pr.on && pr.name) {
+      if (!ab) { ab = document.createElement("div"); ab.className = "altav"; ab.onclick = e => { e.stopPropagation(); openMini(el.dataset.name, ab); }; aw.append(ab); }
+      ab.title = pr.name; ab.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(hex(p.color) || "") ? hex(p.color) : "var(--bd)");
+      const k = pr.name + "|" + pr.pfp + "|" + JSON.stringify(pr.crop);
+      if (ab.dataset.k !== k) {
+        ab.dataset.k = k; ab.replaceChildren();
+        const ini = () => { ab.textContent = [...pr.name][0].toUpperCase(); };
+        if (pr.pfp) { const i = document.createElement("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; i.onerror = () => { i.remove(); ini(); }; i.src = pr.pfp; try { window.__plvCrop && window.__plvCrop(i, pr.crop); } catch {} ab.append(i); }
+        else ini();
+      }
+    } else if (ab) ab.remove();
+  }
 }
 
 function plainT(t) { return String(t || "").replace(/\[(?:gif|img):[a-f0-9]{20,32}\]/g, "🖼️"); }
@@ -3873,7 +3914,10 @@ $("renameBtn").onclick = async () => {
     const snap = await get(messagesRef), up = {};
     snap.forEach(c => { if (c.val().name === old) up["messages/" + c.key + "/name"] = n; });
     if (Object.keys(up).length) await update(ref(db), up);
+    let altOld = null; try { altOld = (await get(ref(db, "alters/" + old))).val(); } catch {}
+    try { const lc = localStorage.getItem("wc_alters_" + old); if (lc) localStorage.setItem("wc_alters_" + n, lc); } catch {}
     await set(ref(db, "uidMap/" + auth.currentUser.uid), n);
+    if (altOld) { try { await set(ref(db, "alters/" + n), altOld); await remove(ref(db, "alters/" + old)); } catch {} }
     await remove(ref(db, "profiles/" + old));
     me = np; await pushProfile(); lockPass(); location.reload();
   } catch (e) { console.error(e); toast("couldn't change username", 3000); }
@@ -5375,7 +5419,7 @@ function applyLook(){const f=v=>v?`"${v}",`:"";let c="";
   if(L.msg)c+=`.bubble,.bubble *,#msg{font-family:${f(L.msg)}Minecraftia,monospace!important}`;
   if(L.size&&L.size!=100)c+=`.bubble,#msg{font-size:${13*L.size/100}px!important}`;
   if(L.rad)c+=`.bubble{border-radius:${L.rad}px}`;
-  if(L.av==="round")c+=`.avatar{border-radius:50%}`;
+  if(L.av==="round")c+=`.avatar,.altav{border-radius:50%}`;
   if(bgU)c+=`body{background:url("${bgU}") center/cover fixed!important;animation:none!important}`;
   css.textContent=c;ccss.textContent=L.css||"";fx();}
 const sv=()=>{W("wc_look",L);applyLook()},okN=n=>/^[\w .-]{1,40}$/.test(n),BUILT=["monospace","sans-serif","serif","cursive","system-ui"];
@@ -5566,11 +5610,34 @@ const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"
 /* ---- plurality tab: create, save and use alters, with time tracking ---- */
 (function(){
 const K=()=>"wc_alters_"+me.name;
-let S={alters:[],front:null,show:true},loadedFor=null,editId=null;
-const load=()=>{if(loadedFor===me.name)return;loadedFor=me.name;try{const d=JSON.parse(localStorage.getItem(K())||"{}");S={alters:Array.isArray(d.alters)?d.alters:[],front:d.front&&d.front.id?d.front:null,show:d.show!==false}}catch{S={alters:[],front:null,show:true}}};
-const save=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch{toast("couldn't save alters (storage full?)",3000)}};
-const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!=="")e.textContent=x;return e};
-const FIELDS=[["name","plvName",40],["pronouns","plvPro",20],["role","plvRole",40],["age","plvAge",20],["verbility","plvVerb",60],["pfp","plvPfp",500],["status","plvStatus",100],["food","plvFood",60],["drink","plvDrink",60],["animal","plvAnimal",60],["song","plvSong",80],["hobby","plvHobby",120],["notes","plvNotes",600]];
+let S={alters:[],front:null,show:true,upd:0},loadedFor=null,editId=null,unsub=null,pushT=null,warned=false;
+/* alters live at alters/<username> in firebase (only that account can read/write it), with a local copy as cache/fallback */
+const RP=()=>ref(db,"alters/"+me.name);
+const norm=d=>{d=d&&typeof d==="object"?d:{};const al=Array.isArray(d.alters)?d.alters:(d.alters&&typeof d.alters==="object"?Object.values(d.alters):[]);
+  return{alters:al.filter(a=>a&&typeof a==="object"&&a.name),front:d.front&&d.front.id?d.front:null,show:d.show!==false,upd:+d.upd||0}};
+const cacheLocal=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch{toast("couldn't save alters on this device (storage full?)",3000)}};
+const warn=()=>{if(warned)return;warned=true;toast("couldn't sync alters. check the firebase rule",5000)};
+const pushNow=()=>{clearTimeout(pushT);pushT=null;if(!me||!me.name)return;set(RP(),JSON.parse(JSON.stringify(S))).catch(warn)};
+const save=()=>{S.upd=Date.now();cacheLocal();clearTimeout(pushT);pushT=setTimeout(pushNow,500)};
+addEventListener("pagehide",()=>{if(pushT)pushNow()});
+function startSync(){
+  if(unsub){try{unsub()}catch{}unsub=null}
+  const nm=me.name;
+  unsub=onValue(RP(),snap=>{
+    if(!me||me.name!==nm)return;
+    const v=snap.val();
+    if(v===null){ /* nothing in the cloud yet: upload what's on this device */
+      if(S.alters.length||S.front){S.upd=Date.now();cacheLocal();pushNow()}return}
+    const r=norm(v);
+    if(r.upd>S.upd){S=r;cacheLocal();render()}
+    else if(r.upd<S.upd&&!pushT)pushNow()
+  },()=>warn());
+}
+const load=()=>{if(loadedFor===me.name)return;loadedFor=me.name;
+  try{S=norm(JSON.parse(localStorage.getItem(K())||"{}"))}catch{S=norm(null)}
+  startSync()};
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==""){e.textContent=x}return e};
+const FIELDS=[["name","plvName",40],["pronouns","plvPro",20],["role","plvRole",40],["age","plvAge",20],["verbility","plvVerb",60],["pfp","plvPfp",500],["status","plvStatus",100],["food","plvFood",60],["drink","plvDrink",60],["animal","plvAnimal",60],["song","plvSong",80],["hobby","plvHobby",120],["notes","plvNotes",1500]];
 const hexOk=s=>/^#[0-9a-f]{6}$/i.test(s||"");
 const find=id=>S.alters.find(a=>a.id===id);
 const live=a=>(a.total||0)+(S.front&&S.front.id===a.id?Date.now()-S.front.since:0);
@@ -5615,17 +5682,17 @@ function render(){load();
     if(f.status)tx.append(h("small","","\u201c"+f.status+"\u201d"));
     const t=h("small","plv-time");t.dataset.live="since";t.textContent="this session: "+dur(Date.now()-S.front.since);tx.append(t);box.append(tx);
     const sb=h("button","","stop fronting");sb.onclick=stopFront;box.append(sb);now.append(box)}
-  else now.append(h("div","plv-empty","nobody is fronting right now. pick an alter below and press \"front\"."));
+  else now.append(h("div","plv-empty","nobody is fronting"));
   const ps=$("plvShow");ps.classList.toggle("on",S.show!==false);ps.setAttribute("aria-checked",S.show!==false);
-  const np=S.alters.filter(a=>a.pub).length;$("plvPubInfo").textContent=S.alters.length?(S.show===false?"profile section hidden · nothing is shown to others":np+" of "+S.alters.length+" alters are public. new alters start private."):"";
+  const np=S.alters.filter(a=>a.pub).length;$("plvPubInfo").textContent=S.alters.length?(S.show===false?"hidden on profile":np+" of "+S.alters.length+" public"):"";
   const on=!!cleanPlural(me.plural).on,sw=$("plvSw");sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on);
   const L=$("plvList");L.replaceChildren();$("plvListT").textContent="my alters ("+S.alters.length+")";
-  if(!S.alters.length)L.append(h("div","plv-empty","no alters yet. add one above."));
+  if(!S.alters.length)L.append(h("div","plv-empty","no alters yet"));
   [...S.alters].sort((x,y)=>(live(y)-live(x))).forEach(a=>{
     const c=h("div","plv-card"+(f&&f.id===a.id?" fr":""));c.style.setProperty("--c",hexOk(a.color)?a.color:"var(--bd)");c.append(avatar(a));
     const tx=h("div","plv-tx");const nm=h("b","",a.name);if(a.pronouns)nm.append(h("small","","  ("+a.pronouns+")"));tx.append(nm);
     if(a.role)tx.append(h("small","",a.role+(a.age?" · age "+a.age:"")));else if(a.age)tx.append(h("small","","age "+a.age));
-    if(a.verbility)tx.append(h("small","","🗣 verbility: "+a.verbility));
+    if(a.verbility)tx.append(h("small","","🗣 verbality: "+a.verbility));
     if(a.status)tx.append(h("small","","\u201c"+a.status+"\u201d"));
     const tm=h("div","plv-time");tm.dataset.live="total";tm.dataset.id=a.id;tm.textContent="time fronted: "+dur(live(a));tx.append(tm);
     tx.append(h("small","","sessions: "+(a.sessions||0)+" · last: "+(f&&f.id===a.id?"now":ago(a.last))));
@@ -5659,6 +5726,18 @@ cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",end
 $("plvShow").onclick=()=>{load();S.show=S.show===false;save();render();syncPub()};
 $("plvAllPriv").onclick=()=>{load();S.alters.forEach(a=>a.pub=false);save();render();syncPub();toast("all alters are private 🔒")};
 $("plvAllPub").onclick=()=>{load();if(!S.alters.length)return;if(!confirm("make every alter public on your profile?"))return;S.alters.forEach(a=>a.pub=true);save();render();syncPub();toast("all alters are public 🌐")};
+$("plvDelAll").onclick=async()=>{load();
+  if(!confirm("clear alters on this device only? firebase isn't touched, they re-download right after."))return;
+  if(pushT)pushNow(); /* send any unsynced edit to the cloud first so nothing is lost */
+  const prev=S;
+  try{localStorage.removeItem(K())}catch{}
+  S={alters:[],front:null,show:true,upd:0};clearForm();render();
+  try{
+    const v=(await get(RP())).val();
+    if(v===null){toast("cleared. nothing in firebase",3000)}
+    else{S=norm(v);cacheLocal();toast("cleared, "+S.alters.length+" re-downloaded \u2705",3000)}
+  }catch{S=prev;cacheLocal();toast("couldn't reach firebase, nothing cleared",3500)}
+  render()};
 $("plvSave").onclick=saveAlter;$("plvCancel").onclick=clearForm;
 $("plvSw").onclick=async()=>{load();const p=cleanPlural(me.plural);if(!p.on&&!p.name){toast("front an alter first",2500);return}
   me.plural={...p,on:!p.on};render();await pushProfile()};
@@ -5667,6 +5746,78 @@ setInterval(()=>{if(!$("tab-plurality").classList.contains("active")||!$("panel"
   document.querySelectorAll("#tab-plurality [data-live]").forEach(el=>{
     if(el.dataset.live==="since"&&S.front)el.textContent="this session: "+dur(Date.now()-S.front.since);
     else if(el.dataset.live==="total"){const a=find(el.dataset.id);if(a)el.textContent="time fronted: "+dur(live(a))}})},1000);
+/* ---- import: pluralspace export (data.json) ---- */
+const iCap=(s,n)=>String(s==null?"":s).trim().slice(0,n);
+const mdClean=s=>String(s||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+function fromPluralSpace(d,o){o=o||{};
+  const SKIP=new Set(["lurking","watching_main_threat"]),st={};
+  (o.hist?d.fronts||[]:[]).forEach(f=>{if(!f||!f.member_id||f.is_live||SKIP.has(f.type))return;
+    const a=Date.parse(f.started_at),b=Date.parse(f.ended_at);if(!(a>0)||!(b>a))return;
+    const x=st[f.member_id]||(st[f.member_id]={total:0,sessions:0,last:0});x.total+=b-a;x.sessions++;x.last=Math.max(x.last,b)});
+  return (d.members||[]).filter(m=>m&&m.name&&!m.is_template&&!m.is_custom_front)
+    .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map((m,i)=>{
+    const fields={};
+    (m.custom_field_values||[]).forEach(v=>{if(!v||!v.field_name||v.value==null||String(v.value).trim()==="")return;(fields[v.field_name]||(fields[v.field_name]=[])).push(String(v.value).trim())});
+    const verb=(fields["Verbality"]||[]).join(", ");delete fields["Verbality"];delete fields["Profile Decor"];
+    const roles=Array.isArray(m.role)?m.role.map(r=>String(r).trim()).filter(Boolean):[];
+    let role="";for(const r of roles){const t=role?role+", "+r:r;if(t.length>40)break;role=t}
+    const parts=[],desc=o.desc?mdClean(m.description):"";if(desc)parts.push(desc);
+    if(o.names&&m.display_name&&m.display_name!==m.name)parts.push("display name: "+m.display_name);
+    if(m.pronouns&&String(m.pronouns).trim().length>20)parts.push("pronouns: "+String(m.pronouns).trim());
+    if(o.names&&Array.isArray(m.aliases)&&m.aliases.length)parts.push("also known as: "+m.aliases.join(", "));
+    if(roles.length&&role!==roles.join(", "))parts.push("roles: "+roles.join(", "));
+    if(o.fields)Object.entries(fields).forEach(([k,v])=>parts.push(k+": "+v.join("; ")));
+    const s=st[m.id]||{total:0,sessions:0,last:0},av=/^https:\/\/\S+$/i.test(m.avatar_path||"")?m.avatar_path:"";
+    return{id:Date.now().toString(36)+i.toString(36)+Math.random().toString(36).slice(2,5),created:Date.parse(m.created_at)||Date.now(),
+      total:s.total,sessions:s.sessions,last:s.last,name:iCap(m.name,40),pronouns:iCap(m.pronouns,20),role:iCap(role,40),age:"",
+      verbility:iCap(verb,60),pfp:av,status:"",food:"",drink:"",animal:"",song:"",hobby:"",notes:iCap(parts.join("\n\n"),1500),
+      color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color.toLowerCase():"#3b82f6",crop:{...DC},
+      pub:!!(m.profile_settings&&m.profile_settings.profile_visibility==="public")}})}
+$("plvImpBtn").onclick=()=>$("plvImpFile").click();
+$("plvImpFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  load();const out=$("plvImpOut");out.hidden=false;
+  try{
+    if(f.size>25e6)throw new Error("that file is too big");
+    let d;try{d=JSON.parse(await f.text())}catch{throw new Error("not a json file")}
+    if(!d||!Array.isArray(d.members)||typeof d.system!=="object")throw new Error("not a pluralspace export");
+    const list=fromPluralSpace(d,{desc:$("plvImpDesc").checked,fields:$("plvImpFields").checked,names:$("plvImpNames").checked,hist:$("plvImpHist").checked}),have=new Set(S.alters.map(a=>String(a.name).toLowerCase()));
+    const add=list.filter(a=>{const k=a.name.toLowerCase();if(have.has(k))return false;have.add(k);return true});
+    const skipped=list.length-add.length;
+    if(!add.length){out.textContent=list.length?"nothing new, all "+list.length+" already exist":"no alters found";return}
+    if(!confirm("import "+add.length+" alters"+(skipped?" ("+skipped+" skipped)":"")+"?"))return;
+    S.alters.push(...add);save();render();syncPub();
+    out.textContent="imported "+add.length+" alters"+(skipped?", "+skipped+" skipped":"")+". all private.";
+    toast("imported "+add.length+" alters \u2705",3000);
+  }catch(err){out.textContent="couldn't import: "+err.message}};
+/* ---- profile: public alters section (activity tab, under the fronting box) ---- */
+const _rpA=renderPTabs;renderPTabs=function(){_rpA();
+  if(!pCtx||pTab!=="activity"||(pCtx.p&&pCtx.p.archiveOf))return;
+  const p=pCtx.name===me.name?me:pCtx.p,list=cleanAltersPub(p&&p.altersPub);if(!list.length)return;
+  const fr=cleanPlural(p&&p.plural),box=h("div","rev alx");
+  const hd=h("div","alx-h");hd.append(h("b","","alters ("+list.length+")"));
+  const nav=h("div","alx-nav"),pv=h("button","","\u2039"),nx=h("button","","\u203a");nav.append(pv,nx);hd.append(nav);
+  const row=h("div","alx-row");
+  list.forEach(a=>{
+    const c=h("div","alx-c");c.style.setProperty("--c",hexOk(a.color)?a.color:"var(--bd)");
+    const top=h("div","alx-top");top.append(avatar(a));
+    const t=h("div","");t.style.minWidth="0";t.append(h("b","",a.name));
+    if(a.pronouns){const s=h("small","","("+a.pronouns+")");s.style.display="block";t.append(s)}
+    if(fr.on&&fr.name===a.name){const s=h("small","","\ud83d\udfe2 fronting now");s.style.display="block";t.append(s)}
+    top.append(t);c.append(top);
+    const mt=[a.role,a.age?"age "+a.age:""].filter(Boolean).join(" \u00b7 ");if(mt)c.append(h("small","",mt));
+    const more=h("div","alx-more-b"),line=x=>{if(x)more.append(h("small","",x))};
+    if(a.verbility)line("\ud83d\udde3 verbality: "+a.verbility);
+    if(a.status)line("\u201c"+a.status+"\u201d");
+    [["\ud83c\udf55",a.food],["\ud83e\udd64",a.drink],["\ud83d\udc3e",a.animal],["\ud83c\udfb5",a.song],["\u2728",a.hobby]].forEach(([i,v])=>{if(v)line(i+" "+v)});
+    line(a.notes);
+    if(more.childNodes.length){const d=h("details","alx-more");d.append(h("summary","","read more"),more);c.append(d)}
+    row.append(c)});
+  pv.onclick=()=>row.scrollBy({left:-198,behavior:"smooth"});nx.onclick=()=>row.scrollBy({left:198,behavior:"smooth"});
+  box.append(hd,row);
+  const body=$("pBody"),pl=body.querySelector(".plur"),first=body.firstElementChild;
+  if(pl)pl.after(box);else if(first&&first.classList.contains("rev"))first.after(box);else body.prepend(box);
+  try{tw(box)}catch{}};
 /* ---- maximize settings ---- */
 const mp=$("maxPanel"),pn=$("panel");
 const setMax=m=>{pn.classList.toggle("max",m);mp.textContent=m?"🗗":"⛶";mp.title=m?"restore size":"maximize";try{localStorage.setItem("wc_panelMax",m?1:0)}catch{}};
