@@ -1013,6 +1013,13 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 .plv-time{font-size:11px;color:var(--c,var(--tx))}
 .plv-facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10px;opacity:.85;margin-top:2px}
 .plv-empty{opacity:.6;font-size:11px;padding:6px 2px}
+/* pagedoll */
+#pWrap>img#pDoll{position:absolute;right:20px;bottom:14px;max-width:170px;max-height:200px;width:auto;height:auto;object-fit:contain;pointer-events:none;z-index:3;image-rendering:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#pWrap>img#pDoll[hidden]{display:none}
+#pWrap.has-doll #pr{padding-bottom:150px}
+@media(max-width:760px){#pWrap>img#pDoll{position:relative;right:auto;bottom:auto;align-self:flex-end;max-height:170px;margin-top:6px}#pWrap.has-doll #pr{padding-bottom:0}}
+#dollPrev{display:block;max-height:110px;max-width:100%;margin:8px 0;object-fit:contain;border:1px dashed var(--bd);border-radius:8px;padding:4px;background:rgba(0,0,0,.2)}
+#dollPrev[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1172,6 +1179,9 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
     <label>avatar decoration</label><div class="row" style="margin-top:0"><button id="decBtn">change avatar decoration</button></div>
     <label>banner image (gifs work too)</label><input type="file" accept="image/*" id="fBanner">
     <div class="row"><input type="text" id="fBannerUrl" placeholder="https://.../banner.png"><button id="bannerUrlBtn">use link</button></div>
+    <label>pagedoll <span style="opacity:.6">(sits in the bottom right of your profile, transparent png/gif looks best)</span></label><input type="file" accept="image/*" id="fDoll">
+    <div class="row"><input type="text" id="fDollUrl" placeholder="https://.../doll.png"><button id="dollUrlBtn">use link</button></div>
+    <img id="dollPrev" alt="" hidden><div class="row"><button type="button" id="dollClear">remove pagedoll</button></div>
 </div></details>
 <details class="card" open><summary>colors</summary><div class="cb2">
 <div class="g2"><div><label>name color</label><input type="color" id="fNameColor" value="#93c5fd"></div><div><label>border color</label><input type="color" id="fColor" value="#1e3a8a"></div><div><label>card background</label><input type="color" id="fBg" value="#111827"></div><div><label>profile text color</label><input type="color" id="fTextColor" value="#c7d2fe"></div></div>
@@ -1528,6 +1538,7 @@ where ADMIN is:
     </div>
   </div>
   <div id="pr"><nav id="pTabs"></nav><div id="pBody"></div></div>
+  <img id="pDoll" alt="" hidden>
 </div></div>
 
 
@@ -1927,7 +1938,7 @@ function cleanProfile(d) {
     achT: d.achT && typeof d.achT === "object" ? Object.fromEntries(Object.entries(d.achT).slice(0, 600).filter(([k, v]) => /^\w{1,20}$/.test(k) && Number.isFinite(+v) && +v > 0).map(([k, v]) => [k, +v])) : {},
     privacy: cleanPrivacy(d.privacy), plural: cleanPlural(d.plural), altersPub: cleanAltersPub(d.altersPub),
     location: s("location", 40), birthday: s("birthday", 10), interests: s("interests", 80), nameColor: hex(s("nameColor", 7)),
-    bubColor: hex(s("bubColor", 7)), bubText: hex(s("bubText", 7)), bubImg: im("bubImg"), textColor: hex(s("textColor", 7)), scrollColor: hex(s("scrollColor", 7)),
+    bubColor: hex(s("bubColor", 7)), bubText: hex(s("bubText", 7)), bubImg: im("bubImg"), pagedoll: im("pagedoll"), textColor: hex(s("textColor", 7)), scrollColor: hex(s("scrollColor", 7)),
     ...(d.vape && typeof d.vape === "object" ? { vape: cleanVape(d.vape) } : {}),
     songs: Array.isArray(d.songs) ? d.songs.slice(0, 10).map(x => ({ title: String(x.title || "").slice(0, 60), artist: String(x.artist || "").slice(0, 60), len: String(x.len || "").slice(0, 8), cover: typeof x.cover === "string" && x.cover.length < 60000 ? safeImg(x.cover) : "" })).filter(x => x.title) : []
   };
@@ -2023,6 +2034,7 @@ function hydrate() {
   $("fJoin").value = (me.joinDate || "").slice(0, 10); $("fColor").value = me.color; $("fBg").value = me.bg;
   $("fBubColor").value = me.bubColor || "#1e3a8a"; $("fBubText").value = me.bubText || "#c7d2fe"; $("fTextColor").value = me.textColor || "#c7d2fe"; ["fBubColor", "fBubText", "fTextColor"].forEach(i => delete $(i).dataset.t);
   $("fScrollColor").value = me.scrollColor || "#3b82f6"; delete $("fScrollColor").dataset.t; delete $("fScrollClear").dataset.c;
+  try { paintDollPrev(); } catch {}
 }
 
 function cropImage(src, w, h) {
@@ -2070,6 +2082,35 @@ async function applyImg(src, w, h, key, file) {
   $("f" + n).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) applyImg(URL.createObjectURL(f), w, h, k, f); };
   $(btn).onclick = () => { const u = safeUrl($("f" + n + "Url").value.trim()); u ? applyImg(u, w, h, k) : toast("enter a full http(s) link"); };
 });
+
+/* ---- pagedoll: keeps its aspect ratio + transparency (no square crop) ---- */
+function paintDollPrev() { const i = $("dollPrev"); if (!i) return; const v = safeImg(me && me.pagedoll); i.hidden = !v; if (v) i.src = v; }
+function fitDoll(src) {
+  return new Promise(res => {
+    const img = new Image(); img.crossOrigin = "anonymous";
+    img.onerror = () => { toast("couldn't load that image. if it's a link, the site may block it, so try uploading the file", 4500); res(null); };
+    img.onload = () => {
+      let k = Math.min(1, 240 / img.naturalWidth, 340 / img.naturalHeight), out = "";
+      for (let t = 0; t < 4; t++) {
+        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), cv = document.createElement("canvas");
+        cv.width = w; cv.height = h; cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { out = cv.toDataURL("image/webp", .9); } catch { toast("couldn't use that image"); return res(null); }
+        if (out.length < 450000) return res(out);
+        k *= .75;
+      }
+      toast("that image is too big, try a smaller one"); res(null);
+    };
+    img.src = src;
+  });
+}
+async function applyDoll(src, file) {
+  if (file ? file.type === "image/gif" : /\.gif(\?|#|$)/i.test(src)) { await setGif(src, "pagedoll", file); paintDollPrev(); return; }
+  const d = await fitDoll(src);
+  if (d) { me.pagedoll = d; await pushProfile(); paintDollPrev(); toast("pagedoll saved ✅"); }
+}
+$("fDoll").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) applyDoll(URL.createObjectURL(f), f); };
+$("dollUrlBtn").onclick = () => { const u = safeUrl($("fDollUrl").value.trim()); u ? applyDoll(u) : toast("enter a full http(s) link"); };
+$("dollClear").onclick = async () => { me.pagedoll = ""; await pushProfile(); paintDollPrev(); toast("pagedoll removed"); };
 
 /* ---------- chat ---------- */
 const chat = $("chat"), msg = $("msg");
@@ -3721,6 +3762,7 @@ async function openProfile(name) {
   w.style.setProperty("--pc", pc); w.style.setProperty("--pb", pb); w.classList.remove("listening"); w.style.setProperty("--ptx", hex(p.textColor) || ""); w.style.setProperty("--psc", hex((self ? me : p).scrollColor) || "");
   $("pBack").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : safeImg(p.pfp) ? `url("${p.pfp}")` : `linear-gradient(135deg,${pc},${pb})`;
   $("pAvatar").src = safeImg(p.pfp) || avatar(name);
+  { const dl = safeImg((self ? me : p).pagedoll), di = $("pDoll"); di.hidden = !dl || !!p.archiveOf; if (dl) di.src = dl; else di.removeAttribute("src"); w.classList.toggle("has-doll", !!dl && !p.archiveOf); }
   { const g = self ? me : p; $("pGSn").textContent = window.__wcGS ? window.__wcGS.total(g.ach, g.gsBonus) : 0; $("pGS").style.display = p.archiveOf ? "none" : ""; }
   $("pBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
   $("pDot").className = dotCls(name); setDecor($("pDecor"), (self ? me : p).decor);
@@ -5908,10 +5950,18 @@ $("opImpFile").onchange=async e=>{
     const docs=await readOpenPlural(f),o={desc:$("plvImpDesc").checked,fields:$("plvImpFields").checked,names:$("plvImpNames").checked,hist:$("plvImpHist").checked};
     await impFinish(docs.flatMap(d=>fromOpenPlural(d,o)),o,out);
   }catch(err){out.textContent="couldn't import: "+err.message}};
-/* ---- profile: public alters section (activity tab, under the fronting box) ---- */
+/* ---- profile: public alters get their own tab ---- */
 const _rpA=renderPTabs;renderPTabs=function(){_rpA();
-  if(!pCtx||pTab!=="activity"||(pCtx.p&&pCtx.p.archiveOf))return;
-  const p=pCtx.name===me.name?me:pCtx.p,list=cleanAltersPub(p&&p.altersPub);if(!list.length)return;
+  if(!pCtx||(pCtx.p&&pCtx.p.archiveOf))return;
+  const p=pCtx.name===me.name?me:pCtx.p,list=cleanAltersPub(p&&p.altersPub);
+  if(!list.length){if(pTab==="alters"){pTab="activity";renderPTabs()}return}
+  { /* own tab, placed right after achievements */
+    const tb=$("pTabs"),btn=h("button",pTab==="alters"?"on":"","alters ("+list.length+")");
+    btn.onclick=()=>{pTab="alters";renderPTabs()};
+    const after=[...tb.children].find(x=>/^achievements/.test(x.textContent));
+    after?after.after(btn):tb.append(btn);
+  }
+  if(pTab!=="alters")return;
   const fr=cleanPlural(p&&p.plural),box=h("div","rev alx");
   const hd=h("div","alx-h");hd.append(h("b","","alters ("+list.length+")"));
   const nav=h("div","alx-nav"),pv=h("button","","\u2039"),nx=h("button","","\u203a");nav.append(pv,nx);hd.append(nav);
@@ -5933,8 +5983,7 @@ const _rpA=renderPTabs;renderPTabs=function(){_rpA();
     row.append(c)});
   pv.onclick=()=>row.scrollBy({left:-198,behavior:"smooth"});nx.onclick=()=>row.scrollBy({left:198,behavior:"smooth"});
   box.append(hd,row);
-  const body=$("pBody"),pl=body.querySelector(".plur"),first=body.firstElementChild;
-  if(pl)pl.after(box);else if(first&&first.classList.contains("rev"))first.after(box);else body.prepend(box);
+  const body=$("pBody");body.replaceChildren(box);
   try{tw(box)}catch{}};
 /* ---- maximize settings ---- */
 const mp=$("maxPanel"),pn=$("panel");
