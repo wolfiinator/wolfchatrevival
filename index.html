@@ -6113,6 +6113,7 @@ const gmPaint=()=>{const B=J(K("wc_best"),{}),g=$("gmGrid");g.replaceChildren();
   const card=(icon,name,sub,fn)=>{const c=mk("button","gmcard"),i=mk("b","",icon),n=mk("span","",esc(name)),d=mk("small","",esc(sub));c.append(i,n,d);c.onclick=fn;g.append(c)};
   Object.entries(GM).forEach(([id,[nm]])=>{const sp=nm.indexOf(" ");card(nm.slice(0,sp),nm.slice(sp+1),B[id]!==undefined?"best: "+B[id]:"arcade",()=>gmArcade(id))});
   card("🌸","bullet hell sim","endless · no stakes",()=>gmBullet());
+  card("⚡","flash player","ruffle · play .swf files",()=>gmFlash());
   EMBEDS.forEach(e=>card(e.icon,e.name,e.sub,()=>gmEmbed(e)));tw(g)};
 const gmStop=()=>{stop();window.__wcUno?.stop();clearTimeout(gmTimer);clearInterval(gmWatchT);gmPosted=0;setAct("arc",null);gmCurEmbed=null;
   const w=$("gmWrap"),f=w.querySelector("iframe");if(f){f.src="about:blank";f.remove()}
@@ -6267,6 +6268,37 @@ const bulletSim=b=>{
     raf=requestAnimationFrame(frame)};
   raf=requestAnimationFrame(frame);
   return()=>{cancelAnimationFrame(raf);document.removeEventListener("keydown",kd);document.removeEventListener("keyup",kd)}};
+/* flash player: ruffle (rust flash emulator) loaded on demand from the jsdelivr cdn. play a .swf from a file, a drag-and-drop, or a url */
+const RUFFLE_SRC="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.8.0/ruffle.js";let ruffleP=null;
+const loadRuffle=()=>ruffleP||(ruffleP=new Promise((ok,no)=>{
+  if(window.RufflePlayer&&window.RufflePlayer.newest)return ok();
+  window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={publicPath:RUFFLE_SRC.replace(/ruffle\.js$/,""),autoplay:"auto",unmuteOverlay:"visible",letterbox:"on"};
+  const sc=document.createElement("script");sc.src=RUFFLE_SRC;sc.crossOrigin="anonymous";
+  sc.onload=()=>window.RufflePlayer&&window.RufflePlayer.newest?ok():no(new Error("ruffle missing"));
+  sc.onerror=()=>no(new Error("couldn't reach the ruffle cdn"));document.head.appendChild(sc)}).catch(e=>{ruffleP=null;throw e}));
+const gmFlash=()=>{gmStop();gmShow();const ar=$("gmArc");ar.hidden=false;setAct("arc",{n:"flash player",d:"ruffle"});
+  ar.innerHTML='<div class="row" style="margin-top:0;flex-wrap:wrap;gap:6px"><button id="flPick">choose .swf file</button><input type="file" id="flFile" accept=".swf,application/x-shockwave-flash" hidden><input type="text" id="flUrl" placeholder="or paste a .swf url (must allow cross-site loading)" style="flex:1;min-width:180px"><button id="flGo">load url</button><button id="flFs">fullscreen</button></div><small id="flMsg" style="display:block;margin:6px 0;opacity:.8">drop a .swf file here, or pick one above. everything runs in your browser.</small><div id="flBox" style="position:relative;width:100%;height:min(520px,62vh);min-height:320px;background:#000;border:2px dashed var(--bd);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center"><span id="flHint" style="opacity:.6">drop a .swf here</span></div>';
+  const box=$("flBox"),msg=$("flMsg");let pl=null,alive=true;
+  const say=t=>{msg.textContent=t};
+  const play=async(src,name)=>{try{say("loading ruffle...");await loadRuffle();if(!alive)return;
+    if(pl){pl.remove();pl=null}
+    const h=$("flHint");if(h)h.hidden=true;
+    pl=window.RufflePlayer.newest().createPlayer();pl.style.cssText="width:100%;height:100%;display:block";box.appendChild(pl);box.style.borderStyle="solid";
+    pl.addEventListener("loadedmetadata",()=>say("playing "+name));
+    await pl.ruffle().load(src);say("playing "+name+" · right-click for ruffle options");setAct("arc",{n:name,d:"flash player"})
+  }catch(e){say("couldn't play that: "+(e&&e.message||e));if($("flHint"))$("flHint").hidden=false}};
+  const fromFile=f=>{if(!f)return;if(!/\.swf$/i.test(f.name)&&f.type!=="application/x-shockwave-flash"){say("that's not a .swf file");return}
+    f.arrayBuffer().then(b=>play({data:new Uint8Array(b),swfFileName:f.name},f.name.replace(/\.swf$/i,"")))};
+  $("flPick").onclick=()=>$("flFile").click();
+  $("flFile").onchange=e=>{fromFile(e.target.files[0]);e.target.value=""};
+  const go=()=>{const u=$("flUrl").value.trim();if(!/^https?:\/\//i.test(u)){say("enter a full http(s) url");return}
+    play({url:u},decodeURIComponent(u.split("?")[0].split("/").pop()||"flash game").replace(/\.swf$/i,""))};
+  $("flGo").onclick=go;$("flUrl").onkeydown=e=>{if(e.key==="Enter")go()};
+  $("flFs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():box.requestFullscreen&&box.requestFullscreen().catch(()=>toast("fullscreen blocked by your browser",2000))};
+  ["dragenter","dragover"].forEach(t=>box.addEventListener(t,e=>{e.preventDefault();box.style.borderColor="var(--glow)"}));
+  ["dragleave","drop"].forEach(t=>box.addEventListener(t,e=>{e.preventDefault();box.style.borderColor=""}));
+  box.addEventListener("drop",e=>fromFile(e.dataTransfer&&e.dataTransfer.files[0]));
+  cl=()=>{alive=false;if(pl){try{pl.remove()}catch{}pl=null}}};
 const gmBullet=()=>{gmStop();gmShow();const ar=$("gmArc");ar.hidden=false;setAct("arc",{n:"bullet hell sim",d:"arcade"});cl=bulletSim(ar)};
 const gmEmbed=e=>{gmStop();gmShow();gmCurEmbed=e;gmCurUrl="";setAct("arc",{n:e.name,d:e.sub});const w=$("gmWrap"),ld=$("gmLoad");w.hidden=$("gmFs").hidden=$("gmOpen").hidden=false;ld.classList.remove("done");$("gmLoadT").textContent="loading game...";
   const f=document.createElement("iframe");f.title=e.name;f.allow="fullscreen; autoplay; gamepad; clipboard-write";
