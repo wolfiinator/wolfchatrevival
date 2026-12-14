@@ -1358,6 +1358,78 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 :is(#pWrap,#mini,.pcxp)[data-bs=outline] .bdg{background:transparent;border:1px solid currentColor}
 :is(#pWrap,#mini,.pcxp)[data-bs=glow] .bdg{border:1px solid var(--pc);box-shadow:0 0 8px var(--pc)}
 :is(#pWrap,#mini)[data-hide~=bio] :is(.ps:has(#pBio),#mBio,#mFull),:is(#pWrap,#mini)[data-hide~=since] .ps:has(#pStats),:is(#pWrap,#mini)[data-hide~=more] .ps:has(#pMore),:is(#pWrap,#mini)[data-hide~=socials] .ps:has(#pSocials),:is(#pWrap,#mini)[data-hide~=badges] :is(#pBadges,#mBadges),:is(#pWrap,#mini)[data-hide~=gs] :is(#pGS,#mGS),:is(#pWrap,#mini)[data-hide~=status] :is(#pStatus,#mStatus),:is(#pWrap,#mini)[data-hide~=activity] :is(#pAct,#mAct),:is(#pWrap,#mini)[data-hide~=reviews] #mRevRow,#pWrap[data-hide~=doll] #pDoll{display:none!important}
+
+/* ===== animated card effects ===== */
+#pWrap{position:relative}
+.pfx,.pfx-l{position:absolute;inset:0;pointer-events:none;border-radius:var(--pcr,16px)}
+.pfx{z-index:6}.pfx-l{overflow:hidden;opacity:var(--amt,.6)}
+.pfx i{position:absolute;font-style:normal;white-space:pre;line-height:1;color:var(--fx1);font-size:calc(14px*var(--s));animation:calc(var(--d)*var(--fxt)*1s) var(--w) linear infinite}
+.pfx-l:empty{animation:calc(6s*var(--fxt)) ease-in-out infinite alternate}
+:is([data-a=snow],[data-a=sakura],[data-a=leaves],[data-a=confetti],[data-a=rain],[data-a=matrix]) i{animation-name:fxFall}
+:is([data-a=bubbles],[data-a=hearts],[data-a=embers],[data-a=notes]) i{animation-name:fxRise}
+:is([data-a=stars],[data-a=sparkles],[data-a=paws]) i{animation-name:fxTwinkle}
+[data-a=bubbles] i{width:calc(14px*var(--s));height:calc(14px*var(--s));border:1px solid var(--fx1);border-radius:50%}
+:is([data-a=embers],[data-a=fireflies]) i{width:calc(5px*var(--s));height:calc(5px*var(--s));border-radius:50%;background:var(--fx1);box-shadow:0 0 8px 2px var(--fx1)}
+[data-a=fireflies] i{animation-name:fxDrift}
+[data-a=rain] i{width:1px;height:calc(18px*var(--s));background:var(--fx1);animation-duration:calc(var(--d)*var(--fxt)*.2s)}
+[data-a=confetti] i{width:calc(6px*var(--s));height:calc(10px*var(--s));background:hsl(var(--h) 90% 60%)}
+[data-a=matrix] i{font-family:monospace;text-shadow:0 0 6px var(--fx1)}
+[data-a=aurora] .pfx-l{background:linear-gradient(120deg,transparent,var(--fx1),transparent,var(--fx2),transparent) 0 0/300% 300%;mix-blend-mode:screen;animation-name:fxPan}
+[data-a=plasma] .pfx-l{background:radial-gradient(circle at 20% 30%,var(--fx1),transparent 45%),radial-gradient(circle at 80% 70%,var(--fx2),transparent 45%);mix-blend-mode:screen;animation-name:fxPlasma}
+[data-a=sweep] .pfx-l{background:linear-gradient(110deg,transparent 40%,var(--fx1) 50%,transparent 60%) 0 0/300% 100%;animation:calc(3.5s*var(--fxt)) linear infinite fxSweep}
+[data-a=waves] .pfx-l{background:radial-gradient(60px 30px at 50% 100%,var(--fx1) 60%,transparent 62%) 0 100%/80px 60px repeat-x;animation:calc(4s*var(--fxt)) linear infinite fxWave}
+[data-a=scanlines] .pfx-l{background:repeating-linear-gradient(transparent 0 3px,var(--fx1) 3px 4px);animation:calc(1s*var(--fxt)) linear infinite fxScan}
+.pfx:not([data-edge=none])::after{content:"";position:absolute;inset:0;padding:3px;border-radius:inherit;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.pfx[data-edge=spin]::after{background:conic-gradient(from var(--fxa),var(--fx1),transparent,var(--fx2),transparent,var(--fx1));animation:calc(3s*var(--fxt)) linear infinite fxSpin}
+.pfx[data-edge=rainbow]::after{background:conic-gradient(from var(--fxa),red,orange,yellow,lime,cyan,blue,magenta,red);animation:calc(4s*var(--fxt)) linear infinite fxSpin}
+.pfx[data-edge=pulse]::after{background:var(--fx1);animation:calc(1.6s*var(--fxt)) ease-in-out infinite alternate fxBlink}
+.pfx[data-edge=dashes]::after{background:repeating-conic-gradient(from var(--fxa),var(--fx1) 0 8deg,transparent 8deg 16deg);animation:calc(9s*var(--fxt)) linear infinite fxSpin}
+@property --fxa{syntax:"<angle>";inherits:false;initial-value:0deg}
+:is(#pAvatar,#mAvatar,.pv-a){scale:var(--avs,1)}
+[data-avanim=float] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(3s*var(--fxt)) ease-in-out infinite alternate fxBob}
+[data-avanim=pulse] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(1.2s*var(--fxt)) ease-in-out infinite alternate fxGrow}
+[data-avanim=glow] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(1.8s*var(--fxt)) ease-in-out infinite alternate fxGlow}
+[data-avanim=rainbow] :is(#pAvatar,#mAvatar,.pv-a){box-shadow:0 0 14px 3px #f0f;animation:calc(4s*var(--fxt)) linear infinite fxHue}
+[data-avanim=wobble] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(1.4s*var(--fxt)) ease-in-out infinite alternate fxWobble}
+[data-avanim=bounce] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(.6s*var(--fxt)) cubic-bezier(.3,0,.7,1) infinite alternate fxBob}
+[data-avanim=spin] :is(#pAvatar,#mAvatar,.pv-a){animation:calc(8s*var(--fxt)) linear infinite fxTurn}
+:is(#pDisplay,#mDisplay,.pv-n){letter-spacing:var(--nls,0);text-transform:var(--ncase,none);font-variant:var(--nvar,normal)}
+[data-nmanim=float] :is(#pDisplay,#mDisplay,.pv-n){animation:calc(2.5s*var(--fxt)) ease-in-out infinite alternate fxBob}
+[data-nmanim=shimmer] :is(#pDisplay,#mDisplay,.pv-n){animation:calc(1.5s*var(--fxt)) ease-in-out infinite alternate fxShine}
+[data-nmanim=flicker] :is(#pDisplay,#mDisplay,.pv-n){animation:calc(2s*var(--fxt)) steps(1) infinite fxFlicker}
+[data-nmanim=glitch] :is(#pDisplay,#mDisplay,.pv-n){animation:calc(1.6s*var(--fxt)) steps(1) infinite fxGlitch}
+[data-nmanim=heartbeat] :is(#pDisplay,#mDisplay,.pv-n){transform-origin:left;animation:calc(1.3s*var(--fxt)) infinite fxBeat}
+[data-bdanim=bob] .bdg{display:inline-block;animation:calc(1.5s*var(--fxt)) ease-in-out infinite alternate fxBob}
+[data-bdanim=pulse] .bdg{display:inline-block;animation:calc(1s*var(--fxt)) ease-in-out infinite alternate fxGrow}
+[data-bdanim=wiggle] .bdg{display:inline-block;animation:calc(.7s*var(--fxt)) ease-in-out infinite alternate fxWobble}
+:is(#pWrap,.pcxp)[data-hoverfx]{transition:translate .2s,scale .2s,rotate .2s}
+:is(#pWrap,.pcxp)[data-hoverfx=lift]:hover{translate:0 -8px}:is(#pWrap,.pcxp)[data-hoverfx=grow]:hover{scale:1.025}:is(#pWrap,.pcxp)[data-hoverfx=tilt]:hover{rotate:1.5deg}
+#pWrap[data-en=flip],#mini[data-en=flip]{animation:fxFlip .6s ease}#pWrap[data-en=zoom],#mini[data-en=zoom]{animation:fxZoom .4s ease}#pWrap[data-en=drop],#mini[data-en=drop]{animation:fxDrop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fxFall{from{top:-12%;rotate:0deg}to{top:108%;rotate:360deg}}
+@keyframes fxRise{from{top:105%;opacity:1}to{top:-10%;opacity:0}}
+@keyframes fxTwinkle{0%,100%{opacity:.1;scale:.6}50%{opacity:1;scale:1.2}}
+@keyframes fxDrift{0%,100%{translate:0 0;opacity:.2}33%{translate:30px -25px;opacity:1}66%{translate:-20px 15px;opacity:.5}}
+@keyframes fxPan{from{background-position:0% 0%}to{background-position:100% 100%}}
+@keyframes fxPlasma{from{filter:hue-rotate(0deg);scale:1}to{filter:hue-rotate(90deg);scale:1.3}}
+@keyframes fxSweep{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes fxWave{to{background-position:80px 100%}}
+@keyframes fxScan{to{background-position:0 4px}}
+@keyframes fxSpin{to{--fxa:360deg}}
+@keyframes fxBlink{from{opacity:.15}to{opacity:1}}
+@keyframes fxBob{to{translate:0 -5px}}
+@keyframes fxGrow{to{transform:scale(1.08)}}
+@keyframes fxGlow{to{box-shadow:0 0 20px 6px var(--fx1)}}
+@keyframes fxHue{to{filter:hue-rotate(360deg)}}
+@keyframes fxWobble{from{rotate:-8deg}to{rotate:8deg}}
+@keyframes fxTurn{to{rotate:360deg}}
+@keyframes fxShine{to{filter:brightness(1.8) drop-shadow(0 0 6px var(--fx1))}}
+@keyframes fxFlicker{0%,100%{opacity:1}8%,42%{opacity:.35}12%,46%{opacity:1}}
+@keyframes fxGlitch{0%,100%{translate:0;text-shadow:none}20%{translate:-2px 1px;text-shadow:2px 0 #f0f,-2px 0 #0ff}24%{translate:2px -1px}28%{translate:0;text-shadow:none}}
+@keyframes fxBeat{0%,28%,100%{scale:1}14%{scale:1.1}}
+@keyframes fxFlip{from{transform:perspective(900px) rotateY(90deg)}}
+@keyframes fxZoom{from{scale:.5;opacity:0}}
+@keyframes fxDrop{from{translate:0 -80px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pfx,.pfx~* *{animation:none!important}.pfx-l i{display:none}}
 /* live preview in settings */
 .pcxp{--pc:#1e3a8a;--pb:#111827;position:relative;overflow:hidden;max-width:330px;margin:4px auto 0;border:2px solid var(--pc);border-radius:var(--pcr,16px);background:color-mix(in srgb,var(--pb) 82%,var(--pc));color:var(--ptx,var(--tx));box-shadow:0 0 var(--pgb,30px) color-mix(in srgb,var(--pc) var(--pgp,55%),transparent)}
 .pcxp[data-cs=flat]{box-shadow:none;border-color:transparent}.pcxp[data-cs=neon]{border-width:3px;box-shadow:0 0 calc(var(--pgb,30px)*1.4) var(--pc)}
@@ -1414,6 +1486,38 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 .tgrp>small{cursor:pointer;user-select:none;display:flex;justify-content:space-between}.tgrp>small::after{content:"▾";opacity:.6}.tgrp.shut>small::after{content:"▸"}.tgrp.shut>.tab:not(.active){display:none}
 #sDense{position:absolute;right:28px;top:14px;padding:3px 9px;font-size:10px;border-radius:99px;opacity:.7}
 #panel.dense details.card>.cb2{padding:0 12px 8px}#panel.dense label{margin-top:5px}#panel.dense details.card>summary{padding:8px 12px}#panel.dense .plv-card{padding:7px}
+
+/* ===== visual polish ===== */
+:root{--line:color-mix(in srgb,var(--bd) 55%,transparent);--lift:color-mix(in srgb,var(--bd) 14%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#panel .card{border:1px solid var(--line);border-radius:14px;background:var(--lift);box-shadow:none;margin-bottom:14px;overflow:hidden}
+#panel .card>summary{padding:13px 16px;font-size:12px;cursor:pointer}
+#panel .card[open]>summary{border-bottom:1px solid var(--line)}
+#panel .cb2{padding:14px 16px 16px;line-height:1.7}
+#panel .cb2 label{display:block;margin-top:10px;font-size:10px;opacity:.85}
+#panel .cb2 label.modtoggle{display:flex;align-items:center;gap:8px}
+#panel :is(input[type=text],input[type=date],input[type=password],textarea,select){border:1px solid var(--line);border-radius:9px;padding:9px 11px;transition:border-color .2s,box-shadow .2s}
+#panel :is(input,textarea,select):focus-visible,button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+#panel input[type=range]{width:100%;accent-color:var(--glow);height:26px;cursor:pointer}
+#panel input[type=color]{width:100%;height:36px;padding:3px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+button{border-radius:8px;border-color:var(--line)}
+.tab{border-radius:9px}
+#saveProfile{background:var(--ac);color:#fff;border-color:transparent;padding:11px;font-size:12px;border-radius:10px}
+#altBar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:4;padding:10px 14px;margin-bottom:12px;border:1px solid var(--glow);border-radius:12px;background:var(--bg)}
+#altBarX[hidden]{display:none}
+.fxh{font-size:11px;margin:16px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line)}.fxh:first-child{margin-top:0}
+.fxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
+#pcxX_auto{margin-top:12px}
+#pcxPre{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+#pcxPre button{padding:12px 8px}
+.pcxp{box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.message .bubble{border-radius:14px}
+#msg{border-radius:12px}
+.frow{padding:8px 10px;border-radius:10px;transition:background .15s}.frow:hover{background:var(--lift)}
+/* effects stay strong at the edges and soft behind the text */
+.pfx-l{-webkit-mask-image:radial-gradient(ellipse 75% 60% at 50% 60%,rgba(0,0,0,.45) 30%,#000 100%);mask-image:radial-gradient(ellipse 75% 60% at 50% 60%,rgba(0,0,0,.45) 30%,#000 100%)}
+.pfx i{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--fx1) 60%,transparent))}
+#pWrap :is(.ps){border-radius:12px}
 </style>
 </head>
 <body>
@@ -1673,7 +1777,7 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 <details class="card"><summary>more looks</summary><div class="cb2">
 <div class="g2"><div><label>background pattern</label><select id="pcxPat"><option value="none">none</option><option value="dots">dots</option><option value="grid">grid</option><option value="stripes">stripes</option></select></div><div><label>border style</label><select id="pcxBd"><option value="solid">solid</option><option value="dashed">dashed</option><option value="dotted">dotted</option><option value="double">double</option></select></div>
 <div><label>card font</label><select id="pcxFont"><option value="default">default</option><option value="mono">mono</option><option value="serif">serif</option><option value="rounded">rounded</option><option value="handwritten">handwritten</option></select></div><div><label>bio alignment</label><select id="pcxBa"><option value="left">left</option><option value="center">center</option></select></div>
-<div><label>entrance</label><select id="pcxEn"><option value="pop">pop</option><option value="slide">slide</option><option value="fade">fade</option><option value="none">none</option></select></div><div><label>avatar ring color</label><input type="color" id="pcxRc" value="#111827"></div>
+<div><label>entrance</label><select id="pcxEn"><option value="pop">pop</option><option value="slide">slide</option><option value="fade">fade</option><option value="flip">flip</option><option value="zoom">zoom</option><option value="drop">drop</option><option value="none">none</option></select></div><div><label>avatar ring color</label><input type="color" id="pcxRc" value="#111827"></div>
 <div><label>banner tint</label><input type="color" id="pcxBt" value="#000000"></div></div>
 <label>avatar ring width <span id="pcxRwV"></span></label><input type="range" id="pcxRw" min="0" max="8" step="1">
 <label>banner dim / tint <span id="pcxBdimV"></span></label><input type="range" id="pcxBdim" min="0" max="80" step="5">
@@ -3686,7 +3790,7 @@ function renderRooms() {
   const el = $("rooms"); el.replaceChildren();
   $("grpBtn").hidden = !room.group;
   if (room.group && groups[room.group]) $("roomTitle").textContent = "👪 " + groups[room.group].name;
-  if (room.dm) { rd[room.dm] = Date.now(); localStorage.setItem("wc_read", JSON.stringify(rd)); $("roomTitle").textContent = "@ " + room.dm + " · " + stLabel(room.dm); }
+  if (room.dm) { rd[room.dm] = Date.now(); localStorage.setItem("wc_read", JSON.stringify(rd)); $("roomTitle").textContent = "@ " + faceOf(room.dm) + " · " + stLabel(faceOf(room.dm)); }
   const h = t => { const d = div("rh"); d.textContent = t; el.append(d); };
   const add = (t, cls, fn, on) => { const b = document.createElement("button"); b.className = "rm " + (cls || "") + (on ? " on" : ""); b.textContent = t; b.onclick = fn; el.append(b); };
   h("rooms"); add("# global", "", () => enterRoom(GLOBAL), room.path === "messages");
@@ -3718,7 +3822,7 @@ function renderRooms() {
   const pend = reqOff() ? 0 : Object.values(friends).filter(v => v === "in").length;
   add("👥 friends" + (pend ? ` (${pend})` : ""), pend ? "srv" : "", openFr);
   [...new Set([...dms, room.dm].filter(Boolean))].filter(u => !blocks[u]).sort((a, b) => (dmTs[b] || 0) - (dmTs[a] || 0)).forEach(u =>
-    add(({ online: "🟢 ", idle: "🟡 ", dnd: "🔴 " }[stOf(u)] || "⚪ ") + "@ " + u + (dmTs[u] > (rd[u] || 0) && room.dm !== u ? "  🔴" : ""), "", () => goDm(u), room.dm === u));
+    add(({ online: "🟢 ", idle: "🟡 ", dnd: "🔴 " }[stOf(faceOf(u))] || "⚪ ") + "@ " + faceOf(u) + (dmTs[u] > (rd[u] || 0) && room.dm !== u ? "  🔴" : ""), "", () => goDm(u), room.dm === u));
   Object.entries(groups).forEach(([id, g]) => g && add("👪 " + g.name, "", () => goGroup(id), room.group === id));
   add("+ new group", "dim", newGroup);
   add("+ new dm", "dim", newDm);
@@ -3770,14 +3874,14 @@ function setAct(slot, v) {
 }
 function cmdAct(c) { setAct("cmd", { n: c, d: "in chat" }); clearTimeout(cmdT); cmdT = setTimeout(() => setAct("cmd", null), 12e4); }
 const actLines = u => {
-  const a = acts[u]; if (!a) return [];
-  if (me && u === me.name ? (myStatus === "invisible" || !actShare) : !presence[u]) return [];
+  const k = liveKey(u), a = acts[k]; if (!a) return [];
+  if (me && k === me.name ? (myStatus === "invisible" || !actShare) : !presence[k]) return [];
   return [a.game && `🎮 playing ${a.game.n}` + (a.game.d ? ` · ${a.game.d}` : ""), a.music && `🎧 ${a.music.n}` + (a.music.d ? ` — ${a.music.d}` : "")].filter(Boolean);
 };
 function paintAct(el, u) { if (!el) return; const l = actLines(u); el.replaceChildren(...l.map(t => mk("div", "", t))); el.hidden = !l.length; }
 function paintActs() {
   if ($("fr").classList.contains("active")) renderFr();
-  if (pCtx) { paintAct($("pAct"), pCtx.name); if (pTab === "activity" && pCtx.sig !== undefined && pCtx.sig !== JSON.stringify(actLines(pCtx.name).concat(acts[pCtx.name]?.music?.c || ""))) renderPTabs(); }
+  if (pCtx) { paintAct($("pAct"), pCtx.name); if (pTab === "activity" && pCtx.sig !== undefined && pCtx.sig !== JSON.stringify(actLines(pCtx.name).concat(acts[liveKey(pCtx.name)]?.music?.c || ""))) renderPTabs(); }
   if (mCtx) paintAct($("mAct"), mCtx.name);
 }
 const paintActBtn = () => { $("actBtn").textContent = "share activity: " + (actShare ? "on" : "off"); };
@@ -3852,9 +3956,21 @@ $("lbConn").onclick = async () => {
 $("lbDisc").onclick = () => { clearTimeout(lbT); lbUser = ""; lbKey = ""; localStorage.removeItem(LB_KEY); setAct("lb", null); lbPaint(); toast("listenbrainz disconnected"); };
 lbPaint(); if (lbUser) lbPoll();
 // presence/<name>: true = online, "idle", "dnd"; node removed = offline (invisible looks the same to others)
+/* alter accounts: profiles/<main>/asAlt = the alter you're logged into. while it's set, your presence and activity belong to that alter and your main shows offline */
+const wornBy = u => {
+  if (me && u === me.name) return activeAlt()?.name || "";
+  const h = profiles[u]?.asAlt; return h && h !== u && mainOf(h) === u ? h : "";
+};
+const faceOf = u => wornBy(u) || u; // who to show for this person (dms, friends list)
+const liveKey = u => { // which presence/activity record belongs to this name ("" = offline)
+  if (wornBy(u)) return "";
+  const m = mainOf(u); return m !== u && wornBy(m) === u ? m : u;
+};
+function refreshFaces() { renderRooms(); if ($("fr").classList.contains("active")) renderFr(); }
 const stOf = u => {
-  if (me && u === me.name) return myStatus === "invisible" ? "offline" : myStatus;
-  const v = presence[u]; return v === "idle" ? "idle" : v === "dnd" ? "dnd" : v ? "online" : "offline";
+  const k = liveKey(u); if (!k) return "offline";
+  if (me && k === me.name) return myStatus === "invisible" ? "offline" : myStatus;
+  const v = presence[k]; return v === "idle" ? "idle" : v === "dnd" ? "dnd" : v ? "online" : "offline";
 };
 const dotCls = u => "dot" + ({ online: " on", idle: " idle", dnd: " dnd" }[stOf(u)] || "");
 const stLabel = u => ({ online: "online", idle: "idle", dnd: "do not disturb", offline: "offline" })[stOf(u)];
@@ -3865,12 +3981,12 @@ function paintUbar() {
   $("ubAv").src = safeImg(who.pfp) || avatar(who.name);
   imgInto($("ubName"), who.displayName || who.name); setDecor($("ubDecor"), who.decor);
   { const g = myGame(), m = mineAct.mus || mineAct.lb; $("ubSt").textContent = ST[myStatus][1] + (actShare && myStatus !== "invisible" ? (g ? " · 🎮 " + g.n : m ? " · 🎧 " + m.n : "") : ""); }
-  $("ubDot").className = dotCls(me.name);
+  $("ubDot").className = dotCls(sender());
 }
 function paintMiniSt() {
-  if (!me || !mCtx || mCtx.name !== me.name) return;
+  if (!me || !mCtx || mCtx.name !== sender()) return;
   const [c, l] = ST[myStatus];
-  $("mDot").className = dotCls(me.name);
+  $("mDot").className = dotCls(sender());
   $("mStDot").style.background = c; $("mStDot").style.boxShadow = "none"; $("mStTx").textContent = l;
   [...$("mStMenu").children].forEach((b, i) => b.classList.toggle("on", Object.keys(ST)[i] === myStatus));
 }
@@ -3956,11 +4072,11 @@ async function addFriend(u) {
 const block = u => { set(ref(db, `blocks/${me.name}/${u}`), true); if (friends[u]) unfriend(u); toast(`blocked ${u}`); };
 const unblock = u => remove(ref(db, `blocks/${me.name}/${u}`));
 function frRow(u, btns) {
-  const r = div("frow"), a = document.createElement("img"), n = document.createElement("span"), sm = document.createElement("small");
-  a.src = safeImg(profiles[u]?.pfp) || avatar(u); a.onclick = () => openProfile(u);
-  n.textContent = profiles[u]?.displayName || u; sm.style.opacity = .55; sm.textContent = " @" + u; n.append(sm);
-  { const al = actLines(u); if (al.length) { const s = document.createElement("small"); s.className = "actl"; s.textContent = al.join(" · "); n.append(s); } }
-  r.append(a, div(dotCls(u)), n);
+  const f = faceOf(u), r = div("frow"), a = document.createElement("img"), n = document.createElement("span"), sm = document.createElement("small");
+  a.src = safeImg(profiles[f]?.pfp) || avatar(f); a.onclick = () => openProfile(f);
+  n.textContent = profiles[f]?.displayName || f; sm.style.opacity = .55; sm.textContent = " @" + f; n.append(sm);
+  { const al = actLines(f); if (al.length) { const s = document.createElement("small"); s.className = "actl"; s.textContent = al.join(" · "); n.append(s); } }
+  r.append(a, div(dotCls(f)), n);
   btns.forEach(([t, f]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = f; r.append(b); });
   return r;
 }
@@ -4262,7 +4378,7 @@ const feed = (() => {
     const want = new Map();
     if (wanters.size && me && started) {
       want.set(GLOBAL.path, ["in # global", GLOBAL]);
-      dms.forEach(u => { const path = `dmMessages/${[me.name, u].sort().join("__")}`; want.set(path, ["direct message", { title: "@ " + u, path, dm: u }]); });
+      dms.forEach(u => { const path = `dmMessages/${[me.name, u].sort().join("__")}`; want.set(path, ["direct message", { title: "@ " + faceOf(u), path, dm: u }]); });
       Object.entries(groups).forEach(([id, g]) => g && want.set(`groupMessages/${id}`, ["in group " + g.name, { title: "👪 " + g.name, path: `groupMessages/${id}`, group: id, owner: g.owner }]));
       Object.entries(servers).forEach(([sid, sv]) => Object.entries(sv?.channels || {}).forEach(([cid, c]) => { const path = `serverMessages/${sid}/${cid}`; want.set(path, [`${sv.name} # ${c.name}`, { title: `${sv.name} # ${c.name}`, path, owner: sv.owner }]); }));
     }
@@ -4584,9 +4700,9 @@ function musicBox(u, m) { // boxed "now playing" card for a profile: cover | tit
   return box;
 }
 function tickMusic(box) {
-  const m = acts[box.dataset.u]?.music; if (!m || !box.classList.contains("on")) return;
+  const k = liveKey(box.dataset.u), m = acts[k]?.music; if (!m || !box.classList.contains("on")) return;
   const bar = box.querySelector(".tx-bar"), sp = box.querySelectorAll(".tx-tm span"), L = m.l || 0;
-  let pos = -1; if (L && Number.isFinite(+m.p)) pos = Math.min(L, m.p + (Date.now() - (actRcv[box.dataset.u] || Date.now())) / 1e3 * (m.r || 1));
+  let pos = -1; if (L && Number.isFinite(+m.p)) pos = Math.min(L, m.p + (Date.now() - (actRcv[k] || Date.now())) / 1e3 * (m.r || 1));
   bar.classList.toggle("unk", pos < 0); bar.style.setProperty("--p", pos < 0 ? "0%" : (pos / L * 100) + "%");
   sp[0].textContent = pos < 0 ? "" : fmtMT(pos); sp[1].textContent = L ? fmtMT(L) : "";
 }
@@ -4611,7 +4727,7 @@ function renderPTabs() {
     }
   } else if (pTab === "activity") {
     const d = mk("div"); body.append(d);
-    const l = actLines(c.name), m = l.length && acts[c.name]?.music;
+    const l = actLines(c.name), m = l.length && acts[liveKey(c.name)]?.music;
     c.sig = JSON.stringify(l.concat(m?.c || ""));
     l.filter(t => !t.startsWith("🎧")).forEach(t => d.append(mk("div", "", t)));
     if (m) $("pBody").append(musicBox(c.name, m));
@@ -4706,7 +4822,7 @@ function openMini(name, anchor) {
   m.style.setProperty("--pc", pc); m.style.setProperty("--pb", pb); m.style.setProperty("--ptx", hex(p.textColor) || ""); m.style.setProperty("--psc", hex((self ? me : p).scrollColor) || ""); pcxApply(m, self ? me : p);
   if (p.archiveOf) ensureClaims();
   $("mBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
-  $("mAvatar").src = safeImg(p.pfp) || avatar(name); $("mDot").className = dotCls(mainOf(name)); setDecor($("mDecor"), (self ? me : p).decor);
+  $("mAvatar").src = safeImg(p.pfp) || avatar(name); $("mDot").className = dotCls(name); setDecor($("mDecor"), (self ? me : p).decor);
   $("mDecBtn").hidden = !self; $("mDecBtn").onclick = () => { closeMini(); openDecor(); };
   $("mSwitch").hidden = !isMine(name); $("mSwitch").onclick = () => { closeMini(); openAcc(); };
   imgInto($("mStatus"), p.status || ""); imgInto($("mDisplay"), p.displayName || name);
@@ -4717,8 +4833,8 @@ function openMini(name, anchor) {
   const full = tab => { closeMini(); openProfile(name); if (tab) { pTab = tab; renderPTabs(); } };
   $("mExp").onclick = $("mFull").onclick = () => full(); $("mRevRow").onclick = () => full("reviews");
   $("mAvatar").onclick = () => full(); $("mAvatar").title = "view full profile";
-  $("mSt").hidden = !self; $("mStMenu").hidden = true;
-  if (self) {
+  $("mSt").hidden = name !== sender(); $("mStMenu").hidden = true;
+  if (name === sender()) {
     $("mStMenu").replaceChildren(...Object.entries(ST).map(([k, [c, l]]) => {
       const b = mk("button"), d = mk("i", "dot"); d.style.background = c; d.style.boxShadow = "none";
       b.append(d, mk("span", "", l)); b.onclick = () => { setMyStatus(k); $("mStMenu").hidden = true; place(); }; return b;
@@ -4952,7 +5068,7 @@ async function start() {
   try { admWatch(); } catch {}
   const __feedT0 = Date.now(), __feedSeen = new Set(); let __feedInit = false;
   onValue(ref(db, "profiles"), s => {
-    profiles = Object.assign(s.val() || {}, ARCHP); for (const k in profiles) if (profiles[k] && profiles[k].ap) profiles[k] = applyAp(profiles[k]); document.querySelectorAll(".message").forEach(paint);
+    profiles = Object.assign(s.val() || {}, ARCHP); for (const k in profiles) if (profiles[k] && profiles[k].ap) profiles[k] = applyAp(profiles[k]); document.querySelectorAll(".message").forEach(paint); refreshFaces();
     try {
       const AC_ = window.__wcAC || [], GS = window.__wcGS; let fresh = false;
       Object.entries(profiles).forEach(([u, p]) => Object.entries(p?.achT || {}).forEach(([id, t]) => {
@@ -4969,7 +5085,7 @@ async function start() {
     const v = s.val() || {}, first = !dmInit; dmInit = true;
     Object.entries(v).forEach(([u, t]) => {
       if (first && rd[u] === undefined) rd[u] = t;
-      else if (!first && t > (dmTs[u] || 0) && room.dm !== u) toast(`new message from ${u} 💬`, 2500);
+      else if (!first && t > (dmTs[u] || 0) && room.dm !== u) toast(`new message from ${faceOf(u)} 💬`, 2500);
     });
     dmTs = v; dms = Object.keys(v); renderRooms();
   });
@@ -5210,6 +5326,69 @@ $("bubClear").onclick = async () => { const C = edCtx(), T = C.t; T.bubColor = T
 
 /* ===== profile card design + settings cleanup ===== */
 function pcxSecs() { return [["bio", "about me / bio"], ["since", "member since + message count"], ["more", "location, birthday, interests, song"], ["socials", "website + github"], ["badges", "badges"], ["gs", "gamerscore"], ["status", "status bubble"], ["activity", "what you're playing / listening to"], ["reviews", "reviews row (mini card)"], ["doll", "pagedoll"]]; }
+function pcxExtra() { return {
+  sel: [["anim","animated background","none aurora plasma sweep waves scanlines snow rain stars sparkles bubbles hearts embers sakura leaves confetti fireflies matrix notes paws"],
+    ["edge","animated border","none spin rainbow pulse dashes"], ["avAnim","avatar animation","none float pulse glow rainbow wobble bounce spin"],
+    ["nmAnim","name animation","none float shimmer flicker glitch heartbeat"], ["bdAnim","badge animation","none bob pulse wiggle"],
+    ["hoverFx","when hovered","none lift grow tilt"], ["nmCase","name letters","normal uppercase lowercase small-caps"]],
+  rng: [["animSpeed","animation speed %",25,300,100],["animAmt","effect strength %",10,100,60],["animCount","particle amount",4,60,22],["partSize","particle size %",50,250,100],["avSize","avatar size %",70,135,100],["nameSpace","name letter spacing",0,8,0]],
+  col: [["fxColor","effect color 1"],["fxColor2","effect color 2"]]
+}; }
+function pcxExtraClean(d) {
+  const x = pcxExtra(), o = {};
+  x.sel.forEach(([k, , l]) => { const list = l.split(" "); o[k] = list.includes(d[k]) ? d[k] : list[0]; });
+  x.rng.forEach(([k, , lo, hi, def]) => { const v = d[k] === "" || d[k] == null ? NaN : +d[k]; o[k] = Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : def; });
+  x.col.forEach(([k]) => o[k] = /^#[0-9a-f]{6}$/i.test(d[k] || "") ? d[k] : "");
+  return o;
+}
+function pcxFxApply(el, c, raw) {
+  const st = el.style, ds = el.dataset;
+  ["avAnim", "nmAnim", "bdAnim", "hoverFx"].forEach(k => ds[k.toLowerCase()] = c[k]);
+  st.setProperty("--fx1", c.fxColor || hex(raw && raw.color) || "#60a5fa"); st.setProperty("--fx2", c.fxColor2 || "#c084fc");
+  st.setProperty("--fxt", 100 / c.animSpeed); st.setProperty("--avs", c.avSize / 100); st.setProperty("--nls", c.nameSpace + "px");
+  st.setProperty("--ncase", c.nmCase === "small-caps" ? "none" : c.nmCase === "normal" ? "none" : c.nmCase); st.setProperty("--nvar", c.nmCase === "small-caps" ? "small-caps" : "normal");
+  let box = el.querySelector(":scope>.pfx");
+  if (!box) { box = document.createElement("div"); box.className = "pfx"; box.setAttribute("aria-hidden", "true"); el.append(box); }
+  box.dataset.edge = c.edge; box.style.setProperty("--amt", c.animAmt / 100);
+  const key = [c.anim, c.animCount, c.partSize].join();
+  if (box.dataset.k === key) return;
+  box.dataset.k = key; box.dataset.a = c.anim;
+  const glyph = { snow: "❄", stars: "★", sparkles: "✦", hearts: "♥", sakura: "🌸", leaves: "🍂", notes: "♪", paws: "🐾", matrix: "01", bubbles: "", embers: "", rain: "", confetti: "", fireflies: "" }[c.anim];
+  const lay = document.createElement("div"); lay.className = "pfx-l";
+  if (glyph !== undefined) for (let i = 0; i < c.animCount; i++) {
+    const q = document.createElement("i"), r = Math.random;
+    q.textContent = c.anim === "matrix" ? (r() > .5 ? "1\n0\n1" : "0\n1\n0") : glyph;
+    q.style.cssText = `left:${r() * 96}%;top:${r() * 96}%;--d:${(3 + r() * 5).toFixed(2)};--w:${(-r() * 8).toFixed(2)}s;--s:${((.6 + r() * .8) * c.partSize / 100).toFixed(2)};--h:${Math.round(r() * 360)}`;
+    lay.append(q);
+  }
+  box.replaceChildren(lay);
+}
+function pcxExtraUI() {
+  const x = pcxExtra(), card = document.createElement("details"); card.className = "card"; card.open = true;
+  const S_ = k => { const [, l, o] = x.sel.find(e => e[0] === k); return `<div><label>${l}</label><select id="pcxX_${k}">${o.split(" ").map(v => `<option>${v}</option>`).join("")}</select></div>`; };
+  const R_ = k => { const [, l, lo, hi, d] = x.rng.find(e => e[0] === k); return `<div><label>${l}</label><input type="range" id="pcxX_${k}" min="${lo}" max="${hi}" value="${d}"></div>`; };
+  const G_ = (t, h) => `<h4 class="fxh">${t}</h4><div class="fxg">${h}</div>`;
+  card.innerHTML = '<summary>animations + more</summary><div class="cb2">'
+    + G_("background", S_("anim") + R_("animCount") + R_("partSize") + R_("animAmt"))
+    + G_("movement", ["edge", "avAnim", "nmAnim", "bdAnim", "hoverFx"].map(S_).join("") + R_("animSpeed"))
+    + G_("sizing and text", R_("avSize") + R_("nameSpace") + S_("nmCase"))
+    + G_("effect colors", x.col.map(([k, l]) => `<div><label>${l}</label><input type="color" id="pcxX_${k}" value="#60a5fa"></div>`).join(""))
+    + '<button type="button" id="pcxX_auto">use automatic effect colors</button></div>';
+  $("pcxEn").closest("details").after(card);
+  card.addEventListener("input", e => { if (e.target.type === "color") e.target.dataset.t = 1; pcxPaintPrev(); });
+  $("pcxX_auto").onclick = () => { x.col.forEach(([k]) => { delete $("pcxX_" + k).dataset.t; $("pcxX_" + k).value = "#60a5fa"; }); pcxPaintPrev(); };
+}
+function pcxExtraRead() {
+  const o = {}, x = pcxExtra();
+  [...x.sel, ...x.rng].forEach(([k]) => o[k] = $("pcxX_" + k)?.value);
+  x.col.forEach(([k]) => { const e = $("pcxX_" + k); o[k] = e?.dataset.t ? e.value : ""; });
+  return o;
+}
+function pcxExtraFill(c) {
+  const x = pcxExtra();
+  [...x.sel, ...x.rng].forEach(([k]) => { const e = $("pcxX_" + k); if (e) e.value = c[k]; });
+  x.col.forEach(([k]) => { const e = $("pcxX_" + k); if (!e) return; e.value = c[k] || "#60a5fa"; c[k] ? e.dataset.t = 1 : delete e.dataset.t; });
+}
 function pcxClean(d) {
   d = d || {};
   const n = (k, lo, hi, def) => { const v = d[k] === "" || d[k] == null ? NaN : +d[k]; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : def; };
@@ -5222,11 +5401,12 @@ function pcxClean(d) {
     nameStyle: o("nameStyle", ["none", "glow", "gradient", "rainbow"], "none"), nameColor2: hex(typeof d.nameColor2 === "string" ? d.nameColor2.slice(0, 7) : "") || "",
     badgeStyle: o("badgeStyle", ["soft", "pill", "square", "outline", "glow"], "soft"),
     pattern: o("pattern", ["none", "dots", "grid", "stripes"], "none"), borderStyle: o("borderStyle", ["solid", "dashed", "dotted", "double"], "solid"),
-    font: o("font", ["default", "mono", "serif", "rounded", "handwritten"], "default"), bioAlign: o("bioAlign", ["left", "center"], "left"), entrance: o("entrance", ["pop", "slide", "fade", "none"], "pop"),
+    font: o("font", ["default", "mono", "serif", "rounded", "handwritten"], "default"), bioAlign: o("bioAlign", ["left", "center"], "left"), entrance: o("entrance", ["pop", "slide", "fade", "flip", "zoom", "drop", "none"], "pop"),
     dollSize: n("dollSize", 80, 800, 200), dollMask: o("dollMask", ["none", "soft", "oval", "bottom", "left", "circle", "rounded"], "none"), dollFade: n("dollFade", 4, 40, 14),
     ringW: n("ringW", 0, 8, 4), ringColor: hex(typeof d.ringColor === "string" ? d.ringColor.slice(0, 7) : "") || "", bannerTint: hex(typeof d.bannerTint === "string" ? d.bannerTint.slice(0, 7) : "") || "",
     bannerDim: n("bannerDim", 0, 80, 0), nameSize: n("nameSize", 14, 34, 20), fontScale: n("fontScale", 85, 130, 100),
-    hide: Array.isArray(d.hide) ? [...new Set(d.hide.map(String).filter(x => keys.includes(x)))] : []
+    hide: Array.isArray(d.hide) ? [...new Set(d.hide.map(String).filter(x => keys.includes(x)))] : [],
+    ...pcxExtraClean(d)
   };
 }
 function pcxApply(el, raw) {
@@ -5241,6 +5421,7 @@ function pcxApply(el, raw) {
   st.setProperty("--pfs", c.fontScale / 100); st.setProperty("--pns", c.nameSize + "px"); st.setProperty("--pba", c.bioAlign); st.setProperty("--prw", c.ringW + "px");
   c.ringColor ? st.setProperty("--prc", c.ringColor) : st.removeProperty("--prc"); st.setProperty("--pbt", c.bannerTint || "#000"); st.setProperty("--pbd", c.bannerDim + "%");
   if (c.bannerAnim) delete ds.still; else ds.still = "1";
+  pcxFxApply(el, c, raw);
 }
 function dollStyle(img, raw) {
   const c = pcxClean(raw), ratio = () => img.naturalHeight && img.style.setProperty("--dr", img.naturalWidth / img.naturalHeight);
@@ -5250,7 +5431,7 @@ function dollStyle(img, raw) {
 function pcxRead() {
   const st = window.__pcx || (window.__pcx = { hide: [] }), v = id => $(id).value;
   return pcxClean({ cardStyle: v("pcxStyle"), cardRadius: v("pcxRad"), bannerH: v("pcxBh"), bannerPos: v("pcxBp"), bannerAnim: $("pcxAnim").classList.contains("on"), avatarShape: v("pcxAvs"), glow: v("pcxGlow"), cardOpacity: v("pcxOp"), nameStyle: v("pcxNs"), nameColor2: $("pcxN2").dataset.t ? v("pcxN2") : (ed().nameColor2 || ""), badgeStyle: v("pcxBs"), hide: st.hide,
-    pattern: v("pcxPat"), borderStyle: v("pcxBd"), font: v("pcxFont"), bioAlign: v("pcxBa"), entrance: v("pcxEn"), ringW: v("pcxRw"), ringColor: st.ringColor || "", bannerTint: st.bannerTint || "", bannerDim: v("pcxBdim"), nameSize: v("pcxNsz"), fontScale: v("pcxFs"), dollSize: v("pcxDsz"), dollMask: v("pcxDm"), dollFade: v("pcxDf") });
+    pattern: v("pcxPat"), borderStyle: v("pcxBd"), font: v("pcxFont"), bioAlign: v("pcxBa"), entrance: v("pcxEn"), ringW: v("pcxRw"), ringColor: st.ringColor || "", bannerTint: st.bannerTint || "", bannerDim: v("pcxBdim"), nameSize: v("pcxNsz"), fontScale: v("pcxFs"), dollSize: v("pcxDsz"), dollMask: v("pcxDm"), dollFade: v("pcxDf"), ...pcxExtraRead() });
 }
 function pcxLabels() { $("pcxDszV").textContent = $("pcxDsz").value + "px"; $("pcxDfV").textContent = $("pcxDf").value + "%"; dollStyle($("dollPrev"), pcxRead()); $("pcxRwV").textContent = $("pcxRw").value + "px"; $("pcxBdimV").textContent = $("pcxBdim").value + "%"; $("pcxNszV").textContent = $("pcxNsz").value + "px"; $("pcxFsV").textContent = $("pcxFs").value + "%"; $("pcxRadV").textContent = $("pcxRad").value + "px"; $("pcxBhV").textContent = $("pcxBh").value + "px"; $("pcxGlowV").textContent = $("pcxGlow").value + "%"; $("pcxOpV").textContent = $("pcxOp").value + "%"; }
 function pcxSecRows() {
@@ -5271,7 +5452,7 @@ function pcxFill(c) {
   $("pcxRad").value = c.cardRadius; $("pcxBh").value = c.bannerH; $("pcxGlow").value = c.glow; $("pcxOp").value = c.cardOpacity;
   $("pcxN2").value = c.nameColor2 || "#c084fc"; delete $("pcxN2").dataset.t;
   $("pcxAnim").classList.toggle("on", c.bannerAnim); $("pcxAnim").setAttribute("aria-checked", c.bannerAnim);
-  pcxSecRows(); pcxLabels(); pcxPaintPrev();
+  pcxExtraFill(c); pcxSecRows(); pcxLabels(); pcxPaintPrev();
 }
 function pcxHydrate() { pcxFill(pcxClean(ed())); }
 function pcxPaintPrev() {
@@ -5285,6 +5466,7 @@ function pcxPaintPrev() {
   p.querySelector(".pv-bio").textContent = v("fBio").replace(/<[^>]*>/g, "").slice(0, 110) || "your bio shows up here";
   p.querySelector(".pv-bd").replaceChildren(...v("fBadges").split(",").map(x => x.trim()).filter(Boolean).slice(0, 6).map(b => { const e = document.createElement("span"); e.className = "bdg"; try { e.textContent = bdLbl(b); } catch { e.textContent = b; } return e; }));
 }
+pcxExtraUI();
 ["pcxStyle", "pcxAvs", "pcxNs", "pcxBs", "pcxBp", "pcxRad", "pcxBh", "pcxGlow", "pcxOp", "pcxN2", "pcxPat", "pcxBd", "pcxFont", "pcxBa", "pcxEn", "pcxRc", "pcxBt", "pcxRw", "pcxBdim", "pcxNsz", "pcxFs", "pcxDsz", "pcxDm", "pcxDf"].forEach(id => $(id).addEventListener("input", () => { if (id === "pcxN2") $(id).dataset.t = 1; if (id === "pcxRc") window.__pcx.ringColor = $(id).value; if (id === "pcxBt") window.__pcx.bannerTint = $(id).value; pcxLabels(); pcxPaintPrev(); }));
 $("pcxAnim").onclick = () => { const on = !$("pcxAnim").classList.contains("on"); $("pcxAnim").classList.toggle("on", on); $("pcxAnim").setAttribute("aria-checked", on); pcxPaintPrev(); };
 $("pcxSecs").addEventListener("click", e => {
@@ -5293,6 +5475,13 @@ $("pcxSecs").addEventListener("click", e => {
 });
 
 function pcxPresets() { return {
+  "starry sky": { anim: "stars", edge: "spin", avAnim: "float", fxColor: "#fde68a" },
+  "blizzard": { anim: "snow", animCount: 45, edge: "pulse", fxColor: "#e0f2fe", nmAnim: "float" },
+  "love letter": { anim: "hearts", fxColor: "#fb7185", avAnim: "pulse", nmAnim: "heartbeat" },
+  "hacker": { anim: "matrix", cardStyle: "solid", font: "mono", fxColor: "#4ade80", nmAnim: "glitch", avatarShape: "square" },
+  "northern lights": { anim: "aurora", edge: "rainbow", avAnim: "glow", fxColor: "#34d399", fxColor2: "#818cf8" },
+  "campfire": { anim: "embers", fxColor: "#fb923c", nmAnim: "flicker", avAnim: "glow" },
+  "party": { anim: "confetti", animCount: 40, edge: "rainbow", avAnim: "wobble", bdAnim: "bob", hoverFx: "tilt" },
   "neon night": { cardStyle: "neon", glow: 70, nameStyle: "glow", badgeStyle: "glow", pattern: "grid", cardOpacity: 70 },
   "soft glass": { cardStyle: "glass", cardRadius: 28, glow: 35, avatarShape: "rounded", cardOpacity: 62, ringW: 3 },
   "terminal": { cardStyle: "solid", cardRadius: 2, font: "mono", pattern: "stripes", badgeStyle: "square", avatarShape: "square", borderStyle: "dashed", glow: 0, entrance: "fade" },
@@ -7063,7 +7252,7 @@ chip.onclick=e=>{e.stopPropagation();if(!mnu.hidden){mnu.hidden=true;return}load
   S.alters.filter(a=>!a.arch&&hasProf(a)).forEach(a=>it("👤 "+a.name+(a.handle?" @"+a.handle:" (set a username)"),()=>useProfile(a.id),a));
   S.alters.filter(a=>!a.arch).forEach(a=>it(a.name,()=>{S.sp={...(S.sp||{}),mode:"pick",id:a.id};save();renderSp()},a));mnu.hidden=false};
 document.addEventListener("click",e=>{if(!mnu.hidden&&!mnu.contains(e.target))mnu.hidden=true});
-let oldCleared=false;setInterval(()=>{if(me&&me.name){try{load();chipUpd();if(!oldCleared&&profiles[me.name]?.ap){oldCleared=true;const x=S.pa&&find(S.pa);if(x&&!x.handle){S.pa="";save()}pushAp()}}catch{}}},2000);
+let oldCleared=false,wornSynced=false;setInterval(()=>{if(me&&me.name){try{load();chipUpd();if(!wornSynced&&profiles[me.name]){wornSynced=true;if((profiles[me.name].asAlt||"")!==(window.__wcActive()?.name||""))pushAp()}if(!oldCleared&&profiles[me.name]?.ap){oldCleared=true;const x=S.pa&&find(S.pa);if(x&&!x.handle){S.pa="";save()}pushAp()}}catch{}}},2000);
 
 /* ---- full alter profiles: act as an alter ---- */
 const PFK=["pdn","pbio","pbanner","pbadges","pcolor","pbg","pnc","pbc","pbt","ploc","pint","pfav","pweb"];
@@ -7080,17 +7269,19 @@ function commitAlter(id,p){load();const a=find(id);if(!a)return toast("that alte
   delete prof.pronouns;delete prof.status;a.prof=prof;save();
   if(S.front&&S.front.id===a.id)me.plural={...cleanPlural(me.plural),name:a.name,pronouns:a.pronouns,pfp:/^https:\/\/\S+$/i.test(a.pfp||"")?a.pfp:"",status:a.status,crop:{...DC,...(a.crop||{})}};
   syncMine();if(a.handle)publish(a);paintUbar();render();return syncPub()}
-function editAlterProfile(id){load();const a=find(id);if(!a)return;
-  document.querySelector('.tab[data-tab="custom"]').click(); /* also leaves any earlier alter */
+function enterAlterEdit(id){load();const a=find(id);if(!a)return;
   const p=alterDraft(a);altEd={id,p,name:a.name,commit:()=>commitAlter(id,p),setHandle:h=>claimHandle(id,h),handle:()=>find(id)?.handle||""};
   $("tab-custom").classList.add("altmode");$("altBar").hidden=false;$("altBarT").textContent="editing "+a.name+"'s profile";$("saveProfile").textContent="save "+a.name+"'s profile";
   hydrate();$("fName").value=a.handle||"";$("renameBtn").textContent="set their username";if($("fxSel")){$("fxSel").value=p.fx.b||"none";$("fxPm").value=p.fx.pm||""}
-  document.querySelector(".scont").scrollTop=0}
+  }
+function editAlterProfile(id){document.querySelector('.tab[data-tab="custom"]').click();leaveAlterProfile();enterAlterEdit(id);document.querySelector(".scont").scrollTop=0}
+/* while you're logged into an alter, every settings tab edits that alter, never your main */
+function followAccount(){const cur=window.__wcActive();if(altEd&&altEd.id===cur?.id)return;if(altEd)leaveAlterProfile();if(cur&&$("panel").classList.contains("open"))enterAlterEdit(cur.id);$("altBarX").hidden=!!cur&&altEd?.id===cur.id}
 function leaveAlterProfile(){if(!altEd)return;altEd=null;
   $("tab-custom").classList.remove("altmode");$("altBar").hidden=true;$("saveProfile").textContent="save profile";$("renameBtn").textContent="change username";
   hydrate();window.__fxLoad?.()}
-document.querySelector(".tabs").addEventListener("click",e=>{if(e.target.closest(".tab"))leaveAlterProfile()});
-new MutationObserver(()=>{if(!$("panel").classList.contains("open"))leaveAlterProfile()}).observe($("panel"),{attributes:true,attributeFilter:["class"]});
+document.querySelector(".tabs").addEventListener("click",e=>{if(e.target.closest(".tab")){leaveAlterProfile();followAccount()}});
+new MutationObserver(()=>{if($("panel").classList.contains("open"))followAccount();else leaveAlterProfile()}).observe($("panel"),{attributes:true,attributeFilter:["class"]});
 $("altBarX").onclick=()=>{document.querySelector('.tab[data-tab="plurality"]').click();setPane("ap")};
 $("plvProfBtn").onclick=()=>{if(!editId)return toast("save the alter first, then edit their profile",3000);editAlterProfile(editId)};
 /* ---- alter accounts ---- */
@@ -7111,19 +7302,19 @@ async function claimHandle(id,h){load();const a=find(id);if(!a)return false;
     a.handle=h;syncMine();save();await publish(a);
     if(old){const sn=await get(messagesRef),up={};sn.forEach(c=>{if(c.val().name===old)up["messages/"+c.key+"/name"]=h});if(Object.keys(up).length)await update(ref(db),up);await remove(ref(db,"profiles/"+old))}
   }catch(e){console.error(e);toast("couldn't set that username",3000);return false}
-  render();paintUbar();toast("@"+h+" is set ✅");return true}
+  render();paintUbar();if(S.pa===id)pushAp();toast("@"+h+" is set ✅");return true}
 /* syncs the account in use (also clears the old "alter overlay" on the main profile) */
 async function pushAp(){if(!me||!me.name)return;const a=S.pa&&find(S.pa);paintUbar();if(a)await publish(a);
-  try{await update(ref(db,"profiles/"+me.name),{ap:null})}catch(e){console.error(e)}
-  if(profiles[me.name]){delete profiles[me.name].ap;profiles[me.name]={...profiles[me.name],...pub(me),_ap:0}}document.querySelectorAll(".message").forEach(paint)}
+  try{await update(ref(db,"profiles/"+me.name),{ap:null,asAlt:a&&a.handle||null})}catch(e){console.error(e)}
+  if(profiles[me.name]){delete profiles[me.name].ap;profiles[me.name]={...profiles[me.name],...pub(me),_ap:0,asAlt:a&&a.handle||null}}refreshFaces();paintUbar();document.querySelectorAll(".message").forEach(paint)}
 window.__wcAltRows=box=>{load();const cur=window.__wcActive();
   const row=(img,name,handle,on,go)=>{const r=div("frow"),i=mk("img"),n=mk("span","",name),sm=mk("small",""," @"+handle);i.src=img;sm.style.opacity=.55;n.append(sm);r.append(i,n);
     if(on)r.append(mk("small","","in use"));else{const b=mk("button","","use");b.onclick=()=>{go();$("acc").classList.remove("active")};r.append(b)}box.append(r)};
   if(!MY_ALTS.size)return;box.append(mk("small","","your alters"));
   if(cur)row(safeImg(me.pfp)||avatar(me.name),me.displayName||me.name,me.name,false,backToMe);
   S.alters.filter(a=>a.handle&&!a.arch).forEach(a=>{const p=alterDraft(a);row(safeImg(p.pfp)||avatar(a.handle),p.displayName||a.name,a.handle,cur?.id===a.id,()=>useProfile(a.id))})};
-function useProfile(id){load();const a=find(id);if(!a)return;if(!a.handle){editAlterProfile(id);return toast("give "+a.name+" a username first",3500)}S.pa=id;save();render();pushAp();toast("now using @"+a.handle+" ✅")}
-function backToMe(){load();S.pa="";save();render();pushAp();toast("back to your own profile")}
+function useProfile(id){load();const a=find(id);if(!a)return;if(!a.handle){editAlterProfile(id);return toast("give "+a.name+" a username first",3500)}S.pa=id;save();render();pushAp();followAccount();toast("now using @"+a.handle+" ✅")}
+function backToMe(){load();S.pa="";save();render();pushAp();followAccount();toast("back to your own profile")}
 function renderAp(){const N=$("plvApNow");if(!N)return;N.replaceChildren();const pa=S.pa&&find(S.pa);
   const box=h("div","plv-apnow");
   if(pa){box.append(avatar(pa));const t=h("div","");t.append(h("small","","you're using"),h("b","",pa.handle?"@"+pa.handle:pa.name));const b=h("button","","↩ back to my profile");b.onclick=backToMe;box.append(t,b)}
@@ -7681,7 +7872,7 @@ const openGames=()=>{if(!$("panel").classList.contains("open"))$("gear").click()
 gmPaint();
 /* ---- polls + trivia ---- */
 const TQ=[["what's the largest planet?","jupiter","saturn","neptune","earth"],["how many sides does a hexagon have?","6","5","8","7"],["what's the capital of japan?","tokyo","kyoto","osaka","seoul"],["which animal is the largest on earth?","blue whale","elephant","giraffe","great white shark"],["what gas do plants absorb?","carbon dioxide","oxygen","nitrogen","helium"],["how many players on a soccer team on the field?","11","9","10","12"],["what's the chemical symbol for gold?","au","ag","go","gd"],["which ocean is the largest?","pacific","atlantic","indian","arctic"],["in minecraft, what do creepers do?","explode","shoot arrows","teleport","fly"],["how many days in a leap year?","366","365","364","367"],["what's the fastest land animal?","cheetah","lion","horse","greyhound"],["which planet is the red planet?","mars","venus","mercury","jupiter"],["what's 12 x 12?","144","124","132","142"],["which language runs in web browsers?","javascript","python","java","rust"],["how many continents are there?","7","6","5","8"],["what color do you get mixing blue and yellow?","green","purple","orange","brown"]];
-const post=o=>{o.name=me.name;o.ts=Date.now();push(ref(db,room.path),o).catch(()=>toast("message failed to send"));if(room.dm)update(ref(db),{[`dmIndex/${me.name}/${room.dm}`]:o.ts,[`dmIndex/${room.dm}/${me.name}`]:o.ts})};
+const post=o=>{o.name=sender();o.ts=Date.now();push(ref(db,room.path),o).catch(()=>toast("message failed to send"));if(room.dm)update(ref(db),{[`dmIndex/${me.name}/${room.dm}`]:o.ts,[`dmIndex/${room.dm}/${me.name}`]:o.ts})};
 const bumpPoll=()=>{S.poll=(S.poll||0)+1;svS();prog("poll");gain(5)};
 async function trivia(){const[q,r,...w]=TQ[rn(TQ.length)],o=[r,...w].sort(()=>Math.random()-.5),s=rnd();post({text:"🧠 trivia: "+q,tv:{o,s,h:await sha(s+o.indexOf(r))}});bumpPoll()}
 const _f=fill;fill=function(el,key,m){_f(el,key,m);try{widget(el,key,m)}catch{}};
@@ -9255,7 +9446,7 @@ const np=el("input");np.type="checkbox";np.style.width="auto";np.checked=LS("wc_
 const npl=el("label","modtoggle acct-only");npl.append(np," show \"now playing\" on my profile while my music player is playing");
 const pm=el("input");pm.id="fxPm";pm.type="text";pm.placeholder="https://.../song.mp3";
 const sv=el("button","wide acct-only","save profile extras");
-const load=async()=>{if(!me)return;try{const s=await get(ref(db,`profiles/${me.name}/fx`)),v=s.val()||{};sel.value=FX.includes(v.b)?v.b:"none";pm.value=v.pm||""}catch{}};
+const load=async()=>{if(!me||altEd)return;try{const s=await get(ref(db,`profiles/${me.name}/fx`)),v=s.val()||{};if(altEd)return;sel.value=FX.includes(v.b)?v.b:"none";pm.value=v.pm||""}catch{}};
 $("gear")?.addEventListener("click",load);window.__fxLoad=load;
 sv.onclick=async()=>{if(!me)return;const u=pm.value.trim();if(u&&!MP3.test(u))return toast("profile music needs an https link ending in .mp3 / .ogg / .wav / .m4a",3500);
 SS("wc_np",np.checked?"1":"0");
@@ -9273,7 +9464,7 @@ else remove(r).catch(()=>{})}
 let pa=null,tok=0;
 const pmStop=()=>{if(pa){try{pa.pause()}catch{}pa=null}};
 async function fxView(n){const my=++tok;pmStop();$("fxNp")?.remove();const b=$("pBanner");if(b)b.removeAttribute("data-fx");
-let fx={},np=null;try{const[a,c]=await Promise.all([get(ref(db,`profiles/${n}/fx`)),get(ref(db,`profiles/${n}/np`))]);fx=a.val()||{};np=c.val();if(profiles[n]?._ap&&profiles[n].afx)fx=profiles[n].afx}catch{return}
+let fx={},np=null;try{const[a,c]=await Promise.all([get(ref(db,`profiles/${n}/fx`)),get(ref(db,`profiles/${liveKey(n)||"_"}/np`))]);fx=a.val()||{};np=c.val();if(profiles[n]?._ap&&profiles[n].afx)fx=profiles[n].afx}catch{return}
 if(my!==tok||!$("modal").classList.contains("active"))return;
 if(b&&FX.includes(fx.b)&&fx.b!=="none"){if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";b.dataset.fx=fx.b}
 const host=$("pAct");if(!host)return;const box=el("div");box.id="fxNp";let any=false;
