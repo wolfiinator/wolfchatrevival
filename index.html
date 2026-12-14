@@ -1814,6 +1814,8 @@ button{border-radius:8px;border-color:var(--line)}
     <label>custom favicon (upload or link)</label><input type="file" accept="image/*" id="mFav">
     <div class="row"><input type="text" id="mFavUrl" placeholder="https://.../icon.png"><button id="mFavBtn">use link</button></div>
     <label>cloak link (ctrl+shift+4 shows it fullscreen, same keys or double-click the top-left corner to return)</label><input type="text" id="mCloak" placeholder="https://classroom.google.com">
+    <div class="row"><button id="mBlank">open in about:blank</button></div>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mBlankRedir" style="width:auto;flex:none"> after opening, send this tab to the cloak link</label>
     <div class="row"><button id="mApply">save tab settings</button><button id="mReset">reset</button></div>
     
 </div></details><details class="card"><summary>custom theme</summary><div class="cb2">
@@ -5325,6 +5327,29 @@ function toggleCloak() {
   document.body.append(cloakEl, cloakX); document.body.classList.add("cloaked");
   const h = new URL(misc.cloak).hostname; document.title = h; fav.href = `https://www.google.com/s2/favicons?domain=${h}&sz=64`; window.focus();
 }
+/* about:blank cloak: opens this page inside an about:blank tab */
+$("mBlankRedir").checked = !!misc.blankRedir;
+$("mBlankRedir").onchange = e => { misc.blankRedir = e.target.checked; saveMisc(); };
+$("mBlank").onclick = () => {
+  const w = window.open("about:blank", "_blank");
+  if (!w) return toast("popup blocked, allow popups for this site and try again", 3500);
+  try {
+    const d = w.document;
+    d.title = misc.title || document.title;
+    if (fav && fav.href) { const l = d.createElement("link"); l.rel = "icon"; l.href = fav.href; d.head.appendChild(l); }
+    d.documentElement.style.cssText = "height:100%;margin:0";
+    d.body.style.cssText = "margin:0;height:100%;overflow:hidden;background:#000";
+    const f = d.createElement("iframe");
+    f.src = location.href;
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+    f.setAttribute("allow", "fullscreen; clipboard-read; clipboard-write; microphone; camera");
+    d.body.appendChild(f);
+  } catch (err) { w.close(); return toast("couldn't set up the about:blank tab", 3000); }
+  if (misc.blankRedir) {
+    if (misc.cloak) location.replace(misc.cloak);
+    else toast("opened. set a cloak link to also redirect this tab", 3500);
+  }
+};
 document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.code === "Digit4") { e.preventDefault(); toggleCloak(); } });
 
 /* ---------- bubble style ---------- */
