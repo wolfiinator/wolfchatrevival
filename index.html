@@ -1846,7 +1846,7 @@ button{border-radius:8px;border-color:var(--line)}
       <input type="file" id="ssFile" accept="image/*,video/*" hidden>
       <label class="modtoggle"><input type="checkbox" id="ss24"> 24-hour clock</label>
       <label class="modtoggle"><input type="checkbox" id="ssPrev"> show message text in notifications</label>
-      <label class="modtoggle"><input type="checkbox" id="ssGlob"> notify for global chat</label>
+      <label class="modtoggle"><input type="checkbox" id="ssGlob"> notify for global + owner chat</label>
       <div class="row"><button id="ssUp">choose photo / video</button><button id="ssNow">lock now</button></div>
     </div></details>
     <details class="card" open><summary>fonts</summary><div class="cb2">
@@ -2431,6 +2431,8 @@ const BOOKMARKED = ["echidna", "navidson", "shirou"];
 // admin panel access: the owner + every tagged (bookmarked) account
 const ADMINS = [OWNER, ...BOOKMARKED].map(x => String(x).trim().toLowerCase());
 const admIs = () => !!me && ADMINS.includes(String(me.name).trim().toLowerCase());
+/* the owner's (wolf's) alters are only visible to the owner + tagged accounts; everyone else's alters are unaffected */
+const altHidden = n => String(n || "").trim().toLowerCase() === OWNER && !admIs();
 
 const $ = id => document.getElementById(id);
 const tw = el => window.twemoji && twemoji.parse(el, { folder: "svg", ext: ".svg" });
@@ -2797,7 +2799,9 @@ function cemo(n) { const s = document.createElement("span"); s.className = "cemo
 const cemoSplit = t => t.split(/:([a-z0-9_]{2,24}):/g).map((p, i) => i % 2 ? cemo(p) : p).filter(Boolean);
 let CE = {};
 const ecode = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
-const GLOBAL = { title: "# global", path: "messages" };
+const GLOBAL = { title: "# global", path: "globalMessages" };
+/* "owner chat" is the old global chat (same database path, so all its history is kept); only the owner + tagged accounts can open it */
+const OWNERCHAT = { title: "# owner chat", path: "messages", ownerChat: true };
 let room = GLOBAL, unsub = [], loaded = false, unread = 0, msgs = {}, pins = {}, replyTo = null, dms = [], servers = {}, srvUn = {}, lastTyping = {}, tt = 0, tIdle;
 const tkey = () => room.path.replaceAll("/", "_");
 const orig = document.title; let baseTitle = orig, favImg = null, misc = {};
@@ -3127,8 +3131,9 @@ function paint(el) {
   if (el.__kids) { el.__dirty = 1; return; } // hidden (off-screen) message: repaint when it comes back
   if (el.classList.contains("cbx")) return;
   const p = profiles[el.dataset.name] || {};
-  const pr = cleanPlural((el.dataset.name === me.name ? me : p).plural);
-  const as = cleanAs(el.__as), av = el.querySelector(".avatar"), useA = as && as.up && as.pfp && safeImg(as.pfp);
+  const hideAlt = altHidden(el.dataset.name);
+  const pr = hideAlt ? cleanPlural(null) : cleanPlural((el.dataset.name === me.name ? me : p).plural);
+  const as = hideAlt ? null : cleanAs(el.__as), av = el.querySelector(".avatar"), useA = as && as.up && as.pfp && safeImg(as.pfp);
   if (!av) return;
   av.src = useA || safeImg(p.pfp) || avatar(el.dataset.name);
   if (useA) { try { window.__plvCrop && window.__plvCrop(av, as.crop); } catch {} av.dataset.ac = 1; } else if (av.dataset.ac) { av.style.objectPosition = av.style.transformOrigin = av.style.transform = ""; delete av.dataset.ac; }
@@ -3487,6 +3492,7 @@ function wcSetPaused(v) { // search needs every message's text, so pause while s
   chat.querySelectorAll(".message").forEach(n => { if (v) wcRestore(n); else { wcIO.unobserve(n); wcIO.observe(n); } });
 }
 function enterRoom(r) {
+  if (r && r.path === "messages" && !admIs()) { toast("owner chat is only for tagged accounts", 2500); r = GLOBAL; }
   document.body.classList.remove("archRoom","cboxRoom"); $("archUsersBtn").hidden = true;
   unsub.forEach(f => f()); unsub = [];
   room = r; roomGen++; oldDone = false; oldKey = null; wcAShown = null; wcADone = false; chat.replaceChildren(); msgs = {}; pins = {}; loaded = false;
@@ -3793,7 +3799,8 @@ function renderRooms() {
   if (room.dm) { rd[room.dm] = Date.now(); localStorage.setItem("wc_read", JSON.stringify(rd)); $("roomTitle").textContent = "@ " + faceOf(room.dm) + " · " + stLabel(faceOf(room.dm)); }
   const h = t => { const d = div("rh"); d.textContent = t; el.append(d); };
   const add = (t, cls, fn, on) => { const b = document.createElement("button"); b.className = "rm " + (cls || "") + (on ? " on" : ""); b.textContent = t; b.onclick = fn; el.append(b); };
-  h("rooms"); add("# global", "", () => enterRoom(GLOBAL), room.path === "messages");
+  h("rooms"); add("# global", "", () => enterRoom(GLOBAL), room.path === "globalMessages");
+  if (admIs()) add("# owner chat", "", () => enterRoom(OWNERCHAT), room.path === "messages");
   h("servers");
   const actSid = Object.keys(servers).find(id => room.path && room.path.startsWith(`serverMessages/${id}/`));
   Object.entries(servers).forEach(([sid, sv]) => {
@@ -4369,7 +4376,7 @@ const feed = (() => {
         if (seen.has(key) || key < floor) return; seen.add(key);
         if (!m?.name || isMine(m.name) || blocks[m.name] || blocks[mainOf(m.name)] || (rm.dm && me.privacy?.dms === "friends" && friends[mainOf(m.name)] !== "friend")) return;
         const text = String(m.text || "").replace(/\[gif:[^\]]*\]|!\[[^\]]*\]\([^)]*\)|<img[^>]*>/gi, "[image]").slice(0, 300);
-        const tag = rm === GLOBAL ? "#global" : rm.dm ? "" : String(rm.title || "").replace(/^👪\s*/, "");
+        const tag = rm === GLOBAL ? "#global" : rm === OWNERCHAT ? "#owner chat" : rm.dm ? "" : String(rm.title || "").replace(/^👪\s*/, "");
         listeners.forEach(fn => fn({ path, where, tag, room: rm, name: m.name, text, ts: +m.ts || Date.now() }));
       });
     }, () => { subs.delete(path); });
@@ -4378,6 +4385,7 @@ const feed = (() => {
     const want = new Map();
     if (wanters.size && me && started) {
       want.set(GLOBAL.path, ["in # global", GLOBAL]);
+      if (admIs()) want.set(OWNERCHAT.path, ["in # owner chat", OWNERCHAT]);
       dms.forEach(u => { const path = `dmMessages/${[me.name, u].sort().join("__")}`; want.set(path, ["direct message", { title: "@ " + faceOf(u), path, dm: u }]); });
       Object.entries(groups).forEach(([id, g]) => g && want.set(`groupMessages/${id}`, ["in group " + g.name, { title: "👪 " + g.name, path: `groupMessages/${id}`, group: id, owner: g.owner }]));
       Object.entries(servers).forEach(([sid, sv]) => Object.entries(sv?.channels || {}).forEach(([cid, c]) => { const path = `serverMessages/${sid}/${cid}`; want.set(path, [`${sv.name} # ${c.name}`, { title: `${sv.name} # ${c.name}`, path, owner: sv.owner }]); }));
@@ -4499,7 +4507,7 @@ function drawNotes(id) {
 }
 /* collect messages only while locked, one stack per conversation */
 feed.on(m => {
-  if (o.hidden || o.classList.contains("out") || (m.room === GLOBAL && !C.glob)) return;
+  if (o.hidden || o.classList.contains("out") || ((m.room === GLOBAL || m.room === OWNERCHAT) && !C.glob)) return;
   const v = notes.get(m.path) || { where: m.where, room: m.room, items: [], open: false };
   v.items.push(m); if (v.items.length > 50) v.items.shift();
   notes.set(m.path, v); drawNotes(m.path);
@@ -4965,6 +4973,7 @@ $("renameBtn").onclick = async () => {
     if (!(await claim(np))) return toast("that username is taken", 2500);
     const snap = await get(messagesRef), up = {};
     snap.forEach(c => { if (c.val().name === old) up["messages/" + c.key + "/name"] = n; });
+    try { (await get(ref(db, "globalMessages"))).forEach(c => { if (c.val().name === old) up["globalMessages/" + c.key + "/name"] = n; }); } catch {}
     if (Object.keys(up).length) await update(ref(db), up);
     let altOld = null; try { altOld = (await get(ref(db, "alters/" + old))).val(); } catch {}
     try { const lc = localStorage.getItem("wc_alters_" + old); if (lc) localStorage.setItem("wc_alters_" + n, lc); } catch {}
@@ -6777,7 +6786,7 @@ feed.on(async m => {
   if (!nOn || document.hasFocus()) return;
   const mention = new RegExp("@" + me.name + "(?![\\w-])", "i").test(m.text);
   let glob = true; try { glob = JSON.parse(localStorage.getItem("wc_ss"))?.glob !== false; } catch {}
-  if (!(m.room.dm || mention || (m.room === GLOBAL && glob))) return;
+  if (!(m.room.dm || mention || ((m.room === GLOBAL || m.room === OWNERCHAT) && glob))) return;
   const v = pending.get(m.path) || { where: m.where, room: m.room, items: [] };
   v.items.push(m); if (v.items.length > 50) v.items.shift(); pending.set(m.path, v);
   if (!panel.hidden) drawPanel();
@@ -7003,7 +7012,7 @@ const iv=setInterval(()=>{if(me&&started){clearInterval(iv);daily().catch(()=>{}
 const _pu=paintUbar;paintUbar=function(){_pu();if(me)$("ubSt").textContent+=" · lvl "+lvl(me.xp)};
 const _rp=renderPTabs;renderPTabs=function(){_rp();if(pCtx&&pTab==="ach")return drawPAch();if(pTab!=="activity"||!pCtx)return;const p=pCtx.name===me.name?me:pCtx.p,d=mk("div","rev",`<b>level ${lvl(p.xp)}</b> · 🔥 ${p.streak||0} day streak<br>${(p.ach||[]).map(id=>AC.find(a=>a[0]===id)?.[1]).filter(Boolean).join(" ")||"no achievements yet"}`);$("pBody").prepend(d);tw(d)};
 const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"||pCtx.p?.archiveOf||pCtx.p?._ap)return;
-  const p=pCtx.name===me.name?me:pCtx.p,pl=cleanPlural(p&&p.plural);if(!pl.on||!pl.name)return;
+  const p=pCtx.name===me.name?me:pCtx.p,pl=cleanPlural(p&&p.plural);if(!pl.on||!pl.name||altHidden(pCtx.name))return;
   const ago=t=>{const s=Math.max(0,(Date.now()-t)/1e3);if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago"};
   const lbl=f=>((f&&f.i)?f.i+" ":"")+((f&&f.n)||"front").toLowerCase()+":";
   const mkBox=(x,ft)=>{const box=document.createElement("div");box.className="rev plur";if(ft&&ft.c)box.style.borderLeft="3px solid "+ft.c;
@@ -7372,7 +7381,7 @@ async function claimHandle(id,h){load();const a=find(id);if(!a)return false;
   try{const r=await runTransaction(ref(db,"profiles/"+h),cur=>{if(cur===null)return{name:h,altOf:me.name,key:uid};return cur.key===uid&&cur.altOf===me.name?cur:undefined});
     if(!r.committed){toast("that username is taken",2500);return false}
     a.handle=h;syncMine();save();await publish(a);
-    if(old){const sn=await get(messagesRef),up={};sn.forEach(c=>{if(c.val().name===old)up["messages/"+c.key+"/name"]=h});if(Object.keys(up).length)await update(ref(db),up);await remove(ref(db,"profiles/"+old))}
+    if(old){const sn=await get(messagesRef),up={};sn.forEach(c=>{if(c.val().name===old)up["messages/"+c.key+"/name"]=h});try{(await get(ref(db,"globalMessages"))).forEach(c=>{if(c.val().name===old)up["globalMessages/"+c.key+"/name"]=h})}catch{}if(Object.keys(up).length)await update(ref(db),up);await remove(ref(db,"profiles/"+old))}
   }catch(e){console.error(e);toast("couldn't set that username",3000);return false}
   render();paintUbar();if(S.pa===id)pushAp();toast("@"+h+" is set ✅");return true}
 /* syncs the account in use (also clears the old "alter overlay" on the main profile) */
@@ -7562,7 +7571,7 @@ $("opImpFile").onchange=async e=>{
 const _rpA=renderPTabs;renderPTabs=function(){_rpA();
   if(!pCtx||(pCtx.p&&pCtx.p.archiveOf))return;
   if(pCtx.p&&pCtx.p._ap){if(pTab==="alters"){pTab="activity";renderPTabs()}return}
-  const p=pCtx.name===me.name?me:pCtx.p,list=cleanAltersPub(p&&p.altersPub);
+  const p=pCtx.name===me.name?me:pCtx.p,list=altHidden(pCtx.name)?[]:cleanAltersPub(p&&p.altersPub);
   if(!list.length){if(pTab==="alters"){pTab="activity";renderPTabs()}return}
   { /* own tab, placed right after achievements */
     const tb=$("pTabs"),btn=h("button",pTab==="alters"?"on":"","alters ("+list.length+")");
