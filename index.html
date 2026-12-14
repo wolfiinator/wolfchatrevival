@@ -1572,7 +1572,7 @@ button{border-radius:8px;border-color:var(--line)}
   </div></div>
 </div>
 
-<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button><button class="tab" data-tab="plurality">plurality</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>performance</small><button class="tab" data-tab="optimization">optimization</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">vape store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="maxPanel" title="maximize / restore" aria-label="maximize settings">⛶</button><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
+<aside id="panel"><div class="sbar"><nav class="tabs"><div class="tgrp"><small>you</small><button class="tab active" data-tab="custom">profile</button><button class="tab" data-tab="account">account</button><button class="tab" data-tab="privacy">privacy</button><button class="tab" data-tab="plurality">plurality</button></div><div class="tgrp"><small>appearance</small><button class="tab" data-tab="look">look &amp; fonts</button><button class="tab" data-tab="misc">tab &amp; themes</button></div><div class="tgrp"><small>performance</small><button class="tab" data-tab="optimization">optimization</button></div><div class="tgrp"><small>media &amp; fun</small><button class="tab" data-tab="music">music</button><button class="tab" data-tab="games">games</button><button class="tab" data-tab="vape">store</button><button class="tab" data-tab="achv">achievements</button></div><div class="tgrp"><small>about</small><button class="tab" data-tab="updates">updates</button><button class="tab" data-tab="testing">testing</button></div><div class="tgrp tstaff"><small>staff</small><button class="tab" data-tab="protection" id="tabProt" hidden>protection</button><button class="tab" data-tab="owner" id="tabOwner" hidden>owner</button><button class="tab" data-tab="admin" id="tabAdmin" hidden>admin</button></div></nav><button id="maxPanel" title="maximize / restore" aria-label="maximize settings">⛶</button><button id="closePanel" title="close (esc)">✕</button></div><div class="scont"><div class="ph"><b>settings</b></div>
 
   <section class="tc" id="tab-optimization"></section>
 
@@ -1894,7 +1894,7 @@ button{border-radius:8px;border-color:var(--line)}
   </section>
 
   <section class="tc" id="tab-vape">
-    <h3>vape store</h3>
+    <h3>store</h3>
     <div id="vsBody"></div>
   </section>
 
@@ -2501,11 +2501,11 @@ function toast(msg, ms = 1800) {
 let me = null, started = false, profiles = {};
 
 function cleanVape(v) {
-  const id = x => String(x).replace(/[^\w-]/g, "").slice(0, 30), ids = a => Array.isArray(a) ? a.slice(0, 60).map(id).filter(Boolean) : [], bat = {};
-  if (v.bat && typeof v.bat === "object") Object.entries(v.bat).slice(0, 60).forEach(([k, n]) => { if (id(k)) bat[id(k)] = Math.max(0, Math.min(1e6, Math.floor(+n) || 0)); });
+  const id = x => String(x).replace(/[^\w-]/g, "").slice(0, 30), ids = a => Array.isArray(a) ? a.slice(0, 300).map(id).filter(Boolean) : [], bat = {};
+  if (v.bat && typeof v.bat === "object") Object.entries(v.bat).slice(0, 300).forEach(([k, n]) => { if (id(k)) bat[id(k)] = Math.max(0, Math.min(1e6, Math.floor(+n) || 0)); });
   const cl = x => Math.max(0, Math.min(1e9, Math.floor(+x) || 0)), tr = {};
   if (v.tr && typeof v.tr === "object") Object.entries(v.tr).slice(0, 30).forEach(([k, o]) => { if (id(k) && o && typeof o === "object") tr[id(k)] = { l: cl(o.l), a: cl(o.a) }; });
-  return { p: Math.max(0, Math.min(1e12, Math.floor(+v.p) || 0)), bat, tr, own: { v: ids(v.own?.v), f: ids(v.own?.f) }, eq: { v: id(v.eq?.v ?? ""), f: id(v.eq?.f ?? "") } };
+  return { p: Math.max(0, Math.min(1e12, Math.floor(+v.p) || 0)), bat, tr, own: { v: ids(v.own?.v), f: ids(v.own?.f), c: ids(v.own?.c), g: ids(v.own?.g), p: ids(v.own?.p), l: ids(v.own?.l) }, eq: { v: id(v.eq?.v ?? ""), f: id(v.eq?.f ?? ""), c: id(v.eq?.c ?? ""), g: id(v.eq?.g ?? ""), p: id(v.eq?.p ?? ""), l: id(v.eq?.l ?? "") }, left: Object.fromEntries(Object.entries(v.left || {}).slice(0, 300).map(([k, n]) => [id(k), Math.min(100, cl(n))])) };
 }
 
 const PRIV_DEF = { req: "all", dms: "all", typing: true, bday: true, loc: true, stats: true, mutual: true, interests: true };
@@ -6213,39 +6213,76 @@ const VAPES = [ // id, name, color emoji, swatch color, puffs per charge, price
   ["geekbar-lime", "Geek Bar Pulse · Lime", "🟢", "#84cc16", 800, 6000],
   ["lostmary-gold", "Lost Mary · Gold", "🟡", "#eab308", 1200, 10000],
   ["smok-chocolate", "SMOK Novo · Chocolate", "🟤", "#78350f", 2000, 18000],
-  ["voopoo-chrome", "Voopoo Drag · Chrome", "⚪", "#e5e7eb", 5000, 35000]
+  ["voopoo-chrome", "Voopoo Drag · Chrome", "⚪", "#e5e7eb", 5000, 35000],
+  ["x00", "Geek Bar · Meloso", "💨", "#f472b6", 9000, 24000],
+  ["x01", "Geek Bar Pulse X · Sky", "💨", "#38bdf8", 25000, 60000],
+  ["x02", "Vuse Go · Slate", "💨", "#64748b", 500, 2500],
+  ["x03", "Vuse Vibe · Black", "💨", "#111827", 400, 2200],
+  ["x04", "NJOY Ace · Silver", "💨", "#cbd5e1", 300, 1600],
+  ["x05", "NJOY Daily · Teal", "💨", "#14b8a6", 300, 1500],
+  ["x06", "blu · Classic", "💨", "#2563eb", 250, 900],
+  ["x07", "Logic Pro · White", "💨", "#f1f5f9", 250, 800],
+  ["x08", "Elf Bar BC5000 · Rose", "💨", "#fb7185", 5000, 28000],
+  ["x09", "EB Design BC5000 · Aqua", "💨", "#22d3ee", 5000, 28000],
+  ["x10", "Lost Mary MO20000 · Plum", "💨", "#7e22ce", 20000, 52000],
+  ["x11", "RAZ TN9000 · Sunset", "💨", "#f97316", 9000, 25000],
+  ["x12", "RAZ DC25000 · Night", "💨", "#312e81", 25000, 62000],
+  ["x13", "Flum Pebble · Sand", "💨", "#d6c29a", 6000, 17000],
+  ["x14", "Funky Republic Ti7000 · Red", "💨", "#ef4444", 7000, 19000],
+  ["x15", "Breeze Pro · Green", "💨", "#22c55e", 2000, 9000],
+  ["x16", "Hyde Rebel · Pink", "💨", "#ec4899", 4500, 14000],
+  ["x17", "Fume Ultra · Yellow", "💨", "#facc15", 2500, 9500],
+  ["x18", "North 5000 · Ice", "💨", "#bae6fd", 5000, 16000],
+  ["x19", "Orion Bar 7500 · Orange", "💨", "#fb923c", 7500, 21000],
+  ["x20", "SMOK Nord · Carbon", "💨", "#27272a", 3000, 20000],
+  ["x21", "Vaporesso XROS · Mint", "💨", "#6ee7b7", 3000, 22000],
+  ["x22", "Uwell Caliburn · Blue", "💨", "#3b82f6", 3000, 22000],
+  ["x23", "GeekVape Aegis · Gunmetal", "💨", "#52525b", 8000, 40000],
+  ["x24", "Voopoo Argus · Bronze", "💨", "#a16207", 5000, 32000]
 ].map(([id, name, ic, hex, cap, price]) => ({ id, name, ic, hex, cap, price }));
 const FLAVORS = [ // id, name, emoji, price
-  ["cool-mint", "Cool Mint", "🍃", 0],
-  ["menthol", "Menthol", "❄️", 75],
-  ["virginia-tobacco", "Virginia Tobacco", "🍂", 75],
-  ["wintergreen", "Wintergreen", "🌿", 100],
-  ["mango", "Mango", "🥭", 100],
-  ["strawberry-banana", "Strawberry Banana", "🍓", 100],
-  ["cool-cucumber", "Cool Cucumber", "🥒", 100],
-  ["cotton-candy", "Cotton Candy", "🍭", 125],
-  ["pink-lemonade", "Pink Lemonade", "🍋", 125],
-  ["sour-apple", "Sour Apple", "🍏", 125],
-  ["watermelon-ice", "Watermelon Ice", "🍉", 150],
-  ["blue-razz-ice", "Blue Razz Ice", "🫐", 150],
-  ["peach-ice", "Peach Ice", "🍑", 150],
-  ["grape-ice", "Grape Ice", "🍇", 150],
-  ["banana-ice", "Banana Ice", "🍌", 150],
-  ["pineapple-ice", "Pineapple Ice", "🍍", 175],
-  ["pina-colada", "Piña Colada", "🥥", 200],
-  ["creme-brulee", "Crème Brûlée", "🍮", 200],
-  ["gummy-bear", "Gummy Bear", "🧸", 200],
-  ["cinnamon-cookie", "Cinnamon Cookie", "🍪", 225],
-  ["miami-mint", "Miami Mint", "🌴", 250],
-  ["cereal-milk", "Cereal Milk", "🥣", 250],
-  ["rainbow-candy", "Rainbow Candy", "🌈", 300]
+  ["cool-mint", "Juul Cool Mint", "🍃", 0],
+  ["menthol", "Vuse Menthol", "❄️", 75],
+  ["virginia-tobacco", "Juul Virginia Tobacco", "🍂", 75],
+  ["wintergreen", "Naked 100 Wintergreen", "🌿", 100],
+  ["mango", "Juul Mango", "🥭", 100],
+  ["strawberry-banana", "Elf Bar Strawberry Banana", "🍓", 100],
+  ["cool-cucumber", "Juul Cool Cucumber", "🥒", 100],
+  ["cotton-candy", "Lost Mary Cotton Candy", "🍭", 125],
+  ["pink-lemonade", "Elf Bar Pink Lemonade", "🍋", 125],
+  ["sour-apple", "Geek Bar Sour Apple Ice", "🍏", 125],
+  ["watermelon-ice", "Geek Bar Watermelon Ice", "🍉", 150],
+  ["blue-razz-ice", "Geek Bar Blue Razz Ice", "🫐", 150],
+  ["peach-ice", "Elf Bar Peach Ice", "🍑", 150],
+  ["grape-ice", "Lost Mary Grape Ice", "🍇", 150],
+  ["banana-ice", "Elf Bar Banana Ice", "🍌", 150],
+  ["pineapple-ice", "Hyde Pineapple Ice", "🍍", 175],
+  ["pina-colada", "Hyde Piña Colada", "🥥", 200],
+  ["creme-brulee", "Juul Crème Brûlée", "🍮", 200],
+  ["gummy-bear", "Flum Gummy Bear", "🧸", 200],
+  ["cinnamon-cookie", "Naked 100 Cinnamon Cookie", "🍪", 225],
+  ["miami-mint", "Geek Bar Miami Mint", "🌴", 250],
+  ["cereal-milk", "Pod Juice Cereal Milk", "🥣", 250],
+  ["rainbow-candy", "Flum Rainbow Candy", "🌈", 300],
+  ["n00", "Geek Bar Sour Mango Pineapple", "🥭", 200],
+  ["n01", "Geek Bar Strawberry Ice", "🍓", 200],
+  ["n02", "Lost Mary Strawberry Kiwi", "🥝", 200],
+  ["n03", "RAZ Blue Raz Gush", "🫐", 225],
+  ["n04", "RAZ Georgia Peach", "🍑", 225],
+  ["n05", "Funky Republic Lush Ice", "🍉", 225],
+  ["n06", "Naked 100 Lava Flow", "🌋", 250],
+  ["n07", "Naked 100 Hawaiian POG", "🍹", 250],
+  ["n08", "Juice Head Guava Peach", "🍐", 250],
+  ["n09", "Candy King Sour Straws", "🍬", 275],
+  ["n10", "Jam Monster Blueberry", "🥞", 275],
+  ["n11", "Pod Juice Jewel Mint", "💎", 275]
 ].map(([id, name, ic, price]) => ({ id, name, ic, price }));
 const VID = Object.fromEntries(VAPES.map(x => [x.id, x])), FID = Object.fromEntries(FLAVORS.map(x => [x.id, x]));
 const V0 = VAPES[0].id, F0 = FLAVORS[0].id, nf = n => Math.floor(n).toLocaleString("en-US");
 const vLegacy = () => { let p = 0, b = 50; try { const o = JSON.parse(localStorage.getItem("wc_juul_" + ACTIVE)); if (o) { p = Math.max(0, o.p | 0); b = o.b == null ? 50 : Math.max(0, o.b | 0); } } catch {} return { p, b }; };
 const vs = () => { // the player's vape state lives on the profile (me.vape) so purchases sync like coins do
   if (!me.vape || typeof me.vape !== "object") { const l = vLegacy(); me.vape = { p: l.p, bat: { [V0]: l.b }, own: { v: [V0], f: [F0] }, eq: { v: V0, f: F0 } }; }
-  const s = me.vape; s.bat = s.bat || {}; s.own = s.own || {}; s.eq = s.eq || {};
+  const s = me.vape; s.left = s.left || {}; s.bat = s.bat || {}; s.own = s.own || {}; s.eq = s.eq || {};
   s.own.v = [...new Set([V0, ...(s.own.v || [])])].filter(id => VID[id]); s.own.f = [...new Set([F0, ...(s.own.f || [])])].filter(id => FID[id]);
   if (!s.own.v.includes(s.eq.v)) s.eq.v = V0; if (!s.own.f.includes(s.eq.f)) s.eq.f = F0;
   s.p = Math.max(0, s.p | 0);
@@ -6325,13 +6362,30 @@ GAMES.vape = GAMES.juul; /* alias: same puffs, batteries and store as /juul */
 Object.assign(CM, { juul: ["", "💨 /juul hit · trick [name] · charge · store · ⚠️ each hit has a 0.05% chance of deleting your account"], vape: ["", "💨 /vape hit · trick [name] · alias of /juul"] });
 TABS.chat += " juul vape";
 
+/* other store goods. per = how many come in one purchase (0 = a keepsake you buy once) */
+const mkG = (k, t) => t.split(";").map((x, i) => { const [name, price, hex] = x.split("|"); return { id: k + i, name, price: +price, hex }; });
+const GOODS = {
+  c: { tab: "cigarettes", per: 20, cmd: "cig", ic: "🚬", did: "lit up a", items: mkG("c", "Marlboro Red|200|#dc2626;Marlboro Gold|200|#d4a017;Marlboro Menthol|210|#16a34a;Marlboro Black|220|#18181b;Newport Menthol|220|#10b981;Newport Gold|220|#ca8a04;Camel Blue|190|#2563eb;Camel Filters|190|#b45309;Camel Crush|230|#0891b2;Parliament Lights|230|#1e40af;American Spirit Blue|300|#38bdf8;American Spirit Yellow|300|#eab308;Lucky Strike|180|#b91c1c;Pall Mall Red|120|#991b1b;Winston Red|140|#e11d48;Kool Menthol|170|#15803d;Salem|160|#22c55e;Virginia Slims|210|#f9a8d4;Benson & Hedges|260|#a16207;Dunhill|320|#7f1d1d;L&M|110|#ef4444;Chesterfield|130|#f59e0b;Maverick|100|#ea580c;Djarum Black|350|#09090b") },
+  g: { tab: "cigars", per: 5, cmd: "cigar", ic: "🟤", did: "lit a", items: mkG("g", "Swisher Sweets|120|#b91c1c;Black & Mild|150|#78350f;Backwoods|220|#92400e;Dutch Masters|180|#7c2d12;White Owl|130|#57534e;Macanudo|600|#a16207;Romeo y Julieta|800|#9f1239;Montecristo|1000|#854d0e;Cohiba|1500|#ca8a04") },
+  p: { tab: "pouches", per: 15, cmd: "pouch", ic: "⚪", did: "popped in a", items: mkG("p", "Zyn Cool Mint|150|#2dd4bf;Zyn Wintergreen|150|#4ade80;Zyn Citrus|160|#facc15;Zyn Coffee|160|#a8a29e;Velo Peppermint|140|#60a5fa;Velo Dragon Fruit|160|#f472b6;On! Berry|130|#c084fc;Rogue Mango|130|#fdba74;Lucy Apple Ice|170|#a3e635") },
+  l: { tab: "lighters", per: 0, items: mkG("l", "BIC Classic|50|#2563eb;BIC Maxi|80|#dc2626;Clipper|150|#16a34a;Djeep|200|#9333ea;Zippo Brushed Chrome|1500|#cbd5e1;Zippo Black Matte|1800|#18181b;S.T. Dupont|12000|#eab308") }
+};
+const gItem = (k, id) => GOODS[k].items.find(x => x.id === id);
+const useGood = k => {
+  const K = GOODS[k], s = vs(), it = gItem(k, s.eq[k]), n = it ? s.left[it.id] || 0 : 0;
+  if (!n) { toast(`you're out. buy ${K.tab} in the store`, 3000); return null; }
+  s.left[it.id] = n - 1; vSave();
+  const l = k !== "p" && gItem("l", s.eq.l);
+  return `> ${K.ic} **${me.name}** ${K.did} ${it.name}${l ? ` with their ${l.name}` : ""}\n> ${n - 1}/${K.per} left`;
+};
+Object.values(GOODS).forEach((K, i) => { if (!K.cmd) return; const k = Object.keys(GOODS)[i]; GAMES[K.cmd] = () => useGood(k); CM[K.cmd] = ["", `${K.ic} /${K.cmd} · uses one from your equipped ${K.tab}`]; TABS.chat += " " + K.cmd; });
 /* vape store: drawn into the profile modal's "vape store" tab (own profile only) */
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
 .vs-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vs-top .vs-r{margin-left:auto;font-weight:600}
 .vs-sw{display:inline-block;width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.18)}
 .vs-em{font-size:18px;line-height:1;flex:none}
 .vs-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;flex:1;min-width:80px}.vs-bar i{display:block;height:100%;background:#34d399;transition:width .3s}
-.vs-sub{display:flex;gap:6px;margin:10px 0 2px}.vs-sub button{flex:1;opacity:.65}.vs-sub button.on{opacity:1;outline:2px solid #34d399}
+.vs-sub{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.vs-sub button{flex:1;opacity:.65}.vs-sub button.on{opacity:1;outline:2px solid #34d399}
 .vs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .vs-it{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;border:1px solid transparent;animation:slideUp .3s both}
 .vs-it.eq{border-color:#34d399}.vs-it small{opacity:.65}.vs-it button{margin-top:4px}
@@ -6349,7 +6403,7 @@ window.__vapeStore = body => {
   if (bat < d.cap) { const c = vk("button", "", "🔌 charge"); c.onclick = () => { s.bat[d.id] = d.cap; vSave(); toast("🔋 fully charged", 1800); paint(); }; r2.append(c); }
   sum.append(r1, r2, vk("small", "", `${nf(s.p)} puffs total · equipped now shows in every /juul hit`)); body.append(sum);
   const sub = vk("div", "vs-sub");
-  [["vapes", `vapes (${s.own.v.length}/${VAPES.length})`], ["flavors", `flavors (${s.own.f.length}/${FLAVORS.length})`], ["tricks", `tricks (${Object.values(s.tr).reduce((n, o) => n + (o.l || 0), 0)} landed)`]].forEach(([k, l]) => { const b = vk("button", k === vTab ? "on" : "", l); b.onclick = () => { vTab = k; paint(); }; sub.append(b); });
+  [["vapes", `vapes (${s.own.v.length}/${VAPES.length})`], ["flavors", `flavors (${s.own.f.length}/${FLAVORS.length})`], ["tricks", `tricks (${Object.values(s.tr).reduce((n, o) => n + (o.l || 0), 0)} landed)`], ...Object.entries(GOODS).map(([k, K]) => [k, K.tab])].forEach(([k, l]) => { const b = vk("button", k === vTab ? "on" : "", l); b.onclick = () => { vTab = k; paint(); }; sub.append(b); });
   body.append(sub);
   if (vTab === "tricks") {
     const tg = vk("div", "vs-grid");
@@ -6360,6 +6414,24 @@ window.__vapeStore = body => {
     });
     body.append(tg, vk("div", "vs-note", "/juul trick for a random one · /juul trick ghost to pick one · every trick is a hit: it uses 1 battery, adds a puff, and carries the same 0.05% account-deletion risk (owner + bookmarked accounts are safe)"));
     tw(body); return;
+  }
+  if (GOODS[vTab]) {
+    const k = vTab, K = GOODS[k], g = vk("div", "vs-grid");
+    K.items.forEach(it => {
+      const own = (s.own[k] || []).includes(it.id), n = s.left[it.id] || 0, on = s.eq[k] === it.id, have = K.per ? n > 0 : own;
+      const c = vk("div", "vs-it" + (on && have ? " eq" : "")), h = vk("div", "vs-top"), w = vk("i", "vs-sw"), b = vk("button");
+      w.style.background = it.hex; h.append(w, vk("b", "", it.name));
+      b.textContent = have ? (on ? "equipped ✓" : "equip") : `buy · 🪙 ${nf(it.price)}`; b.disabled = on && have;
+      b.onclick = () => {
+        if (!have) {
+          if (me.coins < it.price) return toast(`you need 🪙 ${nf(it.price - me.coins)} more`, 2500);
+          window.__setCoins(me.coins - it.price); window.__wcStat?.("shop"); s.own[k] = [...new Set([...(s.own[k] || []), it.id])]; if (K.per) s.left[it.id] = K.per;
+        }
+        s.eq[k] = it.id; vSave(); paint();
+      };
+      c.append(h, vk("small", "", K.per ? `${n}/${K.per} left` : "lighter"), b); g.append(c);
+    });
+    body.append(g, vk("div", "vs-note", K.cmd ? `/${K.cmd} uses one` : "your equipped lighter shows when you /cig or /cigar")); tw(body); return;
   }
   const kind = vTab === "vapes" ? "v" : "f", grid = vk("div", "vs-grid");
   (kind === "v" ? VAPES : FLAVORS).forEach(it => {
