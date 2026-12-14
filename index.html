@@ -1682,6 +1682,22 @@ button{border-radius:8px;border-color:var(--line)}
       <div class="mpKeys"><kbd>space</kbd> play / pause &nbsp; <kbd>left</kbd> <kbd>right</kbd> seek 5s &nbsp; <kbd>up</kbd> <kbd>down</kbd> volume<br><kbd>n</kbd> next &nbsp; <kbd>p</kbd> previous &nbsp; <kbd>m</kbd> mute &nbsp; <kbd>s</kbd> shuffle &nbsp; <kbd>l</kbd> loop &nbsp; <kbd>f</kbd> favorite<br>shortcuts work while this tab is open. you can also drop audio files onto it.</div>
     </div></details>
 
+    <details class="mpd" id="mpRvD"><summary><span data-ic="sliders"></span>reverb &amp; space <i id="mpRvM"></i></summary><div>
+      <small style="opacity:.7;display:block;margin-top:6px;font-size:10px">reverb is saved separately for every sound mode. pick a mode in playback tools, then tune its reverb here.</small>
+      <div class="mpRow"><small>reverb mix</small><input type="range" id="mpRvMix" min="0" max="100" step="1" style="flex:1"><span id="mpRvMixV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+      <div class="mpRow"><small>room size</small><input type="range" id="mpRvSize" min="0.3" max="6" step="0.1" style="flex:1"><span id="mpRvSizeV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+      <div class="mpRow"><small>pre-delay</small><input type="range" id="mpRvPre" min="0" max="200" step="5" style="flex:1"><span id="mpRvPreV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+      <div class="mpRow"><small>damping</small><input type="range" id="mpRvDmp" min="0" max="100" step="1" style="flex:1"><span id="mpRvDmpV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+      <div class="row"><button id="mpRvR" type="button">reset reverb for this mode</button></div>
+      <div id="mp8dBox" style="display:none;margin-top:14px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bd) 70%,transparent)">
+        <small style="opacity:.7;display:block;margin-top:6px;font-size:10px">8D movement. width is how far the sound swings, "other ear" keeps some audio in the opposite ear at all times.</small>
+        <div class="mpRow"><small>pan width</small><input type="range" id="mp8W" min="0" max="100" step="1" style="flex:1"><span id="mp8WV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+        <div class="mpRow"><small>other ear</small><input type="range" id="mp8B" min="0" max="100" step="1" style="flex:1"><span id="mp8BV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+        <div class="mpRow"><small>swing speed</small><input type="range" id="mp8S" min="3" max="60" step="1" style="flex:1"><span id="mp8SV" class="mpv" style="flex:0 0 46px;text-align:right;font-size:10px;opacity:.8"></span></div>
+        <div class="row"><button id="mp8R" type="button">reset 8D</button></div>
+      </div>
+    </div></details>
+
     <details class="mpd" id="mpQd"><summary><span data-ic="queue"></span>up next <i id="mpQn"></i></summary><div>
       <div id="mpQL"></div>
       <div class="row"><button id="mpQClr" data-ic="trash">clear queue</button></div>
@@ -8452,14 +8468,58 @@ addEventListener("keydown",e=>{
 const hb=mk("button","mpHb");hb.onclick=toggle;document.querySelector(".hr").prepend(hb);
 if("mediaSession"in navigator)[["play",toggle],["pause",toggle],["previoustrack",()=>step(-1)],["nexttrack",()=>step(1)],["seekbackward",()=>{au.currentTime=Math.max(0,au.currentTime-10)}],["seekforward",()=>{if(au.duration)au.currentTime=Math.min(au.duration,au.currentTime+10)}],["seekto",d=>{if(d&&isFinite(d.seekTime))au.currentTime=d.seekTime}]].forEach(([a,f])=>{try{navigator.mediaSession.setActionHandler(a,f)}catch{}});
 eqUi();ui();slUi();abUi();drawQ();paint();
-/* ---- sound modes ---- */
+/* ---- sound modes: reverb (every mode) + 8D ---- */
 var fxN;
+const MODEN={"":"normal",night:"nightcore",slow:"slowed + reverb","8d":"8D"};
+const RV_DEF={"":{mix:0,size:2.4,pre:0,damp:30},night:{mix:0,size:1.6,pre:0,damp:30},slow:{mix:35,size:2.4,pre:20,damp:30},"8d":{mix:0,size:2.4,pre:0,damp:30}};
+const D8_DEF={w:75,b:30,sp:12};
+const rvGet=m=>Object.assign({},RV_DEF[m||""]||RV_DEF[""],(P.rv||{})[m||""]);
+const d8Get=()=>Object.assign({},D8_DEF,P.d8||{});
+function fxIR(size){const sr=ac.sampleRate,len=Math.max(64,sr*size|0),ir=ac.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  return ir}
 function fxApply(){if(!ac)return;
-  if(!fxN){const conv=ac.createConvolver(),len=ac.sampleRate*2.4|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}conv.buffer=ir;
-    const wet=ac.createGain(),pan=ac.createStereoPanner(),lfo=ac.createOscillator(),depth=ac.createGain();lfo.frequency.value=.12;an.disconnect();an.connect(pan);an.connect(conv);conv.connect(wet);wet.connect(pan);pan.connect(ac.destination);lfo.connect(depth);depth.connect(pan.pan);lfo.start();fxN={wet,depth}}
-  fxN.wet.gain.value=P.fx==="slow"?.35:0;fxN.depth.gain.value=P.fx==="8d"?.9:0}
+  if(!fxN){
+    const conv=ac.createConvolver(),pre=ac.createDelay(.5),damp=ac.createBiquadFilter(),wet=ac.createGain(),dry=ac.createGain(),bleed=ac.createGain(),
+      pan=ac.createStereoPanner(),lfo=ac.createOscillator(),depth=ac.createGain();
+    damp.type="lowpass";lfo.type="sine";lfo.frequency.value=.12;
+    an.disconnect();
+    an.connect(dry);dry.connect(pan);pan.connect(ac.destination);            // main path (panned in 8D)
+    an.connect(bleed);bleed.connect(ac.destination);                         // centred copy so the far ear never goes silent
+    pre.connect(conv);conv.connect(damp);damp.connect(wet);wet.connect(ac.destination); // reverb, unpanned = fills both ears
+    lfo.connect(depth);depth.connect(pan.pan);lfo.start();
+    fxN={conv,pre,damp,wet,dry,bleed,pan,lfo,depth,size:0,on:0,t:0}}
+  const m=P.fx||"",r=rvGet(m),d8=m==="8d",d=d8Get(),t=ac.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.04),mix=r.mix/100;
+  // reverb send: only feed the convolver when it is audible (saves cpu)
+  if(mix>0&&!fxN.on){an.connect(fxN.pre);fxN.on=1}
+  else if(mix===0&&fxN.on){const f=fxN;setTimeout(()=>{if(f.on&&rvGet(P.fx||"").mix===0){try{an.disconnect(f.pre)}catch{}f.on=0}},400)}
+  if(mix>0&&fxN.size!==r.size){const f=fxN,sz=r.size,build=()=>{f.conv.buffer=fxIR(sz);f.size=sz};
+    clearTimeout(f.t);if(!f.size)build();else f.t=setTimeout(build,140)}
+  s(fxN.pre.delayTime,r.pre/1000);
+  s(fxN.damp.frequency,18000*Math.pow(1200/18000,r.damp/100));
+  s(fxN.wet.gain,mix);
+  // dry level: make room for the reverb + far-ear bleed so loudness stays even
+  const bl=d8?d.b/100:0;
+  s(fxN.dry.gain,(1-.4*mix)*(1-.3*bl));
+  s(fxN.bleed.gain,.6*bl);
+  // 8D: width is capped at 0.9 so the swing never hard-pans, plus the bleed above keeps the other ear alive
+  s(fxN.depth.gain,d8?d.w/100*.9:0);
+  s(fxN.lfo.frequency,d.sp/100)}
+const RVF=[["mpRvMix","mix",v=>v+"%"],["mpRvSize","size",v=>(+v).toFixed(1)+"s"],["mpRvPre","pre",v=>v+"ms"],["mpRvDmp","damp",v=>v+"%"]];
+const D8F=[["mp8W","w",v=>v+"%"],["mp8B","b",v=>v+"%"],["mp8S","sp",v=>(v/100).toFixed(2)+"hz"]];
+function rvUi(){const m=P.fx||"",r=rvGet(m),d=d8Get(),sf=e=>e.style.setProperty("--p",((e.value-e.min)/(e.max-e.min)*100)+"%");
+  RVF.forEach(([id,k,f])=>{const e=$(id);e.value=r[k];$(id+"V").textContent=f(r[k]);sf(e)});
+  D8F.forEach(([id,k,f])=>{const e=$(id);e.value=d[k];$(id+"V").textContent=f(d[k]);sf(e)});
+  $("mp8dBox").style.display=m==="8d"?"":"none";$("mpRvM").textContent="· "+MODEN[m]}
+RVF.forEach(([id,k,f])=>{$(id).oninput=e=>{const m=P.fx||"",v=+e.target.value;P.rv=Object.assign({},P.rv);P.rv[m]=Object.assign(rvGet(m),{[k]:v});
+  $(id+"V").textContent=f(v);e.target.style.setProperty("--p",((v-e.target.min)/(e.target.max-e.target.min)*100)+"%");svM();fxApply()}});
+D8F.forEach(([id,k,f])=>{$(id).oninput=e=>{const v=+e.target.value;P.d8=Object.assign(d8Get(),{[k]:v});
+  $(id+"V").textContent=f(v);e.target.style.setProperty("--p",((v-e.target.min)/(e.target.max-e.target.min)*100)+"%");svM();fxApply()}});
+$("mpRvR").onclick=()=>{const m=P.fx||"";if(P.rv)delete P.rv[m];svM();rvUi();fxApply()};
+$("mp8R").onclick=()=>{delete P.d8;svM();rvUi();fxApply()};
 $("mpFx").value=P.fx||"";
-$("mpFx").onchange=e=>{P.fx=e.target.value;P.spd=P.fx==="night"?1.25:P.fx==="slow"?.85:1;ui();fxApply()};
+$("mpFx").onchange=e=>{P.fx=e.target.value;P.spd=P.fx==="night"?1.25:P.fx==="slow"?.85:1;ui();rvUi();fxApply()};
+rvUi();
 /* ---- share + mini player ---- */
 $("mpShare").onclick=()=>{const x=cur&&T.get(cur);if(!x)return toast("play a song first");const c=v=>v.replace(/[*_~`]/g,"");msg.value=(msg.value?msg.value+" ":"")+"🎧 listening to **"+c(x.title)+"**"+(x.artist?" by "+c(x.artist):"");toast("added to your message box")};
 const mini=mk("div","",'<img alt=""><b></b><button title="previous"></button><button title="play / pause"></button><button title="next"></button><button title="hide mini player"></button>');
