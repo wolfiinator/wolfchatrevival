@@ -1357,6 +1357,9 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 .pcxp[data-hide~=badges] .pv-bd,.pcxp[data-hide~=bio] .pv-bio{display:none}
 .pcx-sw{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:11px}
 #tab-custom input[type=range]{width:100%}
+#tab-custom.altmode .acct-only{display:none!important}
+#altBar{position:sticky;top:0;z-index:6;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:12px;border-radius:12px;border:1px solid var(--glow);background:#0b1020;color:#e5e7eb}
+#altBar[hidden]{display:none}
 /* settings cleanup: search, section chips, tab title */
 .scont>.ph{display:block}.scont>.ph b{font-size:14px;font-weight:normal}
 #sSearch{margin:0 0 10px;padding:8px 12px;font-size:11px;border-radius:10px}
@@ -1489,11 +1492,27 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 <div class="g2"><div><label>likes</label><input type="text" id="plvLikes" maxlength="120" placeholder=""></div><div><label>dislikes</label><input type="text" id="plvDislikes" maxlength="120" placeholder=""></div></div>
 <div><label>tags (comma separated)</label><input type="text" id="plvTags" maxlength="80" placeholder="shy, artist, night"></div><div><label>boundaries / triggers</label><input type="text" id="plvBound" maxlength="160" placeholder="things to be careful about"></div>
 <label>notes</label><textarea id="plvNotes" maxlength="1500" placeholder="anything else..."></textarea>
+<div class="plv-sec">profile (used when you act as this alter)</div>
+<small style="opacity:.65;display:block">opens the same editor as your own profile: pictures, colors, card design, badges, songs and themes.</small>
+<div class="row"><button type="button" id="plvProfBtn">✎ edit their profile</button></div>
 <div class="plv-sec">hide when public</div>
 <small style="opacity:.65;display:block">only matters if the alter is public. ticked things stay private.</small>
 <div id="plvPrivBox" class="plv-priv"><label class="modtoggle"><input type="checkbox" value="age"> age</label><label class="modtoggle"><input type="checkbox" value="verb"> verbality</label><label class="modtoggle"><input type="checkbox" value="bday"> birthday</label><label class="modtoggle"><input type="checkbox" value="favs"> favorites</label><label class="modtoggle"><input type="checkbox" value="likes"> likes + dislikes</label><label class="modtoggle"><input type="checkbox" value="bound"> boundaries</label><label class="modtoggle"><input type="checkbox" value="notes"> notes</label></div>
 <div class="row"><button id="plvSave">save alter</button><button id="plvCancel">clear</button></div>
 </div></details>
+<details class="card" open data-pane="sp"><summary>speak as your alters</summary><div class="cb2">
+<small style="opacity:.65;display:block;margin-bottom:6px">your messages show the alter's name, pfp and color instead of your usual ones. your username is kept on hover (and in the format you pick below) so people know who sent it.</small>
+<div class="pcx-sw"><span>speak as my alters</span><button type="button" class="sw" id="plvSpOn" role="switch" aria-checked="false"></button></div>
+<div class="g2"><div><label>who speaks</label><select id="plvSpMode"><option value="front">whoever is fronting</option><option value="pick">one specific alter</option></select></div><div><label>alter</label><select id="plvSpAl"></select></div></div>
+<div class="pcx-sw"><span>proxy prefixes (type an alter's prefix to speak as them for one message)</span><button type="button" class="sw" id="plvSpPx" role="switch" aria-checked="false"></button></div><div class="pcx-sw"><span>also treat name: message as a proxy</span><button type="button" class="sw" id="plvSpNm" role="switch" aria-checked="false"></button></div>
+</div></details>
+<details class="card" open data-pane="sp"><summary>how it looks</summary><div class="cb2">
+<div class="g2"><div><label>name format</label><select id="plvSpFmt"><option value="0">alter</option><option value="1">alter (username)</option><option value="2">username (alter)</option><option value="3">alter · via username</option></select></div><div><label>system tag (optional)</label><input type="text" id="plvSpTag" maxlength="24" placeholder="e.g. | wolf system"></div></div>
+<div class="pcx-sw"><span>use the alter's pfp</span><button type="button" class="sw" id="plvSpUp" role="switch" aria-checked="false"></button></div><div class="pcx-sw"><span>use the alter's color for the name</span><button type="button" class="sw" id="plvSpUc" role="switch" aria-checked="false"></button></div><div class="pcx-sw"><span>show the alter's pronouns</span><button type="button" class="sw" id="plvSpSp" role="switch" aria-checked="false"></button></div>
+<label>preview</label><div id="plvSpPrev" class="plv-spprev"></div>
+</div></details>
+<details class="card" open data-pane="sp"><summary>proxy prefixes</summary><div class="cb2"><small style="opacity:.65;display:block">start a message with an alter's prefix to send just that message as them (e.g. <b>l:</b> hi). the prefix is removed before sending.</small><div id="plvSpPL"></div></div></details>
+<details class="card" open data-pane="ap"><summary>alter accounts</summary><div class="cb2"><small style="opacity:.65;display:block;margin-bottom:8px">each alter can be their own account: own username, profile and avatar decoration. same login, so friends, dms, coins and settings are shared. their profile shows they belong to your account.</small><div id="plvApNow"></div><div id="plvApL"></div></div></details>
 <details class="card" open data-pane="cu"><summary>front types</summary><div class="cb2"><small style="opacity:.65;display:block">custom labels for tracking different fronting states. each front on your profile shows its type.</small><div id="plvTL"></div>
 <div class="plv-add"><div><label>name</label><input type="text" id="plvTn" maxlength="24" placeholder="e.g. sleepy front"></div><div><label>icon</label><input type="text" id="plvTi" maxlength="8" placeholder="🌙"></div><div><label>color</label><input type="color" id="plvTc" value="#7c3aed"></div></div><div class="row"><button type="button" id="plvTadd">＋ add type</button></div></div></details>
 <details class="card" open data-pane="cu"><summary>headspace moods</summary><div class="cb2"><small style="opacity:.65;display:block">custom moods you can set for the headspace (pick one on the front tab).</small><div id="plvML"></div>
@@ -1590,6 +1609,7 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
   <section class="tc" id="tab-achv"><div id="achBody"></div></section>
 
   <section class="tc active" id="tab-custom">
+<div id="altBar" hidden><span id="altBarT"></span><button type="button" id="altBarX">done</button></div>
 <details class="card" open><summary>live preview</summary><div class="cb2"><div id="pcxPrev" class="pcxp"><div class="pv-b"></div><img class="pv-a" alt=""><div class="pv-c"><div class="pv-n"></div><div class="pv-u"></div><div class="pv-bd"></div><div class="pv-bio"></div></div></div><small style="display:block;text-align:center;opacity:.55;margin-top:8px">updates as you change things below · hit save profile to keep it</small></div></details>
 <details class="card" open><summary>username</summary><div class="cb2">
     <label>username (lowercase, your old one is released)</label><input type="text" id="fName" maxlength="20">
@@ -1606,7 +1626,7 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
     <label>location (optional)</label><input type="text" id="fLoc" placeholder="city, country">
     <label>birthday (optional)</label><input type="date" id="fBday">
     <label>interests (optional)</label><input type="text" id="fInt" placeholder="music, games...">
-    <label>join date</label><input type="date" id="fJoin">
+    <label class="acct-only">join date</label><input class="acct-only" type="date" id="fJoin">
 </div></details>
 
 <details class="card" open><summary>pictures</summary><div class="cb2">
@@ -1665,7 +1685,7 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
     <button class="wide" id="pthSave">save current look</button>
     <div id="pthList" style="margin-top:10px"></div>
 </div></details>
-<div class="savebar">    <button class="wide" id="saveProfile">save profile</button>    <div class="row"><button id="exportBtn">export</button><button id="importBtn">import</button></div></div>
+<div class="savebar">    <button class="wide" id="saveProfile">save profile</button>    <div class="row acct-only"><button id="exportBtn">export</button><button id="importBtn">import</button></div></div>
     <input type="file" accept="application/json" id="importFile" hidden>
   </section>
 
@@ -2450,6 +2470,29 @@ function loadMe() {
   return null;
 }
 
+/* ---------- the profile editor edits either your profile or an alter's (altEd) ---------- */
+let altEd = null;
+/* alter accounts: each has its own profiles/<username> with altOf = the login's main username.
+   a link only counts when both records carry the same login key, so nobody can just claim to be your alter. */
+const MY_ALTS = new Set();
+const mainOf = n => { const p = profiles[n], m = p?.altOf; return m && p.key && profiles[m]?.key === p.key ? m : n; };
+const isMine = n => !!me && (n === me.name || MY_ALTS.has(n) || mainOf(n) === me.name);
+const activeAlt = () => window.__wcActive?.() || null;
+const sender = () => activeAlt()?.name || me.name;
+const ed = () => altEd ? altEd.p : me;
+const edCtx = () => { const a = altEd; return { alt: !!a, t: a ? a.p : me, save: a ? a.commit : pushProfile }; };
+const AP_KEYS = () => ["displayName", "pronouns", "bio", "status", "pfp", "banner", "decor", "pagedoll", "color", "bg", "nameColor", "textColor", "scrollColor", "bubColor", "bubText", "bubImg", "badges", "favSong", "website", "github", "location", "birthday", "interests", "songs", ...Object.keys(pcxClean({}))];
+const apPick = p => { const c = cleanProfile(p), o = {}; AP_KEYS().forEach(k => o[k] = c[k]); o.fx = { b: String(p.fx?.b || "none").slice(0, 12), pm: String(p.fx?.pm || "").slice(0, 500) }; return JSON.parse(JSON.stringify(o)); };
+
+function applyAp(p) {
+  const a = p && p.ap; if (!a || typeof a !== "object" || a.on !== true) return p;
+  if (a.p && typeof a.p === "object") { const c = apPick({ ...a.p, name: p.name }), { fx, ...look } = c; return { ...p, ...look, badges: look.badges || [], songs: look.songs || [], hide: look.hide || [], afx: fx, _ap: 1 }; }
+  const t = (k, n) => typeof a[k] === "string" ? a[k].slice(0, n) : "", img = k => { const u = t(k, 500); return /^https:\/\/\S+$/i.test(u) ? safeImg(u) : ""; };
+  const o = { ...p, _ap: 1, displayName: t("dn", 160), pronouns: t("pr", 20), bio: t("bio", 2000), status: t("st", 200), banner: img("banner"), pfp: img("pfp"), decor: "", pagedoll: "", bubImg: "",
+    badges: Array.isArray(a.badges) ? a.badges.map(b => String(b).slice(0, 32)).slice(0, 6) : [], location: t("loc", 40), interests: t("int", 80), favSong: t("fav", 80), website: safeUrl(t("web", 200)), github: "", birthday: "" };
+  [["color", "color"], ["bg", "bg"], ["nc", "nameColor"], ["bc", "bubColor"], ["bt", "bubText"]].forEach(([k, f]) => { const v = hex(t(k, 7)); if (v) o[f] = v; });
+  return o;
+}
 async function pushProfile() {
   localStorage.setItem(PKEY, JSON.stringify(me)); paintUbar();
   try { await update(ref(db, "profiles/" + me.name), pub(me)); } catch (e) { console.error(e); toast("couldn't sync profile"); }
@@ -2505,12 +2548,12 @@ $("bdAdd").onclick = () => {
 
 function hydrate() {
   try { window.__wcPaintPrivacy?.(); } catch {}
-  $("fName").value = me.name; $("fDisplay").value = me.displayName; $("fPro").value = me.pronouns;
-  $("fBio").value = me.bio; $("fStatus").value = me.status; $("fSong").value = me.favSong; $("fLoc").value = me.location; $("fBday").value = me.birthday; $("fInt").value = me.interests; $("fNameColor").value = me.nameColor || "#93c5fd";
-  $("fWeb").value = me.website; $("fGit").value = me.github; $("fBadges").value = me.badges.join(", "); try { bdLoad(); } catch {}
-  $("fJoin").value = (me.joinDate || "").slice(0, 10); $("fColor").value = me.color; $("fBg").value = me.bg;
-  $("fBubColor").value = me.bubColor || "#1e3a8a"; $("fBubText").value = me.bubText || "#c7d2fe"; $("fTextColor").value = me.textColor || "#c7d2fe"; ["fBubColor", "fBubText", "fTextColor"].forEach(i => delete $(i).dataset.t);
-  $("fScrollColor").value = me.scrollColor || "#3b82f6"; delete $("fScrollColor").dataset.t; delete $("fScrollClear").dataset.c;
+  $("fName").value = ed().name; $("fDisplay").value = ed().displayName; $("fPro").value = ed().pronouns;
+  $("fBio").value = ed().bio; $("fStatus").value = ed().status; $("fSong").value = ed().favSong; $("fLoc").value = ed().location; $("fBday").value = ed().birthday; $("fInt").value = ed().interests; $("fNameColor").value = ed().nameColor || "#93c5fd";
+  $("fWeb").value = ed().website; $("fGit").value = ed().github; $("fBadges").value = ed().badges.join(", "); try { bdLoad(); } catch {}
+  $("fJoin").value = (ed().joinDate || "").slice(0, 10); $("fColor").value = ed().color; $("fBg").value = ed().bg;
+  $("fBubColor").value = ed().bubColor || "#1e3a8a"; $("fBubText").value = ed().bubText || "#c7d2fe"; $("fTextColor").value = ed().textColor || "#c7d2fe"; ["fBubColor", "fBubText", "fTextColor"].forEach(i => delete $(i).dataset.t);
+  $("fScrollColor").value = ed().scrollColor || "#3b82f6"; delete $("fScrollColor").dataset.t; delete $("fScrollClear").dataset.c;
   try { paintDollPrev(); } catch {}
   try { pcxHydrate(); } catch (e) { console.warn(e); }
 }
@@ -2544,17 +2587,17 @@ function cropImage(src, w, h) {
 }
 
 async function setGif(src, key, file) {
-  let v = src;
+  const C = edCtx(); let v = src;
   if (file) {
     if (file.size > 700000) return toast("that gif is too big (max ~700kb). try a smaller one or paste a link", 4500);
     v = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
   } else if (!/^https:\/\//i.test(src)) return toast("gif links need to be https", 3500);
-  me[key] = v; await pushProfile(); toast("gif saved ✅");
+  C.t[key] = v; await C.save(); toast("gif saved ✅");
 }
 async function applyImg(src, w, h, key, file) {
   if (key !== "bubImg" && (file ? file.type === "image/gif" : /\.gif(\?|#|$)/i.test(src))) return setGif(src, key, file);
-  const d = await cropImage(src, w, h);
-  if (d) { me[key] = d; await pushProfile(); toast("saved ✅"); }
+  const C = edCtx(), d = await cropImage(src, w, h);
+  if (d) { C.t[key] = d; await C.save(); toast("saved ✅"); }
 }
 [["Pfp", 192, 192, "pfp", "pfpUrlBtn"], ["Banner", 480, 160, "banner", "bannerUrlBtn"], ["BubImg", 480, 240, "bubImg", "bubImgUrlBtn"]].forEach(([n, w, h, k, btn]) => {
   $("f" + n).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) applyImg(URL.createObjectURL(f), w, h, k, f); };
@@ -2562,7 +2605,7 @@ async function applyImg(src, w, h, key, file) {
 });
 
 /* ---- pagedoll: keeps its aspect ratio + transparency (no square crop) ---- */
-function paintDollPrev() { const i = $("dollPrev"); if (!i) return; const v = safeImg(me && me.pagedoll); i.hidden = !v; if (v) i.src = v; }
+function paintDollPrev() { const i = $("dollPrev"); if (!i) return; const v = safeImg(me && ed().pagedoll); i.hidden = !v; if (v) i.src = v; }
 function fitDoll(src) {
   return new Promise(res => {
     const img = new Image(); img.crossOrigin = "anonymous";
@@ -2583,12 +2626,12 @@ function fitDoll(src) {
 }
 async function applyDoll(src, file) {
   if (file ? file.type === "image/gif" : /\.gif(\?|#|$)/i.test(src)) { await setGif(src, "pagedoll", file); paintDollPrev(); return; }
-  const d = await fitDoll(src);
-  if (d) { me.pagedoll = d; await pushProfile(); paintDollPrev(); toast("pagedoll saved ✅"); }
+  const C = edCtx(), d = await fitDoll(src);
+  if (d) { C.t.pagedoll = d; await C.save(); paintDollPrev(); toast("pagedoll saved ✅"); }
 }
 $("fDoll").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) applyDoll(URL.createObjectURL(f), f); };
 $("dollUrlBtn").onclick = () => { const u = safeUrl($("fDollUrl").value.trim()); u ? applyDoll(u) : toast("enter a full http(s) link"); };
-$("dollClear").onclick = async () => { me.pagedoll = ""; await pushProfile(); paintDollPrev(); toast("pagedoll removed"); };
+$("dollClear").onclick = async () => { const C = edCtx(); C.t.pagedoll = ""; await C.save(); paintDollPrev(); toast("pagedoll removed"); };
 
 /* ---------- chat ---------- */
 const chat = $("chat"), msg = $("msg");
@@ -2950,16 +2993,32 @@ msg.addEventListener("keydown", e => {
   if (e.shiftKey && k === "f") { e.preventDefault(); formatBox(); } else if (!e.shiftKey && k in { b: 0, i: 1, u: 2, e: 4 }) { e.preventDefault(); TB[{ b: 0, i: 1, u: 2, e: 4 }[k]][1](); }
 });
 
+function cleanAs(a) {
+  if (!a || typeof a !== "object" || typeof a.n !== "string" || !a.n.trim()) return null;
+  const t = (v, n) => typeof v === "string" ? v.slice(0, n) : "", u = t(a.pfp, 500), c = a.crop || {}, nn = (v, lo, hi, d) => Number.isFinite(+v) && v !== null ? Math.min(hi, Math.max(lo, +v)) : d;
+  return { n: t(a.n, 40), p: t(a.p, 20), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", crop: { x: nn(c.x, 0, 100, 50), y: nn(c.y, 0, 100, 50), z: nn(c.z, 1, 4, 1) }, c: /^#[0-9a-f]{6}$/i.test(a.c || "") ? a.c : "", f: nn(a.f, 0, 3, 1) | 0, uc: a.uc === true, up: a.up === true, sp: a.sp === true, tag: t(a.tag, 24) };
+}
+function wcAsName(n, as, real) {
+  const sm = t => { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = t; n.append(s); };
+  if (as.f === 2) { imgInto(n, real); sm(" (" + as.n + ")"); } else imgInto(n, as.n);
+  if (as.sp && as.p) sm(" (" + as.p + ")");
+  if (as.tag) sm(" " + as.tag);
+  if (as.f === 1) sm(" (" + real + ")"); else if (as.f === 3) sm(" \u00b7 via " + real);
+}
 function paint(el) {
   if (el.__kids) { el.__dirty = 1; return; } // hidden (off-screen) message: repaint when it comes back
   if (el.classList.contains("cbx")) return;
   const p = profiles[el.dataset.name] || {};
   const pr = cleanPlural((el.dataset.name === me.name ? me : p).plural);
-  el.querySelector(".avatar").src = safeImg(p.pfp) || avatar(el.dataset.name);
+  const as = cleanAs(el.__as), av = el.querySelector(".avatar"), useA = as && as.up && as.pfp && safeImg(as.pfp);
+  if (!av) return;
+  av.src = useA || safeImg(p.pfp) || avatar(el.dataset.name);
+  if (useA) { try { window.__plvCrop && window.__plvCrop(av, as.crop); } catch {} av.dataset.ac = 1; } else if (av.dataset.ac) { av.style.objectPosition = av.style.transformOrigin = av.style.transform = ""; delete av.dataset.ac; }
   setDecor(el.querySelector(".decor"), (el.dataset.name === me.name ? me : p).decor);
   const n = el.querySelector(".name");
-  imgInto(n, p.displayName || el.dataset.name); n.style.color = hex(p.nameColor);
-  if (pr.on && pr.name) { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = " (" + pr.name + ")"; n.append(s); }
+  if (as) { wcAsName(n, as, p.displayName || el.dataset.name); n.style.color = as.uc && as.c ? as.c : hex(p.nameColor); n.title = "sent by " + el.dataset.name; }
+  else { imgInto(n, p.displayName || el.dataset.name); n.style.color = hex(p.nameColor); n.removeAttribute("title"); }
+  if (!as && !p._ap && pr.on && pr.name) { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = " (" + pr.name + ")"; n.append(s); }
   if (el.dataset.name === OWNER) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "owner"; s.textContent = "★"; n.append(s); }
   if (BOOKMARKED.includes(String(el.dataset.name).trim().toLowerCase())) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "of the record"; s.textContent = "🔖"; n.append(s); }
   tw(n);
@@ -2970,7 +3029,7 @@ function paint(el) {
   const aw = el.querySelector(".avw");
   if (aw) {
     let ab = aw.querySelector(".altav");
-    if (pr.on && pr.name) {
+    if (!as && !p._ap && pr.on && pr.name) {
       if (!ab) { ab = document.createElement("div"); ab.className = "altav"; ab.onclick = e => { e.stopPropagation(); openMini(el.dataset.name, ab); }; aw.append(ab); }
       ab.title = pr.name; ab.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(hex(p.color) || "") ? hex(p.color) : "var(--bd)");
       const k = pr.name + "|" + pr.pfp + "|" + JSON.stringify(pr.crop);
@@ -2988,7 +3047,7 @@ function plainT(t) { return String(t || "").replace(/\[(?:gif|img):[a-f0-9]{20,3
 function fill(el, key, m) {
   msgs[key] = m;
   if (el.__kids) { el.__refill = [key, m]; return; } // hidden (off-screen) message: redo it when it comes back
-  const mine = m.name === me.name, b = el.querySelector(".bubble");
+  const mine = isMine(m.name), b = el.querySelector(".bubble");
   b.replaceChildren(div("name"));
   if (m.reply) {
     const q = div("quote"); q.textContent = "↪ " + m.reply.name + ": " + m.reply.text;
@@ -3010,7 +3069,7 @@ function fill(el, key, m) {
     ...(mine ? [["✏️", "edit", () => edit(key, m)]] : []),
     ...(mine || me.name === OWNER || room.owner === me.name ? [["🗑", "delete", () => remove(ref(db, `${room.path}/${key}`)).catch(() => toast("couldn't delete"))]] : [])
   ].forEach(([x, ti, f]) => { const bt = document.createElement("button"); bt.textContent = x; bt.title = ti; bt.onclick = f; acts.append(bt); });
-  tw(acts); b.append(acts); paint(el);
+  tw(acts); b.append(acts); el.__as = m.as; paint(el);
 }
 
 const react = (key, h) => { const r = ref(db, `${room.path}/${key}/reactions/${h}/${me.name}`); msgs[key]?.reactions?.[h]?.[me.name] ? remove(r) : (set(r, true), window.__wcStat?.("react")); };
@@ -3147,16 +3206,16 @@ function checkDies(el, m) {
 }
 
 function addMessage(key, m) {
-  if (blocks[m.name] && m.name !== me.name) return;
-  if (room.dm && m.name !== me.name && me.privacy?.dms === "friends" && friends[m.name] !== "friend") return;
-  const mine = m.name === me.name, el = div("message " + (mine ? "user" : "other"));
+  if ((blocks[m.name] || blocks[mainOf(m.name)]) && !isMine(m.name)) return;
+  if (room.dm && !isMine(m.name) && me.privacy?.dms === "friends" && friends[mainOf(m.name)] !== "friend") return;
+  const mine = isMine(m.name), el = div("message " + (mine ? "user" : "other"));
   el.dataset.key = key; el.dataset.name = m.name;
   const img = document.createElement("img"); img.className = "avatar"; img.alt = ""; img.onclick = e => { e.stopPropagation(); openMini(m.name, img); };
   const b = div("bubble"), wrap = div("avw"), dc = document.createElement("img"); dc.className = "decor"; dc.alt = ""; dc.hidden = true; wrap.append(img, dc); el.append(...(mine ? [b, wrap] : [wrap, b]));
   const near = !window.__wcPrepend && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
   chat.append(el); fill(el, key, m);
   if (near || (mine && !window.__wcPrepend)) chat.scrollTop = chat.scrollHeight;
-  if (!mine && new RegExp("@" + me.name + "(?![\\w-])", "i").test(m.text || "")) { el.classList.add("pinged"); if (loaded) toast(`${m.name} mentioned you`, 2500); }
+  if (!mine && new RegExp("@(" + [me.name, ...MY_ALTS].join("|") + ")(?![\\w-])", "i").test(m.text || "")) { el.classList.add("pinged"); if (loaded) toast(`${m.name} mentioned you`, 2500); }
   checkDies(el, m);
   checkWifiEasterEgg(key, m);
   if (loaded && !mine && !document.hasFocus()) { unread++; document.title = `(${unread}) ${baseTitle}`; setFavicon(unread); }
@@ -3166,18 +3225,20 @@ async function send() {
   const v = msg.value.replace(/^\s*\n/, "").replace(/\s+$/, ""); if (!v.trim()) return;
   if (room.dm && profiles[room.dm]?.privacy?.dms === "friends" && friends[room.dm] !== "friend") return toast(`${room.dm} only takes dms from friends`, 3000);
   if (!(await moderationSendCheck(v))) return;
-  const parts = splitMsg(v), o = { name: me.name, text: parts[0], ts: Date.now() }; if (replyTo) o.reply = replyTo;
+  const sp = (window.__wcSpeak && window.__wcSpeak.pick(v)) || {}, parts = splitMsg(sp.text ?? v), from = sp.from || me.name, o = { name: from, text: parts[0], ts: Date.now() }; if (sp.as) o.as = sp.as; if (replyTo) o.reply = replyTo;
   push(ref(db, room.path), o).catch(() => toast("message failed to send"));
-  parts.slice(1).forEach((c, i) => push(ref(db, room.path), { name: me.name, text: c, ts: o.ts + i + 1 })); if (parts.length > 1) toast("sent as " + parts.length + " messages");
+  parts.slice(1).forEach((c, i) => push(ref(db, room.path), { name: from, text: c, ts: o.ts + i + 1, ...(sp.as ? { as: sp.as } : {}) })); if (parts.length > 1) toast("sent as " + parts.length + " messages");
   if (room.dm) update(ref(db), { [`dmIndex/${me.name}/${room.dm}`]: o.ts, [`dmIndex/${room.dm}/${me.name}`]: o.ts });
-  me.messageCount = (me.messageCount || 0) + 1;
-  localStorage.setItem(PKEY, JSON.stringify(me));
-  set(ref(db, `profiles/${me.name}/messageCount`), me.messageCount).catch(() => {});
+  if (from === me.name) {
+    me.messageCount = (me.messageCount || 0) + 1;
+    localStorage.setItem(PKEY, JSON.stringify(me));
+    set(ref(db, `profiles/${me.name}/messageCount`), me.messageCount).catch(() => {});
+  } else set(ref(db, `profiles/${from}/messageCount`), (profiles[from]?.messageCount || 0) + 1).catch(() => {});
   const msgCoins=Math.floor(ownerSafeNumber(OWNER_CFG.messageCoinReward,0,0,1000000)*ownerSafeNumber(OWNER_CFG.economyMultiplier,1,0,10));
   if(msgCoins>0)setCoins(me.coins+msgCoins);
   const msgXp=OWNER_CFG.xpEnabled===false?0:Math.floor(ownerSafeNumber(OWNER_CFG.messageXp,0,0,1000)*ownerSafeNumber(OWNER_CFG.xpMultiplier,1,0,10));
   if(msgXp>0)gain(msgXp);
-  remove(ref(db, `typing/${tkey()}/${me.name}`)); tt = 0;
+  remove(ref(db, `typing/${tkey()}/${sender()}`)); tt = 0;
   msg.value = ""; $("replyX").onclick();
 }
 $("send").onclick = send;
@@ -3186,13 +3247,13 @@ window.addEventListener("focus", () => { unread = 0; document.title = baseTitle;
 
 msg.addEventListener("input", () => {
   if (me.privacy?.typing === false) return;
-  const r = ref(db, `typing/${tkey()}/${me.name}`), now = Date.now();
+  const r = ref(db, `typing/${tkey()}/${sender()}`), now = Date.now();
   if (now - tt > 2000) { tt = now; set(r, now); onDisconnect(r).remove(); }
   clearTimeout(tIdle); tIdle = setTimeout(() => { remove(r); tt = 0; }, 3000);
 });
 function showTyping(o) {
   lastTyping = o;
-  const n = Object.entries(o).filter(([u, t]) => u !== me.name && Date.now() - t < 6000).map(([u]) => plainName(profiles[u]?.displayName) || u);
+  const n = Object.entries(o).filter(([u, t]) => !isMine(u) && Date.now() - t < 6000).map(([u]) => plainName(profiles[u]?.displayName) || u);
   $("typing").textContent = n.length ? n.slice(0, 3).join(", ") + (n.length > 1 ? " are typing" : " is typing") : "";
   $("typing").classList.toggle("on", n.length > 0);
 }
@@ -3786,8 +3847,9 @@ const stLabel = u => ({ online: "online", idle: "idle", dnd: "do not disturb", o
 function paintUbar() {
   if (!me) return;
   window.__paintCoins?.();
-  $("ubAv").src = safeImg(me.pfp) || avatar(me.name);
-  imgInto($("ubName"), me.displayName || me.name); setDecor($("ubDecor"), me.decor);
+  const who = activeAlt()?.p || me;
+  $("ubAv").src = safeImg(who.pfp) || avatar(who.name);
+  imgInto($("ubName"), who.displayName || who.name); setDecor($("ubDecor"), who.decor);
   { const g = myGame(), m = mineAct.mus || mineAct.lb; $("ubSt").textContent = ST[myStatus][1] + (actShare && myStatus !== "invisible" ? (g ? " · 🎮 " + g.n : m ? " · 🎧 " + m.n : "") : ""); }
   $("ubDot").className = dotCls(me.name);
 }
@@ -3810,7 +3872,7 @@ function setMyStatus(s) {
 }
 $("ubMain").onclick = e => {
   e.stopPropagation(); if (!me) return;
-  if (!$("mini").hidden && mCtx && mCtx.name === me.name) closeMini(); else openMini(me.name, $("ubar"));
+  if (!$("mini").hidden && mCtx && mCtx.name === sender()) closeMini(); else openMini(sender(), $("ubar"));
 };
 $("ubMain").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("ubMain").click(); } };
 
@@ -3844,8 +3906,8 @@ function renderDecor(list) {
   if (!list.length) g.append(mk("small", "", "couldn't load decorations (github may be rate limiting, try again in a few minutes)"));
 }
 async function openDecor() {
-  decSel = me.decor || "";
-  $("dpAv").src = safeImg(me.pfp) || avatar(me.name); setDecor($("dpDecor"), decSel);
+  decSel = ed().decor || "";
+  $("dpAv").src = safeImg(ed().pfp) || avatar(ed().name); setDecor($("dpDecor"), decSel);
   renderDecor(null); $("decor").classList.add("active");
   renderDecor(await loadDecor());
 }
@@ -3853,8 +3915,9 @@ $("decBtn").onclick = openDecor;
 $("decCancel").onclick = () => $("decor").classList.remove("active");
 $("decor").addEventListener("click", e => { if (e.target === $("decor")) $("decor").classList.remove("active"); });
 $("decApply").onclick = async () => {
-  me.decor = decSel; $("decor").classList.remove("active");
-  await pushProfile();
+  const C = edCtx(); C.t.decor = decSel; $("decor").classList.remove("active");
+  await C.save();
+  if (C.alt) return toast("saved ✅");
   document.querySelectorAll(".message").forEach(paint);
   if (mCtx && mCtx.name === me.name) setDecor($("mDecor"), me.decor);
   if (pCtx && pCtx.name === me.name) setDecor($("pDecor"), me.decor);
@@ -4174,7 +4237,7 @@ const feed = (() => {
       list.forEach(([key, m]) => {
         /* keys below the floor are old messages sliding back in after a delete */
         if (seen.has(key) || key < floor) return; seen.add(key);
-        if (!m?.name || m.name === me.name || blocks[m.name] || (rm.dm && me.privacy?.dms === "friends" && friends[m.name] !== "friend")) return;
+        if (!m?.name || isMine(m.name) || blocks[m.name] || blocks[mainOf(m.name)] || (rm.dm && me.privacy?.dms === "friends" && friends[mainOf(m.name)] !== "friend")) return;
         const text = String(m.text || "").replace(/\[gif:[^\]]*\]|!\[[^\]]*\]\([^)]*\)|<img[^>]*>/gi, "[image]").slice(0, 300);
         const tag = rm === GLOBAL ? "#global" : rm.dm ? "" : String(rm.title || "").replace(/^👪\s*/, "");
         listeners.forEach(fn => fn({ path, where, tag, room: rm, name: m.name, text, ts: +m.ts || Date.now() }));
@@ -4450,19 +4513,21 @@ document.querySelector(".tabs").addEventListener("click", e => {
 });
 
 $("saveProfile").onclick = async () => {
-  const v = id => $(id).value.trim();
-  Object.assign(me, {
+  const v = id => $(id).value.trim(), C = edCtx(), T = C.t;
+  Object.assign(T, {
     displayName: v("fDisplay").slice(0, 160), pronouns: v("fPro").slice(0, 20), bio: v("fBio").slice(0, 2000),
     status: v("fStatus").slice(0, 200), favSong: v("fSong").slice(0, 80),
     location: v("fLoc").slice(0, 40), birthday: $("fBday").value, interests: v("fInt").slice(0, 80), nameColor: $("fNameColor").value,
     website: safeUrl(v("fWeb")), github: safeUrl(v("fGit")),
     badges: v("fBadges").split(",").map(s => s.trim().slice(0, 32)).filter(Boolean).slice(0, 6),
     color: $("fColor").value, bg: $("fBg").value,
-    bubColor: $("fBubColor").dataset.t ? $("fBubColor").value : me.bubColor, bubText: $("fBubText").dataset.t ? $("fBubText").value : me.bubText, textColor: $("fTextColor").dataset.t ? $("fTextColor").value : me.textColor,
-    scrollColor: $("fScrollClear").dataset.c ? "" : $("fScrollColor").dataset.t ? $("fScrollColor").value : (me.scrollColor || ""),
-    joinDate: $("fJoin").value ? new Date($("fJoin").value).toISOString() : me.joinDate
+    bubColor: $("fBubColor").dataset.t ? $("fBubColor").value : T.bubColor, bubText: $("fBubText").dataset.t ? $("fBubText").value : T.bubText, textColor: $("fTextColor").dataset.t ? $("fTextColor").value : T.textColor,
+    scrollColor: $("fScrollClear").dataset.c ? "" : $("fScrollColor").dataset.t ? $("fScrollColor").value : (T.scrollColor || ""),
+    joinDate: $("fJoin").value ? new Date($("fJoin").value).toISOString() : T.joinDate
   });
-  Object.assign(me, pcxRead()); await pushProfile(); toast("profile saved ✅"); try { window.__wcChk?.(); } catch {}
+  Object.assign(T, pcxRead());
+  if (C.alt) { T.fx = { b: $("fxSel").value, pm: $("fxPm").value.trim() }; const h = $("fName").value.trim().toLowerCase(); if (h && h !== altEd.handle() && !(await altEd.setHandle(h))) return; }
+  await C.save(); toast(C.alt ? "alter profile saved ✅" : "profile saved ✅"); if (!C.alt) try { window.__wcChk?.(); } catch {}
 };
 
 $("exportBtn").onclick = () => {
@@ -4569,7 +4634,7 @@ function renderPTabs() {
   tw(body);
 }
 async function openProfile(name) {
-  const p = profiles[name] || {}, card = $("card"), self = name === me.name, fst = friends[name], c = pCtx = { name, p, mf: [], ms: [], rv: {} };
+  const p = profiles[name] || {}, card = $("card"), self = name === me.name, main = mainOf(name), own = isMine(name), fst = friends[main], c = pCtx = { name, p, mf: [], ms: [], rv: {} };
   pTab = p.archiveOf ? (claimOf(name) ? "owner" : "reviews") : "activity"; card.classList.remove("listening"); if (p.archiveOf) ensureClaims();
   const w = $("pWrap"), pc = hex(p.color) || "#1e3a8a", pb = hex(p.bg) || "#111827";
   w.style.setProperty("--pc", pc); w.style.setProperty("--pb", pb); w.classList.remove("listening"); w.style.setProperty("--ptx", hex(p.textColor) || ""); w.style.setProperty("--psc", hex((self ? me : p).scrollColor) || ""); pcxApply(w, self ? me : p);
@@ -4579,7 +4644,7 @@ async function openProfile(name) {
   { const g = self ? me : p; $("pGSn").textContent = window.__wcGS ? window.__wcGS.total(g.ach, g.gsBonus) : 0; $("pGS").style.display = p.archiveOf ? "none" : ""; }
   $("pBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
   $("pDot").className = dotCls(name); setDecor($("pDecor"), (self ? me : p).decor);
-  imgInto($("pDisplay"), p.displayName || name); $("pUser").textContent = p.archiveOf ? archLbl(p) : name; imgInto($("pPro"), p.pronouns ? "• " + p.pronouns : "");
+  imgInto($("pDisplay"), p.displayName || name); $("pUser").textContent = p.archiveOf ? archLbl(p) : name + (main !== name ? " · alter of @" + main : ""); imgInto($("pPro"), p.pronouns ? "• " + p.pronouns : "");
   $("pBadges").replaceChildren(...(p.badges || []).map(b => mk("span", "bdg", bdLbl(b))));
   imgInto($("pStatus"), p.status || ""); paintAct($("pAct"), name);
   $("pBio").replaceChildren(sanitizeBio(p.bio || "no bio set.")); $("pBio").scrollTop = 0; $("pBio").parentElement.hidden = !p.bio;
@@ -4589,8 +4654,8 @@ async function openProfile(name) {
   $("pSocials").replaceChildren(...[["🌐 website", p.website], ["💻 github", p.github]].filter(x => safeUrl(x[1])).map(([t, u]) => { const d = mk("div"), a = mk("a", "", t); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; d.append(a); return d; }));
   $("pSocials").parentElement.hidden = !$("pSocials").children.length;
   const close = () => $("modal").classList.remove("active");
-  $("pReq").hidden = fst !== "in" || reqOff(); $("pReqN").textContent = name; $("pAcc").onclick = () => { addFriend(name); close(); }; $("pIgn").onclick = () => { unfriend(name); close(); };
-  $("pBtns").hidden = self || !!p.archiveOf; $("pMenu").hidden = true; paintPClaim(); $("pClaim").onclick = () => claimAccount(name);
+  $("pReq").hidden = own || fst !== "in" || reqOff(); $("pReqN").textContent = main; $("pAcc").onclick = () => { addFriend(main); close(); }; $("pIgn").onclick = () => { unfriend(main); close(); };
+  $("pBtns").hidden = own || !!p.archiveOf; $("pMenu").hidden = true; paintPClaim(); $("pClaim").onclick = () => claimAccount(name);
   $("pReport").onclick = async () => {
     const reason = prompt("why are you reporting @" + name + "?");
     if (!reason || !reason.trim()) return;
@@ -4599,12 +4664,12 @@ async function openProfile(name) {
       toast("report submitted"); close();
     } catch { toast("couldn't submit report · check Firebase rules", 3500); }
   };
-  $("pDm").onclick = () => { close(); panelOpen(false); goDm(name); };
+  $("pDm").onclick = () => { close(); panelOpen(false); goDm(main); };
   $("pFr").hidden = fst === "friend" || fst === "in" || (fst !== "out" && p.privacy?.req === "none"); $("pFr").textContent = fst === "out" ? "cancel request" : "add friend";
-  $("pFr").onclick = () => { fst === "out" ? unfriend(name) : addFriend(name); close(); };
+  $("pFr").onclick = () => { fst === "out" ? unfriend(main) : addFriend(main); close(); };
   $("pDots").onclick = () => $("pMenu").hidden = !$("pMenu").hidden;
-  $("pUnf").hidden = fst !== "friend"; $("pUnf").onclick = () => { unfriend(name); close(); };
-  $("pBlk").textContent = blocks[name] ? "unblock" : "block"; $("pBlk").onclick = () => { blocks[name] ? unblock(name) : block(name); close(); };
+  $("pUnf").hidden = fst !== "friend"; $("pUnf").onclick = () => { unfriend(main); close(); };
+  $("pBlk").textContent = blocks[main] ? "unblock" : "block"; $("pBlk").onclick = () => { blocks[main] ? unblock(main) : block(main); close(); };
   const nt = $("pNote"); nt.value = ""; $("pNoteS").hidden = self || !!p.archiveOf;
   if (!self && !p.archiveOf) {
     get(ref(db, `notes/${me.name}/${name}`)).then(x => { if (pCtx === c) nt.value = x.val() || ""; }).catch(() => {});
@@ -4627,11 +4692,11 @@ function openMini(name, anchor) {
   m.style.setProperty("--pc", pc); m.style.setProperty("--pb", pb); m.style.setProperty("--ptx", hex(p.textColor) || ""); m.style.setProperty("--psc", hex((self ? me : p).scrollColor) || ""); pcxApply(m, self ? me : p);
   if (p.archiveOf) ensureClaims();
   $("mBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
-  $("mAvatar").src = safeImg(p.pfp) || avatar(name); $("mDot").className = dotCls(name); setDecor($("mDecor"), (self ? me : p).decor);
+  $("mAvatar").src = safeImg(p.pfp) || avatar(name); $("mDot").className = dotCls(mainOf(name)); setDecor($("mDecor"), (self ? me : p).decor);
   $("mDecBtn").hidden = !self; $("mDecBtn").onclick = () => { closeMini(); openDecor(); };
-  $("mSwitch").hidden = !self; $("mSwitch").onclick = () => { closeMini(); openAcc(); };
+  $("mSwitch").hidden = !isMine(name); $("mSwitch").onclick = () => { closeMini(); openAcc(); };
   imgInto($("mStatus"), p.status || ""); imgInto($("mDisplay"), p.displayName || name);
-  $("mUser").textContent = p.archiveOf ? archLbl(p) : name; imgInto($("mPro"), p.pronouns ? "• " + p.pronouns : ""); $("mGSn").textContent = window.__wcGS ? window.__wcGS.total(p.ach, p.gsBonus) : 0; $("mGS").style.display = p.archiveOf ? "none" : "";
+  $("mUser").textContent = p.archiveOf ? archLbl(p) : name + (mainOf(name) !== name ? " · alter of @" + mainOf(name) : ""); imgInto($("mPro"), p.pronouns ? "• " + p.pronouns : ""); $("mGSn").textContent = window.__wcGS ? window.__wcGS.total(p.ach, p.gsBonus) : 0; $("mGS").style.display = p.archiveOf ? "none" : "";
   $("mBadges").replaceChildren(...(p.badges || []).map(b => mk("span", "bdg", bdLbl(b)))); $("mBadges").hidden = !(p.badges || []).length;
   $("mBio").replaceChildren(sanitizeBio(String(p.bio || "").replace(/<\/?(br|p|div|li|h\d|tr)\b[^>]*>/gi, " "))); $("mBio").hidden = !p.bio; paintAct($("mAct"), name); $("mFull").hidden = (p.bio || "").length < 90;
   $("mMut").hidden = true; $("mRevAv").replaceChildren(); paintMiniClaim(name); $("mClaim").onclick = () => claimAccount(name);
@@ -4737,21 +4802,21 @@ async function claimAccount(key) {
 let spCover = "";
 const openSpot = () => { $("spot").classList.add("active"); renderSpot(); };
 function renderSpot() {
-  $("spList").replaceChildren(...(me.songs || []).map((sg, i) => {
+  $("spList").replaceChildren(...(ed().songs || []).map((sg, i) => {
     const w = div("frow"), n = mk("span", "", `${sg.title} — ${sg.artist}`); w.append(n);
-    [["▲", () => { const a = me.songs; if (i) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; saveSongs(); } }], ["✕", () => { me.songs.splice(i, 1); saveSongs(); }]].forEach(([t, f]) => { const b = mk("button", "", t); b.onclick = f; w.append(b); });
+    [["▲", () => { const a = ed().songs; if (i) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; saveSongs(); } }], ["✕", () => { ed().songs.splice(i, 1); saveSongs(); }]].forEach(([t, f]) => { const b = mk("button", "", t); b.onclick = f; w.append(b); });
     return w;
   }));
 }
-async function saveSongs() { await pushProfile(); renderSpot(); if (pCtx?.name === me.name) { pCtx.p = me; renderPTabs(); } }
+async function saveSongs() { const C = edCtx(); await C.save(); renderSpot(); if (!C.alt && pCtx?.name === me.name) { pCtx.p = me; renderPTabs(); } }
 const setCov = async src => { const d = await cropImage(src, 128, 128); if (d) { spCover = d; $("spPrev").src = d; $("spPrev").hidden = false; } };
 $("spFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) setCov(URL.createObjectURL(f)); };
 $("spUrlBtn").onclick = () => { const u = safeUrl($("spUrl").value.trim()); u ? setCov(u) : toast("enter a full http(s) link"); };
 $("spAdd").onclick = async () => {
   const t = $("spTitle").value.trim().slice(0, 60), a = $("spArtist").value.trim().slice(0, 60), l = $("spLen").value.trim();
   if (!t || !a) return toast("title and artist are required"); if (l && !/^\d{1,3}:\d{2}$/.test(l)) return toast("length like 3:54");
-  if ((me.songs || []).length >= 10) return toast("max 10 songs");
-  me.songs = [...(me.songs || []), { title: t, artist: a, len: l, cover: spCover }]; spCover = "";
+  if ((ed().songs || []).length >= 10) return toast("max 10 songs");
+  ed().songs = [...(ed().songs || []), { title: t, artist: a, len: l, cover: spCover }]; spCover = "";
   ["spTitle", "spArtist", "spLen", "spUrl"].forEach(i => $(i).value = ""); $("spPrev").hidden = true; await saveSongs(); toast("added ✅");
 };
 $("spotClose").onclick = () => $("spot").classList.remove("active"); $("spotOpen").onclick = openSpot;
@@ -4761,6 +4826,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMini(
 
 /* ---------- change username ---------- */
 $("renameBtn").onclick = async () => {
+  if (altEd) return altEd.setHandle($("fName").value.trim().toLowerCase());
   const n = $("fName").value.trim().toLowerCase(), old = me.name;
   if (n === old) return;
   if (!/^[a-z0-9_-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
@@ -4774,6 +4840,7 @@ $("renameBtn").onclick = async () => {
     try { const lc = localStorage.getItem("wc_alters_" + old); if (lc) localStorage.setItem("wc_alters_" + n, lc); } catch {}
     await set(ref(db, "uidMap/" + auth.currentUser.uid), n);
     if (altOld) { try { await set(ref(db, "alters/" + n), altOld); await remove(ref(db, "alters/" + old)); } catch {} }
+    for (const h of MY_ALTS) await update(ref(db, "profiles/" + h), { altOf: n }).catch(() => {});
     await remove(ref(db, "profiles/" + old));
     me = np; await pushProfile(); lockPass(); location.reload();
   } catch (e) { console.error(e); toast("couldn't change username", 3000); }
@@ -4844,8 +4911,8 @@ function drawAcc() {
 }
 function openAcc() {
   const ids = accIds().filter(id => accProfile(id)?.name);
-  if (ids.length <= 1) { if (confirm("you only have one account. add another one and log into it?")) addAcc(); return; }
-  drawAcc(); $("accAdd").onclick = addAcc; $("acc").classList.add("active");
+  if (ids.length <= 1 && !MY_ALTS.size) { if (confirm("you only have one account. add another one and log into it?")) addAcc(); return; }
+  drawAcc(); window.__wcAltRows?.($("accList")); $("accAdd").onclick = addAcc; $("acc").classList.add("active");
 }
 $("accClose").onclick = () => $("acc").classList.remove("active");
 $("acc").addEventListener("click", e => { if (e.target === $("acc")) $("acc").classList.remove("active"); });
@@ -4871,7 +4938,7 @@ async function start() {
   try { admWatch(); } catch {}
   const __feedT0 = Date.now(), __feedSeen = new Set(); let __feedInit = false;
   onValue(ref(db, "profiles"), s => {
-    profiles = Object.assign(s.val() || {}, ARCHP); document.querySelectorAll(".message").forEach(paint);
+    profiles = Object.assign(s.val() || {}, ARCHP); for (const k in profiles) if (profiles[k] && profiles[k].ap) profiles[k] = applyAp(profiles[k]); document.querySelectorAll(".message").forEach(paint);
     try {
       const AC_ = window.__wcAC || [], GS = window.__wcGS; let fresh = false;
       Object.entries(profiles).forEach(([u, p]) => Object.entries(p?.achT || {}).forEach(([id, t]) => {
@@ -5064,20 +5131,20 @@ applyTheme(curTh); renderThemes();
   function snapshot(withImg) {
     const t = {};
     t.color = $("fColor").value; t.bg = $("fBg").value; t.nameColor = $("fNameColor").value;
-    t.textColor = $("fTextColor").dataset.t ? $("fTextColor").value : (me.textColor || "");
-    t.bubColor = $("fBubColor").dataset.t ? $("fBubColor").value : (me.bubColor || "");
-    t.bubText = $("fBubText").dataset.t ? $("fBubText").value : (me.bubText || "");
-    t.scrollColor = $("fScrollClear").dataset.c ? "" : ($("fScrollColor").dataset.t ? $("fScrollColor").value : (me.scrollColor || ""));
-    t.pcx = pcxRead(); if (withImg) { if (me.banner) t.banner = me.banner; if (me.bubImg) t.bubImg = me.bubImg; }
+    t.textColor = $("fTextColor").dataset.t ? $("fTextColor").value : (ed().textColor || "");
+    t.bubColor = $("fBubColor").dataset.t ? $("fBubColor").value : (ed().bubColor || "");
+    t.bubText = $("fBubText").dataset.t ? $("fBubText").value : (ed().bubText || "");
+    t.scrollColor = $("fScrollClear").dataset.c ? "" : ($("fScrollColor").dataset.t ? $("fScrollColor").value : (ed().scrollColor || ""));
+    t.pcx = pcxRead(); if (withImg) { if (ed().banner) t.banner = ed().banner; if (ed().bubImg) t.bubImg = ed().bubImg; }
     return t;
   }
   async function applyP(t) {
-    COL.forEach(k => { const v = t[k]; me[k] = hex(v) || (k === "color" ? "#1e3a8a" : k === "bg" ? "#111827" : ""); const f = $(FIELD[k]); if (hex(v)) f.value = v; delete f.dataset.t; });
-    if ("banner" in t) me.banner = safeImg(t.banner) ? t.banner : ""; if ("bubImg" in t) me.bubImg = safeImg(t.bubImg) ? t.bubImg : "";
+    COL.forEach(k => { const v = t[k]; ed()[k] = hex(v) || (k === "color" ? "#1e3a8a" : k === "bg" ? "#111827" : ""); const f = $(FIELD[k]); if (hex(v)) f.value = v; delete f.dataset.t; });
+    if ("banner" in t) ed().banner = safeImg(t.banner) ? t.banner : ""; if ("bubImg" in t) ed().bubImg = safeImg(t.bubImg) ? t.bubImg : "";
     if (!hex(t.scrollColor)) delete $("fScrollClear").dataset.c;
-    if (t.pcx) { Object.assign(me, pcxClean(t.pcx)); try { pcxHydrate(); } catch {} }
-    try { profiles[me.name] = { ...(profiles[me.name] || {}), ...pub(me) }; document.querySelectorAll(".message").forEach(paint); } catch {}
-    await pushProfile(); toast("profile theme applied ✨");
+    if (t.pcx) { Object.assign(ed(), pcxClean(t.pcx)); try { pcxHydrate(); } catch {} }
+    if (!altEd) try { profiles[me.name] = applyAp({ ...(profiles[me.name] || {}), ...pub(me) }); document.querySelectorAll(".message").forEach(paint); } catch {}
+    await edCtx().save(); toast("profile theme applied ✨");
   }
   function card(n, t, del) {
     const b = document.createElement("button"); b.type = "button"; b.className = "thc pr"; const g = k => hex(t[k]) || "#111827";
@@ -5125,7 +5192,7 @@ document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.cod
 ["fBubColor", "fBubText", "fTextColor"].forEach(id => $(id).addEventListener("input", () => $(id).dataset.t = 1));
 $("fScrollColor").addEventListener("input", () => { $("fScrollColor").dataset.t = 1; delete $("fScrollClear").dataset.c; });
 $("fScrollClear").onclick = () => { $("fScrollClear").dataset.c = 1; $("fScrollColor").value = "#3b82f6"; delete $("fScrollColor").dataset.t; toast("scroll color will reset when you save"); };
-$("bubClear").onclick = async () => { me.bubColor = me.bubText = me.bubImg = me.textColor = ""; await pushProfile(); hydrate(); document.querySelectorAll(".message").forEach(paint); toast("bubble reset"); };
+$("bubClear").onclick = async () => { const C = edCtx(), T = C.t; T.bubColor = T.bubText = T.bubImg = T.textColor = ""; await C.save(); hydrate(); document.querySelectorAll(".message").forEach(paint); toast("bubble reset"); };
 
 /* ===== profile card design + settings cleanup ===== */
 function pcxSecs() { return [["bio", "about me / bio"], ["since", "member since + message count"], ["more", "location, birthday, interests, song"], ["socials", "website + github"], ["badges", "badges"], ["gs", "gamerscore"], ["status", "status bubble"], ["activity", "what you're playing / listening to"], ["reviews", "reviews row (mini card)"], ["doll", "pagedoll"]]; }
@@ -5162,7 +5229,7 @@ function pcxApply(el, raw) {
 }
 function pcxRead() {
   const st = window.__pcx || (window.__pcx = { hide: [] }), v = id => $(id).value;
-  return pcxClean({ cardStyle: v("pcxStyle"), cardRadius: v("pcxRad"), bannerH: v("pcxBh"), bannerPos: v("pcxBp"), bannerAnim: $("pcxAnim").classList.contains("on"), avatarShape: v("pcxAvs"), glow: v("pcxGlow"), cardOpacity: v("pcxOp"), nameStyle: v("pcxNs"), nameColor2: $("pcxN2").dataset.t ? v("pcxN2") : (me.nameColor2 || ""), badgeStyle: v("pcxBs"), hide: st.hide,
+  return pcxClean({ cardStyle: v("pcxStyle"), cardRadius: v("pcxRad"), bannerH: v("pcxBh"), bannerPos: v("pcxBp"), bannerAnim: $("pcxAnim").classList.contains("on"), avatarShape: v("pcxAvs"), glow: v("pcxGlow"), cardOpacity: v("pcxOp"), nameStyle: v("pcxNs"), nameColor2: $("pcxN2").dataset.t ? v("pcxN2") : (ed().nameColor2 || ""), badgeStyle: v("pcxBs"), hide: st.hide,
     pattern: v("pcxPat"), borderStyle: v("pcxBd"), font: v("pcxFont"), bioAlign: v("pcxBa"), entrance: v("pcxEn"), ringW: v("pcxRw"), ringColor: st.ringColor || "", bannerTint: st.bannerTint || "", bannerDim: v("pcxBdim"), nameSize: v("pcxNsz"), fontScale: v("pcxFs") });
 }
 function pcxLabels() { $("pcxRwV").textContent = $("pcxRw").value + "px"; $("pcxBdimV").textContent = $("pcxBdim").value + "%"; $("pcxNszV").textContent = $("pcxNsz").value + "px"; $("pcxFsV").textContent = $("pcxFs").value + "%"; $("pcxRadV").textContent = $("pcxRad").value + "px"; $("pcxBhV").textContent = $("pcxBh").value + "px"; $("pcxGlowV").textContent = $("pcxGlow").value + "%"; $("pcxOpV").textContent = $("pcxOp").value + "%"; }
@@ -5185,15 +5252,15 @@ function pcxFill(c) {
   $("pcxAnim").classList.toggle("on", c.bannerAnim); $("pcxAnim").setAttribute("aria-checked", c.bannerAnim);
   pcxSecRows(); pcxLabels(); pcxPaintPrev();
 }
-function pcxHydrate() { pcxFill(pcxClean(me)); }
+function pcxHydrate() { pcxFill(pcxClean(ed())); }
 function pcxPaintPrev() {
   const p = $("pcxPrev"); if (!p || !me) return; const v = id => $(id).value;
-  p.style.setProperty("--pc", v("fColor")); p.style.setProperty("--pb", v("fBg")); p.style.setProperty("--ptx", $("fTextColor").dataset.t ? v("fTextColor") : (hex(me.textColor) || ""));
+  p.style.setProperty("--pc", v("fColor")); p.style.setProperty("--pb", v("fBg")); p.style.setProperty("--ptx", $("fTextColor").dataset.t ? v("fTextColor") : (hex(ed().textColor) || ""));
   pcxApply(p, { ...pcxRead(), nameColor: v("fNameColor"), color: v("fColor") });
-  p.querySelector(".pv-b").style.backgroundImage = safeImg(me.banner) ? `url("${me.banner}")` : "";
-  p.querySelector(".pv-a").src = safeImg(me.pfp) || avatar(me.name);
-  p.querySelector(".pv-n").textContent = v("fDisplay") || me.name;
-  p.querySelector(".pv-u").textContent = "@" + me.name + (v("fPro") ? " • " + v("fPro") : "");
+  p.querySelector(".pv-b").style.backgroundImage = safeImg(ed().banner) ? `url("${ed().banner}")` : "";
+  p.querySelector(".pv-a").src = safeImg(ed().pfp) || avatar(ed().name);
+  p.querySelector(".pv-n").textContent = v("fDisplay") || (altEd ? altEd.name : me.name);
+  p.querySelector(".pv-u").textContent = "@" + ed().name + (v("fPro") ? " • " + v("fPro") : "");
   p.querySelector(".pv-bio").textContent = v("fBio").replace(/<[^>]*>/g, "").slice(0, 110) || "your bio shows up here";
   p.querySelector(".pv-bd").replaceChildren(...v("fBadges").split(",").map(x => x.trim()).filter(Boolean).slice(0, 6).map(b => { const e = document.createElement("span"); e.className = "bdg"; try { e.textContent = bdLbl(b); } catch { e.textContent = b; } return e; }));
 }
@@ -5393,7 +5460,7 @@ msg.addEventListener("keydown", e => {
     if (e.key === "Tab") { e.preventDefault(); msg.value = "/" + list[sel] + " "; caretEnd(); return cmdUi(); }
   }
   if (e.key === "ArrowUp" && !msg.textContent && !e.altKey) {
-    const k = Object.keys(msgs).filter(k => msgs[k].name === me.name).sort((a, b) => msgs[b].ts - msgs[a].ts)[0]; if (k) { e.preventDefault(); edit(k, msgs[k]); }
+    const k = Object.keys(msgs).filter(k => isMine(msgs[k].name)).sort((a, b) => msgs[b].ts - msgs[a].ts)[0]; if (k) { e.preventDefault(); edit(k, msgs[k]); }
   }
 }, true);
 /* ---- casino: coins + gambling games ---- */
@@ -5989,6 +6056,7 @@ const vDelete = async () => {
   const n = me.name, u = auth.currentUser;
   const paths = ["profiles", "presence", "activity", "friends", "serverMembers", "groupMembers", "dmIndex", "blocks", "notes", "favs", "emojiFavs", "reviews"].map(k => `${k}/${n}`);
   if (u) paths.push("uidMap/" + u.uid);
+  MY_ALTS.forEach(h => paths.unshift("profiles/" + h));
   for (let pass = 0; pass < 2; pass++) { // second pass clears anything a late write recreated
     await Promise.all(paths.map(x => remove(ref(db, x)).catch(() => {})));
     if (!pass) await new Promise(r => setTimeout(r, 800));
@@ -6652,7 +6720,7 @@ async function daily(){const d=today();if(me.lastDay===d)return;const y=new Date
 const iv=setInterval(()=>{if(me&&started){clearInterval(iv);daily().catch(()=>{})}},1500);
 const _pu=paintUbar;paintUbar=function(){_pu();if(me)$("ubSt").textContent+=" · lvl "+lvl(me.xp)};
 const _rp=renderPTabs;renderPTabs=function(){_rp();if(pCtx&&pTab==="ach")return drawPAch();if(pTab!=="activity"||!pCtx)return;const p=pCtx.name===me.name?me:pCtx.p,d=mk("div","rev",`<b>level ${lvl(p.xp)}</b> · 🔥 ${p.streak||0} day streak<br>${(p.ach||[]).map(id=>AC.find(a=>a[0]===id)?.[1]).filter(Boolean).join(" ")||"no achievements yet"}`);$("pBody").prepend(d);tw(d)};
-const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"||pCtx.p?.archiveOf)return;
+const _rpl=renderPTabs;renderPTabs=function(){_rpl();if(!pCtx||pTab!=="activity"||pCtx.p?.archiveOf||pCtx.p?._ap)return;
   const p=pCtx.name===me.name?me:pCtx.p,pl=cleanPlural(p&&p.plural);if(!pl.on||!pl.name)return;
   const ago=t=>{const s=Math.max(0,(Date.now()-t)/1e3);if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago"};
   const lbl=f=>((f&&f.i)?f.i+" ":"")+((f&&f.n)||"front").toLowerCase()+":";
@@ -6677,7 +6745,7 @@ let S={alters:[],front:null,show:true,upd:0,ft:[],mo:[]},loadedFor=null,editId=n
 /* alters live at alters/<username> in firebase (only that account can read/write it), with a local copy as cache/fallback */
 const RP=()=>ref(db,"alters/"+me.name);
 const norm=d=>{d=d&&typeof d==="object"?d:{};const al=Array.isArray(d.alters)?d.alters:(d.alters&&typeof d.alters==="object"?Object.values(d.alters):[]);
-  return{alters:al.filter(a=>a&&typeof a==="object"&&a.name),front:d.front&&d.front.id?d.front:null,show:d.show!==false,upd:+d.upd||0,log:Array.isArray(d.log)?d.log.filter(x=>x&&x.id).slice(-400):[],jr:Array.isArray(d.jr)?d.jr.filter(x=>x&&x.t&&x.x).slice(-200):[],ft:cleanTypes(d.ft),mo:cleanMoods(d.mo),hs:typeof d.hs==="string"?d.hs:"",co:Array.isArray(d.co)?d.co.filter(x=>x&&x.id&&x.since):[]}};
+  return{alters:al.filter(a=>a&&typeof a==="object"&&a.name),front:d.front&&d.front.id?d.front:null,show:d.show!==false,upd:+d.upd||0,log:Array.isArray(d.log)?d.log.filter(x=>x&&x.id).slice(-400):[],jr:Array.isArray(d.jr)?d.jr.filter(x=>x&&x.t&&x.x).slice(-200):[],ft:cleanTypes(d.ft),mo:cleanMoods(d.mo),hs:typeof d.hs==="string"?d.hs:"",sp:d.sp&&typeof d.sp==="object"?d.sp:{},pa:typeof d.pa==="string"?d.pa:"",co:Array.isArray(d.co)?d.co.filter(x=>x&&x.id&&x.since):[]}};
 const cacheLocal=()=>{try{localStorage.setItem(K(),JSON.stringify(S))}catch{toast("couldn't save alters on this device (storage full?)",3000)}};
 const warn=()=>{if(warned)return;warned=true;toast("couldn't sync alters. check the firebase rule",5000)};
 const pushNow=()=>{clearTimeout(pushT);pushT=null;if(!me||!me.name)return;set(RP(),JSON.parse(JSON.stringify(S))).catch(warn)};
@@ -6692,13 +6760,13 @@ function startSync(){
     if(v===null){ /* nothing in the cloud yet: upload what's on this device */
       if(S.alters.length||S.front){S.upd=Date.now();cacheLocal();pushNow()}return}
     const r=norm(v);
-    if(r.upd>S.upd){S=r;cacheLocal();render()}
+    if(r.upd>S.upd){S=r;cacheLocal();syncMine();render();paintUbar()}
     else if(r.upd<S.upd&&!pushT)pushNow()
   },()=>warn());
 }
 const load=()=>{if(loadedFor===me.name)return;loadedFor=me.name;
   try{S=norm(JSON.parse(localStorage.getItem(K())||"{}"))}catch{S=norm(null)}
-  startSync()};
+  syncMine();startSync()};
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==""){e.textContent=x}return e};
 const FIELDS=[["name","plvName",40],["pronouns","plvPro",20],["role","plvRole",40],["age","plvAge",20],["verbility","plvVerb",60],["pfp","plvPfp",500],["status","plvStatus",100],["food","plvFood",60],["drink","plvDrink",60],["animal","plvAnimal",60],["song","plvSong",80],["hobby","plvHobby",120],["nick","plvNick",60],["birthday","plvBday",20],["species","plvSpecies",40],["emoji","plvEmoji",8],["group","plvGroup",30],["quote","plvQuote",100],["likes","plvLikes",120],["dislikes","plvDislikes",120],["tags","plvTags",80],["boundaries","plvBound",160],["notes","plvNotes",1500],["gender","plvGender",40],["origin","plvOrigin",160],["rel","plvRel",160]];
 const hexOk=s=>/^#[0-9a-f]{6}$/i.test(s||"");
@@ -6716,7 +6784,7 @@ function applyCrop(img,c){c=c||{};const x=cl(c.x,0,100,50),y=cl(c.y,0,100,50),z=
 window.__plvCrop=applyCrop;
 function avatar(a){const d=h("div","plv-av");d.style.setProperty("--c",hexOk(a.color)?a.color:"var(--bd)");
   const ini=(a.emoji&&String(a.emoji).trim())?[...String(a.emoji).trim()][0]:[...(a.name||"?")][0].toUpperCase();
-  if(a.pfp&&/^https:\/\/\S+$/i.test(a.pfp)){const i=document.createElement("img");i.alt="";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();d.textContent=ini};i.src=a.pfp;applyCrop(i,a.crop);d.append(i)}else d.textContent=ini;return d}
+  const src=a.prof?.pfp||a.pfp;if(src&&/^(https:\/\/|data:image\/)\S+$/i.test(src)){const i=document.createElement("img");i.alt="";i.referrerPolicy="no-referrer";i.onerror=()=>{i.remove();d.textContent=ini};i.src=src;if(!a.prof?.pfp)applyCrop(i,a.crop);d.append(i)}else d.textContent=ini;return d}
 const pubOf=a=>{const hd=new Set(a.priv||[]),o={name:a.name,pronouns:a.pronouns,role:a.role,pfp:a.pfp,status:a.status,color:a.color,crop:a.crop,nick:a.nick,species:a.species,emoji:a.emoji,tags:a.tags,quote:a.quote,group:a.group};
   if(!hd.has("age"))o.age=a.age;if(!hd.has("verb"))o.verbility=a.verbility;if(!hd.has("bday"))o.birthday=a.birthday;if(!hd.has("notes"))o.notes=a.notes;if(!hd.has("bound"))o.boundaries=a.boundaries;
   if(!hd.has("favs")){o.food=a.food;o.drink=a.drink;o.animal=a.animal;o.song=a.song;o.hobby=a.hobby}if(!hd.has("likes")){o.likes=a.likes;o.dislikes=a.dislikes}return o};
@@ -6733,14 +6801,15 @@ function clearForm(){editId=null;fillForm(null);$("plvFormT").textContent="new a
 function saveAlter(){const o={};FIELDS.forEach(([k,id,n])=>{o[k]=$(id).value.trim().slice(0,n)});
   if(!o.name)return toast("give the alter a name",2500);
   if(o.pfp&&!/^https:\/\/\S+$/i.test(o.pfp)){toast("pfp has to be an https link",3000);o.pfp=""}
+  if(o.pbanner&&!/^https:\/\/\S+$/i.test(o.pbanner)){toast("banner has to be an https link",3000);o.pbanner=""}
   o.priv=[...document.querySelectorAll("#plvPrivBox input:checked")].map(x=>x.value);o.color=$("plvColor").value;o.crop=o.pfp?{x:cl(cur.x,0,100,50),y:cl(cur.y,0,100,50),z:cl(cur.z,1,4,1)}:{...DC};
   let a=editId&&find(editId);
-  if(a){Object.assign(a,o)}else{a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),total:0,sessions:0,last:0,...o};S.alters.push(a)}
+  if(a){if(a.prof&&o.pfp!==(a.pfp||""))delete a.prof.pfp;Object.assign(a,o)}else{a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),total:0,sessions:0,last:0,...o};S.alters.push(a)}
   save();
   // keep the profile box in sync if this is the alter currently fronting
   if(S.front&&S.front.id===a.id){me.plural={...cleanPlural(me.plural),name:a.name,pronouns:a.pronouns,pfp:/^https:\/\/\S+$/i.test(a.pfp)?a.pfp:"",status:a.status,crop:{...DC,...(a.crop||{})}};pushProfile()}
-  toast("alter saved ✅");clearForm();render();syncPub();setPane("al")}
-function dupAlter(id){const a=find(id);if(!a)return;const c=JSON.parse(JSON.stringify(a));c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.name=(a.name+" copy").slice(0,40);c.created=Date.now();c.total=0;c.sessions=0;c.last=0;c.pub=false;c.pinned=false;S.alters.push(c);save();render();toast("duplicated (private) ✅")}
+  if(a.handle)publish(a);paintUbar();toast("alter saved ✅");clearForm();render();syncPub();setPane("al")}
+function dupAlter(id){const a=find(id);if(!a)return;const c=JSON.parse(JSON.stringify(a));delete c.handle;c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.name=(a.name+" copy").slice(0,40);c.created=Date.now();c.total=0;c.sessions=0;c.last=0;c.pub=false;c.pinned=false;S.alters.push(c);save();render();toast("duplicated (private) ✅")}
 const listAlters=()=>{const q=PQ.toLowerCase().trim();
   const l=S.alters.filter(a=>{if(FILT==="archived"){if(!a.arch)return false}else if(a.arch)return false;if(FILT==="public"&&!a.pub)return false;if(FILT==="private"&&a.pub)return false;if(FILT==="pinned"&&!a.pinned)return false;if(FILT.startsWith("g:")&&(a.group||"")!==FILT.slice(2))return false;
     return !q||[a.name,a.nick,a.pronouns,a.role,a.species,a.tags,a.group,a.status,a.likes,a.notes].some(x=>String(x||"").toLowerCase().includes(q))});
@@ -6758,8 +6827,9 @@ function renderStats(){const b=$("plvStats");b.replaceChildren();const A=S.alter
   [...A].sort((x,y)=>live(y)-live(x)).slice(0,6).forEach(a=>{if(!live(a))return;const p=tot?Math.round(live(a)/tot*100):0,r=h("div","plv-bar"),bar=h("i");r.style.setProperty("--c",hexOk(a.color)?a.color:"var(--glow)");bar.style.width=Math.max(p,2)+"%";r.append(h("span","",a.name),bar,h("small","",p+"% · "+dur(live(a))));b.append(r)})}
 function renderHist(){const b=$("plvHist");b.replaceChildren();const l=(S.log||[]).slice(-30).reverse();if(!l.length){b.append(h("div","plv-empty","nothing logged yet. history starts the next time you switch or stop fronting."));return}
   l.forEach(x=>{const a=find(x.id),r=h("div","plv-hrow");r.append(h("b","",a?a.name:x.name),h("small","",new Date(x.from).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" · "+dur(x.to-x.from)+(x.m?" "+x.m:"")+(x.n?" · \u201c"+x.n+"\u201d":"")));b.append(r)})}
-function delAlter(id){const a=find(id);if(!a||!confirm("delete "+a.name+"? their time stats are lost."))return;
-  if(S.front&&S.front.id===id)S.front=null;S.alters=S.alters.filter(x=>x.id!==id);if(editId===id)clearForm();save();render();syncPub()}
+function delAlter(id){const a=find(id);if(!a||!confirm("delete "+a.name+"? their time stats and username are lost."))return;
+  if(a.handle){remove(ref(db,"profiles/"+a.handle)).catch(()=>{});MY_ALTS.delete(a.handle)}
+  if(S.pa===id){S.pa="";pushAp()}if(S.front&&S.front.id===id)S.front=null;S.alters=S.alters.filter(x=>x.id!==id);if(editId===id)clearForm();save();render();syncPub()}
 function render(){load();
   const now=$("plvNow");now.replaceChildren();
   const f=S.front&&find(S.front.id);
@@ -6838,7 +6908,7 @@ $("plvImpBk").onclick=()=>$("plvBkFile").click();
 $("plvBkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;load();
   try{const d=JSON.parse(await f.text()),l=Array.isArray(d)?d:d.alters;if(!Array.isArray(l))throw 0;let n=0;const have=new Set(S.alters.map(a=>a.name.toLowerCase()));
     l.forEach(a=>{if(!a||!a.name||have.has(String(a.name).toLowerCase()))return;const c=cleanAltersPub([a])[0];if(!c)return;
-      S.alters.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:+a.created||Date.now(),total:+a.total||0,sessions:+a.sessions||0,last:+a.last||0,pub:!!a.pub,pinned:!!a.pinned,priv:Array.isArray(a.priv)?a.priv.filter(x=>typeof x==="string").slice(0,10):[],...c});have.add(c.name.toLowerCase());n++});
+      S.alters.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:+a.created||Date.now(),total:+a.total||0,sessions:+a.sessions||0,last:+a.last||0,pub:!!a.pub,pinned:!!a.pinned,priv:Array.isArray(a.priv)?a.priv.filter(x=>typeof x==="string").slice(0,10):[],...c,...Object.fromEntries(PFK.map(k=>[k,String(a[k]||"").slice(0,2000)])),...(a.prof&&typeof a.prof==="object"?{prof:apPick(a.prof)}:{})});have.add(c.name.toLowerCase());n++});
     save();render();syncPub();toast(n+" alters imported ✅")}catch{toast("that isn't an alters backup file",3000)}};
 $("plvSw").onclick=async()=>{load();const p=cleanPlural(me.plural);if(!p.on&&!p.name){toast("front an alter first",2500);return}
   me.plural={...p,on:!p.on};render();await pushProfile()};
@@ -6849,7 +6919,7 @@ setInterval(()=>{if(!$("tab-plurality").classList.contains("active")||!$("panel"
     else if(el.dataset.live==="total"){const a=find(el.dataset.id);if(a)el.textContent="time fronted: "+dur(live(a))}})},1000);
 
 /* ---- plurality upgrade: panes, front extras, insights, journal ---- */
-const PANES=[["ov","front"],["al","alters"],["ed","add / edit"],["in","insights"],["jr","journal"],["cu","types & moods"],["da","data"]];
+const PANES=[["ov","front"],["al","alters"],["ed","add / edit"],["in","insights"],["jr","journal"],["sp","speak as"],["ap","profiles"],["cu","types & moods"],["da","data"]];
 function setPane(p){const t=$("tab-plurality");t.dataset.p=p;$("plvNav").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));if(p==="ed")fillFormIfNew()}
 function fillFormIfNew(){}
 PANES.forEach(([k,l])=>{const b=h("button","",l);b.type="button";b.dataset.p=k;b.onclick=()=>setPane(k);if(k==="ov")b.classList.add("on");$("plvNav").append(b)});
@@ -6929,8 +6999,120 @@ function renderX(){
   const J=$("plvJl");J.replaceChildren();
   (S.jr||[]).slice().reverse().forEach(e=>{const a=find(e.a),r=h("div","plv-j"),hd=h("div","plv-jh");hd.append(h("b","",(a?a.name:"system")+(e.m?" "+e.m:"")),h("small","",new Date(e.t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})));
     const x=h("button","","✕");x.onclick=()=>{S.jr=S.jr.filter(y=>y!==e);save();renderX()};hd.append(x);r.append(hd,h("div","plv-jt",e.x));J.append(r)});
-  if(!(S.jr||[]).length)J.append(h("div","plv-empty","no entries yet"));renderTM()}
+  if(!(S.jr||[]).length)J.append(h("div","plv-empty","no entries yet"));renderTM();renderSp();renderAp()}
 $("plvJadd").onclick=()=>{load();const x=$("plvJt").value.trim();if(!x)return toast("write something first",2000);(S.jr=S.jr||[]).push({t:Date.now(),a:$("plvJa").value,m:$("plvJm").value,x:x.slice(0,1000)});if(S.jr.length>200)S.jr=S.jr.slice(-200);$("plvJt").value="";save();renderX();toast("saved ✅",1200)};
+
+/* ---- speak as your alters ---- */
+const SPD={on:false,mode:"front",id:"",fmt:1,uc:true,up:true,sp:false,tag:"",px:true,nm:false};
+const spk=()=>({...SPD,...(S.sp||{})});
+const spSet=(k,v)=>{S.sp={...(S.sp||{}),[k]:v};save();renderSp()};
+const speaker=c=>{c=c||spk();return c.mode==="front"?(S.front&&find(S.front.id)):find(c.id)};
+function mkAs(a,c){const ok=/^https:\/\/\S+$/i.test(a.pfp||"");return{n:a.name.slice(0,40),p:(a.pronouns||"").slice(0,20),pfp:ok?a.pfp:"",crop:{...DC,...(a.crop||{})},c:hexOk(a.color)?a.color:"",f:c.fmt|0,uc:!!c.uc,up:!!c.up,sp:!!c.sp,tag:(c.tag||"").slice(0,24)}}
+window.__wcSpeak={pick(text){try{if(!me||!me.name)return null;load();let c=spk();if(!c.on&&!S.pa)return null;let a=null,t=text;
+  if(c.px){for(const x of S.alters.filter(y=>!y.arch&&y.proxy)){if(text.startsWith(x.proxy)){a=x;t=text.slice(x.proxy.length).replace(/^\s+/,"");break}}}
+  if(!a&&c.nm){const m=text.match(/^([^\s:][^:\n]{0,39}):\s+/);if(m){const x=S.alters.find(y=>!y.arch&&y.name.toLowerCase()===m[1].toLowerCase());if(x){a=x;t=text.slice(m[0].length)}}}
+  let forced=false;if(!a&&S.pa){a=find(S.pa);if(a){forced=true;c={...c,fmt:0,uc:true,up:true,sp:false,tag:""}}}if(!a&&c.on)a=speaker(c);if(!a)return null;if(!t.trim())t=text;if(a.handle)return{text:t,from:a.handle};const as=mkAs(a,c);if(forced){if(a.pdn)as.n=a.pdn.slice(0,40);if(hexOk(a.pnc))as.c=a.pnc}return{text:t,as}}catch{return null}}};
+const sw1=(id,k)=>{$(id).onclick=()=>{load();spSet(k,!spk()[k])}};
+["plvSpOn:on","plvSpPx:px","plvSpNm:nm","plvSpUp:up","plvSpUc:uc","plvSpSp:sp"].forEach(x=>sw1(...x.split(":")));
+$("plvSpMode").onchange=e=>{load();spSet("mode",e.target.value)};$("plvSpAl").onchange=e=>{load();spSet("id",e.target.value)};
+$("plvSpFmt").onchange=e=>{load();spSet("fmt",+e.target.value)};$("plvSpTag").onchange=e=>{load();spSet("tag",e.target.value.trim().slice(0,24))};
+function spPrev(){const box=$("plvSpPrev");box.replaceChildren();const c=spk(),a=speaker(c)||S.alters.find(x=>!x.arch);
+  if(!a){box.append(h("div","plv-empty","add an alter to see a preview"));return}
+  const as=cleanAs(mkAs(a,c)),m=h("div","message"),bb=h("div","bubble"),n=h("div","name");m.style.animation="none";
+  if(c.up){m.append(avatar(a))}else{const i=document.createElement("img");i.className="avatar";i.alt="";i.src=me.pfp||"";m.append(i)}
+  wcAsName(n,as,me.displayName||me.name);n.style.color=c.uc&&as.c?as.c:"";bb.append(n,h("div","text","this is how your message looks"));m.append(bb);box.append(m)}
+function renderSp(){if(!me)return;const c=spk();
+  [["plvSpOn","on"],["plvSpPx","px"],["plvSpNm","nm"],["plvSpUp","up"],["plvSpUc","uc"],["plvSpSp","sp"]].forEach(([id,k])=>{const b=$(id);b.classList.toggle("on",!!c[k]);b.setAttribute("aria-checked",!!c[k])});
+  $("plvSpMode").value=c.mode;const al=$("plvSpAl"),L=S.alters.filter(a=>!a.arch);al.hidden=c.mode==="front";
+  al.replaceChildren(...L.map(a=>{const o=document.createElement("option");o.value=a.id;o.textContent=a.name;return o}));if(find(c.id))al.value=c.id;
+  $("plvSpFmt").value=String(c.fmt);if(document.activeElement!==$("plvSpTag"))$("plvSpTag").value=c.tag||"";
+  const PL=$("plvSpPL");if(!PL.contains(document.activeElement)){PL.replaceChildren();if(!L.length)PL.append(h("div","plv-empty","no alters yet"));
+    L.forEach(a=>{const r=h("div","plv-trow"),i=document.createElement("input");i.type="text";i.maxLength=12;i.placeholder="e.g. l:";i.value=a.proxy||"";i.style.maxWidth="130px";
+      i.onchange=()=>{a.proxy=i.value.trim().slice(0,12);save();toast("prefix saved ✅",1200)};const nm=h("div","");nm.append(h("b","",a.name));r.append(avatar(a),nm,i);PL.append(r)})}
+  spPrev();chipUpd()}
+/* quick switcher next to the send button */
+const chip=document.createElement("button"),mnu=document.createElement("div");chip.id="spkChip";chip.type="button";mnu.id="spkMenu";mnu.hidden=true;let chipK="";
+{const sd=$("send");if(sd){sd.parentNode.insertBefore(chip,sd);sd.parentNode.append(mnu)}}
+function chipUpd(){if(!me||!me.name){chip.hidden=true;return}const c=spk(),pa=S.pa&&find(S.pa),a=pa||(c.on?speaker(c):null),k=JSON.stringify([c.on,!!pa,a&&[a.id,a.name,a.pfp,a.color,a.crop]]);
+  chip.hidden=!(c.on||pa);if(k===chipK)return;chipK=k;chip.replaceChildren();if(!(c.on||pa))return;chip.title=pa?"using "+pa.name+"'s profile (click to change)":"speaking as… (click to change)";
+  if(a)chip.append(avatar(a),h("span","",(pa?"👤 ":"")+a.name));else chip.append(h("span","","nobody fronting"))}
+chip.onclick=e=>{e.stopPropagation();if(!mnu.hidden){mnu.hidden=true;return}load();mnu.replaceChildren();
+  const it=(t,f,a)=>{const b=h("button","",t);if(a)b.prepend(avatar(a));b.onclick=()=>{f();mnu.hidden=true};mnu.append(b)};
+  it("🙋 as myself",()=>{S.pa="";save();spSet("on",false);pushAp()});it("🔄 whoever is fronting",()=>spSet("mode","front"));
+  S.alters.filter(a=>!a.arch&&hasProf(a)).forEach(a=>it("👤 "+a.name+(a.handle?" @"+a.handle:" (set a username)"),()=>useProfile(a.id),a));
+  S.alters.filter(a=>!a.arch).forEach(a=>it(a.name,()=>{S.sp={...(S.sp||{}),mode:"pick",id:a.id};save();renderSp()},a));mnu.hidden=false};
+document.addEventListener("click",e=>{if(!mnu.hidden&&!mnu.contains(e.target))mnu.hidden=true});
+let oldCleared=false;setInterval(()=>{if(me&&me.name){try{load();chipUpd();if(!oldCleared&&profiles[me.name]?.ap){oldCleared=true;const x=S.pa&&find(S.pa);if(x&&!x.handle){S.pa="";save()}pushAp()}}catch{}}},2000);
+
+/* ---- full alter profiles: act as an alter ---- */
+const PFK=["pdn","pbio","pbanner","pbadges","pcolor","pbg","pnc","pbc","pbt","ploc","pint","pfav","pweb"];
+const hasProf=a=>!!a.prof||PFK.some(k=>a[k]);
+/* the alter as a full profile object, the shape the profile editor works on */
+function alterDraft(a){const old={displayName:a.pdn,bio:a.pbio,banner:a.pbanner,color:a.pcolor,bg:a.pbg,nameColor:a.pnc,bubColor:a.pbc,bubText:a.pbt,location:a.ploc,interests:a.pint,favSong:a.pfav,website:a.pweb,
+    badges:String(a.pbadges||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean)};
+  const base=a.prof||old;
+  const p=cleanProfile({...base,name:me.name,joinDate:me.joinDate,pronouns:a.pronouns||"",status:a.status||"",pfp:base.pfp||a.pfp||""});
+  p.fx={...(a.prof?.fx||{})};return p}
+function commitAlter(id,p){load();const a=find(id);if(!a)return toast("that alter no longer exists",3000);
+  const prof=apPick(p);a.pronouns=prof.pronouns;a.status=prof.status.slice(0,100);
+  if(/^https:\/\/\S+$/i.test(prof.pfp)){if(a.pfp!==prof.pfp)a.crop={...DC};a.pfp=prof.pfp;delete prof.pfp}
+  delete prof.pronouns;delete prof.status;a.prof=prof;save();
+  if(S.front&&S.front.id===a.id)me.plural={...cleanPlural(me.plural),name:a.name,pronouns:a.pronouns,pfp:/^https:\/\/\S+$/i.test(a.pfp||"")?a.pfp:"",status:a.status,crop:{...DC,...(a.crop||{})}};
+  syncMine();if(a.handle)publish(a);paintUbar();render();return syncPub()}
+function editAlterProfile(id){load();const a=find(id);if(!a)return;
+  document.querySelector('.tab[data-tab="custom"]').click(); /* also leaves any earlier alter */
+  const p=alterDraft(a);altEd={id,p,name:a.name,commit:()=>commitAlter(id,p),setHandle:h=>claimHandle(id,h),handle:()=>find(id)?.handle||""};
+  $("tab-custom").classList.add("altmode");$("altBar").hidden=false;$("altBarT").textContent="editing "+a.name+"'s profile";$("saveProfile").textContent="save "+a.name+"'s profile";
+  hydrate();$("fName").value=a.handle||"";$("renameBtn").textContent="set their username";if($("fxSel")){$("fxSel").value=p.fx.b||"none";$("fxPm").value=p.fx.pm||""}
+  document.querySelector(".scont").scrollTop=0}
+function leaveAlterProfile(){if(!altEd)return;altEd=null;
+  $("tab-custom").classList.remove("altmode");$("altBar").hidden=true;$("saveProfile").textContent="save profile";$("renameBtn").textContent="change username";
+  hydrate();window.__fxLoad?.()}
+document.querySelector(".tabs").addEventListener("click",e=>{if(e.target.closest(".tab"))leaveAlterProfile()});
+new MutationObserver(()=>{if(!$("panel").classList.contains("open"))leaveAlterProfile()}).observe($("panel"),{attributes:true,attributeFilter:["class"]});
+$("altBarX").onclick=()=>{document.querySelector('.tab[data-tab="plurality"]').click();setPane("ap")};
+$("plvProfBtn").onclick=()=>{if(!editId)return toast("save the alter first, then edit their profile",3000);editAlterProfile(editId)};
+/* ---- alter accounts ---- */
+const syncMine=()=>{MY_ALTS.clear();S.alters.forEach(a=>{if(a.handle)MY_ALTS.add(a.handle)})};
+window.__wcActive=()=>{try{if(!me||!me.name)return null;load();const a=S.pa&&find(S.pa);if(!a||!a.handle)return null;const p=alterDraft(a);p.name=a.handle;p.displayName=p.displayName||a.name;return{id:a.id,name:a.handle,p}}catch{return null}};
+/* writes one alter's public account */
+async function publish(a){if(!me||!me.name||!a||!a.handle)return;const d=alterDraft(a),{fx,...look}=apPick(d);
+  const o={...look,displayName:look.displayName||a.name,name:a.handle,altOf:me.name,key:auth.currentUser.uid,coins:0,joinDate:new Date(a.created||Date.now()).toISOString(),privacy:cleanPrivacy(me.privacy),fx};
+  try{await update(ref(db,"profiles/"+a.handle),o);profiles[a.handle]={...(profiles[a.handle]||{}),...o};document.querySelectorAll(".message").forEach(paint)}
+  catch(e){console.error(e);toast("couldn't publish the alter account (check firebase rules)",4000)}}
+async function claimHandle(id,h){load();const a=find(id);if(!a)return false;
+  if(!/^[a-z0-9_-]{2,20}$/.test(h)){toast("username: 2-20 letters, numbers, _ or -",2500);return false}
+  if(h===a.handle)return true;
+  if(h===me.name||S.alters.some(x=>x!==a&&x.handle===h)){toast("that username is taken",2500);return false}
+  const uid=auth.currentUser.uid,old=a.handle;
+  try{const r=await runTransaction(ref(db,"profiles/"+h),cur=>{if(cur===null)return{name:h,altOf:me.name,key:uid};return cur.key===uid&&cur.altOf===me.name?cur:undefined});
+    if(!r.committed){toast("that username is taken",2500);return false}
+    a.handle=h;syncMine();save();await publish(a);
+    if(old){const sn=await get(messagesRef),up={};sn.forEach(c=>{if(c.val().name===old)up["messages/"+c.key+"/name"]=h});if(Object.keys(up).length)await update(ref(db),up);await remove(ref(db,"profiles/"+old))}
+  }catch(e){console.error(e);toast("couldn't set that username",3000);return false}
+  render();paintUbar();toast("@"+h+" is set ✅");return true}
+/* syncs the account in use (also clears the old "alter overlay" on the main profile) */
+async function pushAp(){if(!me||!me.name)return;const a=S.pa&&find(S.pa);paintUbar();if(a)await publish(a);
+  try{await update(ref(db,"profiles/"+me.name),{ap:null})}catch(e){console.error(e)}
+  if(profiles[me.name]){delete profiles[me.name].ap;profiles[me.name]={...profiles[me.name],...pub(me),_ap:0}}document.querySelectorAll(".message").forEach(paint)}
+window.__wcAltRows=box=>{load();const cur=window.__wcActive();
+  const row=(img,name,handle,on,go)=>{const r=div("frow"),i=mk("img"),n=mk("span","",name),sm=mk("small",""," @"+handle);i.src=img;sm.style.opacity=.55;n.append(sm);r.append(i,n);
+    if(on)r.append(mk("small","","in use"));else{const b=mk("button","","use");b.onclick=()=>{go();$("acc").classList.remove("active")};r.append(b)}box.append(r)};
+  if(!MY_ALTS.size)return;box.append(mk("small","","your alters"));
+  if(cur)row(safeImg(me.pfp)||avatar(me.name),me.displayName||me.name,me.name,false,backToMe);
+  S.alters.filter(a=>a.handle&&!a.arch).forEach(a=>{const p=alterDraft(a);row(safeImg(p.pfp)||avatar(a.handle),p.displayName||a.name,a.handle,cur?.id===a.id,()=>useProfile(a.id))})};
+function useProfile(id){load();const a=find(id);if(!a)return;if(!a.handle){editAlterProfile(id);return toast("give "+a.name+" a username first",3500)}S.pa=id;save();render();pushAp();toast("now using @"+a.handle+" ✅")}
+function backToMe(){load();S.pa="";save();render();pushAp();toast("back to your own profile")}
+function renderAp(){const N=$("plvApNow");if(!N)return;N.replaceChildren();const pa=S.pa&&find(S.pa);
+  const box=h("div","plv-apnow");
+  if(pa){box.append(avatar(pa));const t=h("div","");t.append(h("small","","you're using"),h("b","",pa.handle?"@"+pa.handle:pa.name));const b=h("button","","↩ back to my profile");b.onclick=backToMe;box.append(t,b)}
+  else{const t=h("div","");t.append(h("small","","you're using"),h("b","","your own profile"));box.append(t)}
+  N.append(box);
+  const L=$("plvApL");L.replaceChildren();const l=S.alters.filter(a=>!a.arch);if(!l.length)L.append(h("div","plv-empty","add an alter first"));
+  l.forEach(a=>{const r=h("div","plv-trow"),nm=h("div","");nm.append(h("b","",a.name),h("small","",a.handle?"@"+a.handle:"no username yet"));
+    const ub=h("button","",S.pa===a.id?"using ✓":"use account");ub.disabled=S.pa===a.id;ub.onclick=()=>useProfile(a.id);
+    const eb=h("button","","✎ edit account");eb.onclick=()=>editAlterProfile(a.id);
+    r.append(avatar(a),nm,ub,eb);L.append(r)})}
 /* ---- import: pluralspace export (data.json) ---- */
 const iCap=(s,n)=>String(s==null?"":s).trim().slice(0,n);
 const mdClean=s=>String(s||"").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
@@ -7095,6 +7277,7 @@ $("opImpFile").onchange=async e=>{
 /* ---- profile: public alters get their own tab ---- */
 const _rpA=renderPTabs;renderPTabs=function(){_rpA();
   if(!pCtx||(pCtx.p&&pCtx.p.archiveOf))return;
+  if(pCtx.p&&pCtx.p._ap){if(pTab==="alters"){pTab="activity";renderPTabs()}return}
   const p=pCtx.name===me.name?me:pCtx.p,list=cleanAltersPub(p&&p.altersPub);
   if(!list.length){if(pTab==="alters"){pTab="activity";renderPTabs()}return}
   { /* own tab, placed right after achievements */
@@ -8550,12 +8733,13 @@ function modLog(action,target,reason,extra={}) {
 }
 async function modAction(action,minutes=0) {
   if(!modOwner()) return;
-  const target=$("modTarget").value.trim().toLowerCase(), reason=modReason();
+  let target=$("modTarget").value.trim().toLowerCase(); const reason=modReason();
   if(!/^[a-z0-9_-]{2,20}$/.test(target)) return toast("enter a valid username");
   if(target===OWNER) return toast("the owner account cannot be moderated here");
   try {
     const profile=await get(ref(db,"profiles/"+target));
     if(!profile.exists() && action!=="unban" && action!=="clear-timeout") throw new Error("user not found");
+    { const v=profile.val(); if(v?.altOf && v.key && (await get(ref(db,"profiles/"+v.altOf))).val()?.key===v.key) { target=v.altOf; if(target===OWNER) return toast("the owner account cannot be moderated here"); } }
     const now=Date.now(), up={};
     if(action==="warn") { const k=push(modRef("warnings/"+target)).key; up["moderation/warnings/"+target+"/"+k]={reason,by:me.name,at:now}; }
     if(action==="timeout") up["moderation/timeouts/"+target]={until:now+minutes*60000,minutes,reason,by:me.name,at:now};
@@ -8776,7 +8960,7 @@ async function admLoad() {
   if (!/^[a-z0-9_-]{2,20}$/.test(t)) return toast("enter a valid username");
   admSay("loading…");
   let p = admP(t);
-  if (!p) { try { p = (await get(ref(db, "profiles/" + t))).val(); } catch {} if (p) profiles[t] = p; }
+  if (!p) { try { p = (await get(ref(db, "profiles/" + t))).val(); } catch {} if (p) profiles[t] = applyAp(p); }
   if (!p) { $("admEdit").hidden = true; $("admInfo").hidden = true; return admSay("that username doesn't exist"); }
   admT = t;
   if (admSelf(t)) admBlock = [...window.__admBlock];
@@ -9045,13 +9229,13 @@ addCard("tab-music","background visualizer",[l,el("small","","also: click the sm
 
 /* ---------- 15 · profile extras: banner effects · now playing · profile music ---------- */
 const FX=["none","aurora","scanlines","stars","shimmer"],MP3=/^https:\/\/[^\s]+\.(mp3|ogg|wav|m4a)(\?[^\s]*)?$/i;
-{const sel=el("select");sel.innerHTML=FX.map(f=>`<option>${f}</option>`).join("");
+{const sel=el("select");sel.id="fxSel";sel.innerHTML=FX.map(f=>`<option>${f}</option>`).join("");
 const np=el("input");np.type="checkbox";np.style.width="auto";np.checked=LS("wc_np","0")==="1";
-const npl=el("label","modtoggle");npl.append(np," show \"now playing\" on my profile while my music player is playing");
-const pm=el("input");pm.type="text";pm.placeholder="https://.../song.mp3";
-const sv=el("button","wide","save profile extras");
+const npl=el("label","modtoggle acct-only");npl.append(np," show \"now playing\" on my profile while my music player is playing");
+const pm=el("input");pm.id="fxPm";pm.type="text";pm.placeholder="https://.../song.mp3";
+const sv=el("button","wide acct-only","save profile extras");
 const load=async()=>{if(!me)return;try{const s=await get(ref(db,`profiles/${me.name}/fx`)),v=s.val()||{};sel.value=FX.includes(v.b)?v.b:"none";pm.value=v.pm||""}catch{}};
-$("gear")?.addEventListener("click",load);
+$("gear")?.addEventListener("click",load);window.__fxLoad=load;
 sv.onclick=async()=>{if(!me)return;const u=pm.value.trim();if(u&&!MP3.test(u))return toast("profile music needs an https link ending in .mp3 / .ogg / .wav / .m4a",3500);
 SS("wc_np",np.checked?"1":"0");
 try{if(sel.value==="none"&&!u)await remove(ref(db,`profiles/${me.name}/fx`));else await set(ref(db,`profiles/${me.name}/fx`),{b:sel.value,pm:u});
@@ -9068,7 +9252,7 @@ else remove(r).catch(()=>{})}
 let pa=null,tok=0;
 const pmStop=()=>{if(pa){try{pa.pause()}catch{}pa=null}};
 async function fxView(n){const my=++tok;pmStop();$("fxNp")?.remove();const b=$("pBanner");if(b)b.removeAttribute("data-fx");
-let fx={},np=null;try{const[a,c]=await Promise.all([get(ref(db,`profiles/${n}/fx`)),get(ref(db,`profiles/${n}/np`))]);fx=a.val()||{};np=c.val()}catch{return}
+let fx={},np=null;try{const[a,c]=await Promise.all([get(ref(db,`profiles/${n}/fx`)),get(ref(db,`profiles/${n}/np`))]);fx=a.val()||{};np=c.val();if(profiles[n]?._ap&&profiles[n].afx)fx=profiles[n].afx}catch{return}
 if(my!==tok||!$("modal").classList.contains("active"))return;
 if(b&&FX.includes(fx.b)&&fx.b!=="none"){if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";b.dataset.fx=fx.b}
 const host=$("pAct");if(!host)return;const box=el("div");box.id="fxNp";let any=false;
@@ -9137,7 +9321,7 @@ onAuthStateChanged(auth, gate);
 .plv-nav{display:flex;gap:4px;flex-wrap:wrap;padding:4px;margin-bottom:14px;border-radius:12px;background:rgba(0,0,0,.28);}
 .plv-nav button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font-size:11px;opacity:.7;white-space:nowrap}
 .plv-nav button.on{background:color-mix(in srgb,var(--ac) 35%,transparent);opacity:1}
-#tab-plurality:not([data-p="ov"]) [data-pane="ov"],#tab-plurality:not([data-p="al"]) [data-pane="al"],#tab-plurality:not([data-p="ed"]) [data-pane="ed"],#tab-plurality:not([data-p="in"]) [data-pane="in"],#tab-plurality:not([data-p="jr"]) [data-pane="jr"],#tab-plurality:not([data-p="da"]) [data-pane="da"],#tab-plurality:not([data-p="cu"]) [data-pane="cu"]{display:none}
+#tab-plurality:not([data-p="ov"]) [data-pane="ov"],#tab-plurality:not([data-p="al"]) [data-pane="al"],#tab-plurality:not([data-p="ed"]) [data-pane="ed"],#tab-plurality:not([data-p="in"]) [data-pane="in"],#tab-plurality:not([data-p="jr"]) [data-pane="jr"],#tab-plurality:not([data-p="da"]) [data-pane="da"],#tab-plurality:not([data-p="cu"]) [data-pane="cu"],#tab-plurality:not([data-p="sp"]) [data-pane="sp"],#tab-plurality:not([data-p="ap"]) [data-pane="ap"]{display:none}
 .plv-fx{display:flex;flex-direction:column;gap:4px;margin-top:6px}.plv-r{display:flex;gap:6px}.plv-r input{flex:1}
 .plv-moods,.plv-co{display:flex;flex-wrap:wrap;gap:5px}.plv-moods button{font-size:16px;padding:4px 8px;opacity:.6}.plv-moods button.on{opacity:1;border-color:var(--glow);background:color-mix(in srgb,var(--ac) 30%,transparent)}
 .plv-co button{font-size:10px;padding:4px 8px}
@@ -9169,6 +9353,11 @@ onAuthStateChanged(auth, gate);
 .alx-desc{max-height:88px;overflow:hidden;position:relative;margin-top:4px;white-space:pre-line;word-break:break-word}.alx-desc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(transparent,#1e1f26)}.alx-desc.none{opacity:.55}.alx-desc.none::after{display:none}
 .alx-ft{display:flex;justify-content:center;padding:6px;margin-top:8px;border-top:1px solid rgba(255,255,255,.12);min-height:8px}.alx-ft button{background:none;border:0;font-size:15px;padding:4px 10px;opacity:.75}
 .alx-x{padding:0 10px 10px;display:flex;flex-direction:column;gap:3px;text-align:left}.alx-c.open .alx-desc{max-height:none}.alx-c.open .alx-desc::after{display:none}
+
+.plv-spprev .message{margin:6px 0 0}.plv-spprev .plv-av{width:36px;height:36px;font-size:14px;margin:0 8px;flex:none}.plv-spprev .bubble{max-width:100%}
+#spkChip{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:11px;max-width:150px;white-space:nowrap;overflow:hidden}#spkChip .plv-av{width:22px;height:22px;font-size:11px;border-radius:6px;border-width:1px}#spkChip span{overflow:hidden;text-overflow:ellipsis}
+#spkMenu{position:absolute;bottom:56px;right:8px;min-width:190px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--bg);border:2px solid var(--bd);z-index:25;animation:pop .2s ease}#spkMenu button{display:flex;align-items:center;gap:8px;text-align:left;border-color:transparent;background:none}#spkMenu .plv-av{width:24px;height:24px;font-size:11px;border-radius:6px;border-width:1px}
+.plv-apnow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb,var(--glow) 45%,transparent);margin-bottom:6px}.plv-apnow>div{flex:1}.plv-apnow small{display:block;opacity:.6;font-size:10px;margin-bottom:2px}.plv-apnow .plv-av{width:44px;height:44px;font-size:18px}
 </style>
 </body>
 </html>
