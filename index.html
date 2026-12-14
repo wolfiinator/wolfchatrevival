@@ -352,6 +352,22 @@ header,footer,#rooms,.bubble,#card,.fc{transition:background .4s,border-color .4
 .trk{display:flex;gap:12px;align-items:center;margin-top:6px}.trk .cov{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:rgba(255,255,255,.1)}.trk .cov.ph{display:flex;align-items:center;justify-content:center;font-size:26px}.trk .tx{min-width:0}.trk .tt{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trk .ar{font-size:11px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sk{position:relative;overflow:hidden;background:rgba(255,255,255,.1)!important;color:transparent!important}.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:skm 1.2s infinite}@keyframes skm{to{transform:translateX(100%)}}
 .trk .sk.l{height:12px;border-radius:4px;margin:4px 0}
+
+/* profile: boxed now-playing card (same box style as levels / alters) */
+.rev.trkx{display:grid;grid-template-columns:72px 1fr;grid-template-areas:"c t" "b b" "m m";column-gap:14px;row-gap:8px;align-items:center;padding:12px 14px;margin-top:8px}
+.trkx .tx-cov{grid-area:c;width:72px;height:72px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.1)}
+.trkx .tx-cov.ph{display:flex;align-items:center;justify-content:center;font-size:30px;color:inherit!important;opacity:.6}
+.trkx .tx-t{grid-area:t;min-width:0;display:flex;flex-direction:column;gap:3px}
+.trkx .tx-tt{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trkx .tx-ar{font-size:12px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trkx .sk.l{height:14px;border-radius:5px}.trkx .tx-tt.sk{width:55%;height:18px}.trkx .tx-ar.sk{width:35%}
+.trkx .tx-bar{grid-area:b;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.14);margin:6px 6px 2px}
+.trkx .tx-f{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);border-radius:3px;background:linear-gradient(90deg,var(--pc,var(--ac,#3b82f6)),var(--glow,#fff))}
+.trkx .tx-k{position:absolute;top:50%;left:var(--p,0%);width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--glow,#fff);transition:opacity .2s}
+.trkx.idle .tx-k,.trkx .tx-bar.unk .tx-k{opacity:0}
+.trkx .tx-tm{grid-area:m;display:flex;justify-content:space-between;font-size:11px;opacity:.7;font-variant-numeric:tabular-nums;min-height:14px}
+.trkx.idle .tx-tm{opacity:.35}
+#pWrap[data-hide~=activity] .trkx{display:none}
 .song{display:flex;gap:12px;align-items:center;background:#18181b;border-radius:12px;padding:10px;margin-bottom:8px;animation:slideUp .3s both}
 .song>:first-child{width:72px;height:72px;border-radius:10px;object-fit:cover;background:#0a0a0a;flex:none}
 .song b{display:block;font-size:14px;margin-bottom:4px}.song small{opacity:.7;font-size:12px}.song .len{margin-left:auto;font-size:12px;opacity:.8;align-self:flex-end}
@@ -3656,6 +3672,8 @@ const ST = { online: ["#22c55e", "online"], idle: ["#eab308", "idle"], dnd: ["#e
 let myStatus = localStorage.getItem("wc_status"); if (!ST[myStatus]) myStatus = "online";
 let presRef = null;
 /* ---------- rich presence: activity/<name> = { game:{n,d}, music:{n,d}, ts } ---------- */
+let actRcv = {}, actSig = {};
+const stampActs = () => { const now = Date.now(); for (const u in acts) { const k = JSON.stringify(acts[u]?.music || null); if (actSig[u] !== k) { actSig[u] = k; actRcv[u] = now; } } for (const u in actSig) if (!acts[u]) { delete actSig[u]; delete actRcv[u]; } };
 let acts = {}, actRef = null, actShare = localStorage.getItem("wc_act") !== "0", pushT = 0, cmdT = 0;
 const mineAct = { arc: null, tbl: null, cmd: null, mus: null, lb: null }; // arc = arcade/embed, tbl = table game, cmd = solo command, mus = mp3 player
 const cutA = (s, n) => String(s ?? "").slice(0, n);
@@ -3670,7 +3688,8 @@ function pushActivity(now) {
 }
 const COV_OK = c => typeof c === "string" && ((/^data:image\/jpeg;base64,/.test(c) && c.length < 14000) || /^https:\/\/(coverartarchive\.org|archive\.org|[a-z0-9.-]+\.archive\.org|is\d+-ssl\.mzstatic\.com)\/[^\s"'<>]{1,300}$/.test(c));
 function setAct(slot, v) {
-  const n = v ? { n: cutA(v.n, 60), ...(v.d ? { d: cutA(v.d, 60) } : {}), ...(COV_OK(v.c) ? { c: v.c } : {}) } : null;
+  const L = Number.isFinite(+v?.l) && v.l > 0 && v.l < 36e3 ? Math.round(v.l) : 0, Pp = L && Number.isFinite(+v?.p) && v.p >= 0 ? Math.min(L, Math.round(v.p)) : -1, R = Number.isFinite(+v?.r) && v.r >= .25 && v.r <= 4 && v.r !== 1 ? +(+v.r).toFixed(2) : 0;
+  const n = v ? { n: cutA(v.n, 60), ...(v.d ? { d: cutA(v.d, 60) } : {}), ...(COV_OK(v.c) ? { c: v.c } : {}), ...(L ? { l: L } : {}), ...(Pp >= 0 ? { p: Pp } : {}), ...(R ? { r: R } : {}) } : null;
   if (JSON.stringify(mineAct[slot]) === JSON.stringify(n)) return;
   mineAct[slot] = n; pushActivity(); if (me) paintUbar();
 }
@@ -4469,6 +4488,30 @@ function songRow(sg) {
   if (sg.cover) i.src = sg.cover;
   d.append(mk("b", "", sg.title), mk("small", "", sg.artist)); l.textContent = sg.len || ""; r.append(i, d, l); return r;
 }
+const fmtMT = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`; };
+function musicBox(u, m) { // boxed "now playing" card for a profile: cover | title + artist | seek bar with times. shows a skeleton when nothing is playing
+  const box = mk("div", "rev trkx" + (m ? "" : " idle")), cv = mk("div", "tx-cov sk"), tx = mk("div", "tx-t"), tt = mk("div", "tx-tt sk l"), ar = mk("div", "tx-ar sk l"), bar = mk("div", "tx-bar"), tm = mk("div", "tx-tm"), a = mk("span", "", "0:00"), z = mk("span", "", "--:--");
+  box.dataset.u = u; box.setAttribute("aria-label", m ? "now playing" : "nothing playing");
+  bar.append(mk("i", "tx-f"), mk("b", "tx-k")); tm.append(a, z); tx.append(tt, ar); box.append(cv, tx, bar, tm);
+  if (m) {
+    const src = COV_OK(m.c) ? m.c : "", fill = () => {
+      tt.className = "tx-tt"; tt.textContent = m.n; ar.className = "tx-ar"; ar.textContent = m.d || ""; if (!m.d) ar.remove();
+      box.classList.add("on"); tickMusic(box);
+      if (!src) { cv.className = "tx-cov ph"; cv.textContent = "\u266a"; return; }
+      const i = mk("img", "tx-cov"); i.alt = ""; i.onload = () => { cv.replaceWith(i); }; i.onerror = () => { cv.className = "tx-cov ph"; cv.textContent = "\u266a"; }; i.src = src;
+    };
+    setTimeout(() => { if (box.isConnected) fill(); }, 250); // skeleton for a beat, then the real thing
+  }
+  return box;
+}
+function tickMusic(box) {
+  const m = acts[box.dataset.u]?.music; if (!m || !box.classList.contains("on")) return;
+  const bar = box.querySelector(".tx-bar"), sp = box.querySelectorAll(".tx-tm span"), L = m.l || 0;
+  let pos = -1; if (L && Number.isFinite(+m.p)) pos = Math.min(L, m.p + (Date.now() - (actRcv[box.dataset.u] || Date.now())) / 1e3 * (m.r || 1));
+  bar.classList.toggle("unk", pos < 0); bar.style.setProperty("--p", pos < 0 ? "0%" : (pos / L * 100) + "%");
+  sp[0].textContent = pos < 0 ? "" : fmtMT(pos); sp[1].textContent = L ? fmtMT(L) : "";
+}
+setInterval(() => { if (typeof pCtx !== "undefined" && pCtx) document.querySelectorAll("#pBody .trkx.on").forEach(tickMusic); }, 500);
 function renderPTabs() {
   const c = pCtx; if (!c) return;
   const self = c.name === me.name, body = $("pBody"), arch = !!c.p.archiveOf;
@@ -4492,21 +4535,8 @@ function renderPTabs() {
     const l = actLines(c.name), m = l.length && acts[c.name]?.music;
     c.sig = JSON.stringify(l.concat(m?.c || ""));
     l.filter(t => !t.startsWith("🎧")).forEach(t => d.append(mk("div", "", t)));
-    if (m) {
-      const w = mk("div", "trk"), cv = mk("div", "cov sk"), tx = mk("div", "tx"), tt = mk("div", "tt sk l"), ar = mk("div", "ar sk l");
-      tt.style.width = "140px"; ar.style.width = "90px"; tx.append(tt, ar); w.append(cv, tx); d.append(w);
-      requestAnimationFrame(() => { // skeleton for a beat, then the real thing
-        if (!w.isConnected) return;
-        const src = COV_OK(m.c) ? m.c : "";
-        const fill = () => {
-          tt.className = "tt"; tt.textContent = m.n; tt.style.width = ""; ar.className = "ar"; ar.textContent = m.d || ""; ar.style.width = "";
-          if (!m.d) ar.remove();
-          if (!src) { cv.className = "cov ph"; return; }
-          const i = mk("img", "cov"); i.alt = ""; i.onload = () => cv.replaceWith(i); i.onerror = () => { cv.className = "cov ph"; }; i.src = src;
-        };
-        setTimeout(fill, 250);
-      });
-    } else if (!l.length) d.textContent = "nothing going on right now";
+    $("pBody").append(musicBox(c.name, m || null));
+    if (!l.length) d.remove();
     $("pWrap").classList.toggle("listening", !!m);
   } else if (pTab === "spotlight") {
     if (self) { const b = mk("button", "wide", "edit songs"); b.onclick = openSpot; body.append(b); }
@@ -4872,7 +4902,7 @@ async function start() {
   presRef = pr; actRef = ref(db, `activity/${me.name}`);
   onValue(ref(db, ".info/connected"), s => { if (s.val()) { onDisconnect(pr).remove(); onDisconnect(actRef).remove(); applyPresence(); } });
   onValue(ref(db, "presence"), s => { presence = s.val() || {}; renderRooms(); if ($("fr").classList.contains("active")) renderFr(); paintActs(); });
-  onValue(ref(db, "activity"), s => { acts = s.val() || {}; paintActs(); }, () => {});
+  onValue(ref(db, "activity"), s => { acts = s.val() || {}; stampActs(); paintActs(); }, () => {});
   onValue(ref(db, `blocks/${me.name}`), s => { blocks = s.val() || {}; renderRooms(); });
   onValue(ref(db, `friends/${me.name}`), s => {
     const old = friends; friends = s.val() || {};
@@ -7755,12 +7785,14 @@ function tint(x){if(x.tc!==undefined)return Promise.resolve(x.tc);if(!x.cu){x.tc
     x.tc=`rgb(${r|0},${gg|0},${b|0})`}catch{x.tc=""}res(x.tc)};i.onerror=()=>{x.tc="";res("")};i.src=x.cu})}
 function setTint(c){const el=document.getElementById("tab-music");c?el.style.setProperty("--mpc",c):el.style.removeProperty("--mpc");vcol=c||getComputedStyle(document.documentElement).getPropertyValue("--glow").trim()||"#3b82f6"}
 function paintFav(){const f=!!cur&&(P.fav||[]).includes(cur),b=$("mpFav");setIc(b,"heart");b.classList.toggle("on",f);b.title=f?"unfavorite":"favorite";b.hidden=!cur}
+function actMus(x){x=x||(cur&&T.get(cur));setAct("mus",x&&!au.paused?{n:x.title,d:x.artist,c:x.th||"",l:isFinite(au.duration)?au.duration:0,p:au.currentTime,r:au.playbackRate}:null)}
+["loadedmetadata","seeked","ratechange"].forEach(e=>au.addEventListener(e,()=>actMus()));
 function paint(){const x=cur&&T.get(cur);$("mpT").textContent=x?x.title:"nothing playing";$("mpA").textContent=x?.artist||"";$("mpAl").textContent=x?.album||"";$("mpCov").src=x?.cu||NO;
   const pc=x&&P.pc[cur]||0,tg=$("mpTag");tg.textContent=pc?pc+" play"+(pc>1?"s":""):"";tg.classList.toggle("on",!!pc);
   document.getElementById("tab-music").classList.toggle("mpgo",!au.paused);setIc($("mpPlay"),au.paused?"play":"pause");setIc(hb,au.paused?"note":"pause");hb.title=x?x.title+(x.artist?" - "+x.artist:""):"mp3 player (settings > music)";
   paintFav();if(au.paused)vz(0);
   if(cur!==lastTint){lastTint=cur;if(x)tint(x).then(c=>{if(cur===x.id)setTint(c)});else setTint("")}
-  setAct("mus",x&&!au.paused?{n:x.title,d:x.artist,c:x.th||""}:null);
+  actMus(x);
   if(x&&!au.paused&&x.th===undefined)thumb(x).then(t=>{if(t&&cur===x.id&&!au.paused)paint()});
   if("mediaSession"in navigator&&x){navigator.mediaSession.metadata=new MediaMetadata({title:x.title,artist:x.artist,album:x.album,artwork:x.cu?[{src:x.cu}]:[]});}}
 function thumb(x){if(x.th!==undefined)return Promise.resolve(x.th);if(!x.cu){x.th="";return Promise.resolve("")}
