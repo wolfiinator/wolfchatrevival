@@ -1816,6 +1816,7 @@ button{border-radius:8px;border-color:var(--line)}
     <label>cloak link (ctrl+shift+4 shows it fullscreen, same keys or double-click the top-left corner to return)</label><input type="text" id="mCloak" placeholder="https://classroom.google.com">
     <div class="row"><button id="mBlank">open in about:blank</button></div>
     <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mBlankRedir" style="width:auto;flex:none"> after opening, send this tab to the cloak link</label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mBlankStart" style="width:auto;flex:none"> open in about:blank automatically on startup (add #noblank to the link to skip it)</label>
     <div class="row"><button id="mApply">save tab settings</button><button id="mReset">reset</button></div>
     
 </div></details><details class="card"><summary>custom theme</summary><div class="cb2">
@@ -5347,28 +5348,51 @@ function toggleCloak() {
   const h = new URL(misc.cloak).hostname; document.title = h; fav.href = `https://www.google.com/s2/favicons?domain=${h}&sz=64`; window.focus();
 }
 /* about:blank cloak: opens this page inside an about:blank tab */
-$("mBlankRedir").checked = !!misc.blankRedir;
-$("mBlankRedir").onchange = e => { misc.blankRedir = e.target.checked; saveMisc(); };
-$("mBlank").onclick = () => {
+const BLANK_TITLE = "\u3164"; // invisible (hangul filler "ㅤ") so the about:blank tab shows no name
+function openBlank() {
   const w = window.open("about:blank", "_blank");
-  if (!w) return toast("popup blocked, allow popups for this site and try again", 3500);
+  if (!w) return "blocked";
   try {
     const d = w.document;
-    d.title = misc.title || document.title;
+    d.title = BLANK_TITLE;
     if (fav && fav.href) { const l = d.createElement("link"); l.rel = "icon"; l.href = fav.href; d.head.appendChild(l); }
     d.documentElement.style.cssText = "height:100%;margin:0";
     d.body.style.cssText = "margin:0;height:100%;overflow:hidden;background:#000";
     const f = d.createElement("iframe");
-    f.src = location.href;
+    f.src = location.href.split("#")[0];
     f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
     f.setAttribute("allow", "fullscreen; clipboard-read; clipboard-write; microphone; camera");
     d.body.appendChild(f);
-  } catch (err) { w.close(); return toast("couldn't set up the about:blank tab", 3000); }
+  } catch (err) { w.close(); return "error"; }
+  return "ok";
+}
+$("mBlankRedir").checked = !!misc.blankRedir;
+$("mBlankRedir").onchange = e => { misc.blankRedir = e.target.checked; saveMisc(); };
+$("mBlank").onclick = () => {
+  const r = openBlank();
+  if (r === "blocked") return toast("popup blocked, allow popups for this site and try again", 3500);
+  if (r === "error") return toast("couldn't set up the about:blank tab", 3000);
   if (misc.blankRedir) {
     if (misc.cloak) location.replace(misc.cloak);
     else toast("opened. set a cloak link to also redirect this tab", 3500);
   }
 };
+/* startup: automatically open in about:blank (only from the real top-level tab, never inside the about:blank frame) */
+$("mBlankStart").checked = !!misc.blankStart;
+$("mBlankStart").onchange = e => { misc.blankStart = e.target.checked; saveMisc(); toast(e.target.checked ? "will open in about:blank on startup" : "startup about:blank off"); };
+(function autoBlank() {
+  if (!misc.blankStart || window.top !== window.self || /noblank/.test(location.hash + location.search)) return;
+  const go = () => { const r = openBlank(); if (r === "ok") location.replace(misc.cloak || "about:blank"); return r; };
+  if (go() === "ok") return;
+  // browsers block popups that aren't triggered by a click, so ask for one
+  const o = document.createElement("div");
+  o.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.88);color:#fff;font:600 16px sans-serif;cursor:pointer;text-align:center;padding:20px";
+  const t = document.createElement("div"); t.textContent = "click anywhere to open in about:blank";
+  const k = document.createElement("button"); k.textContent = "skip"; k.style.cssText = "padding:6px 14px;border-radius:8px;border:1px solid #666;background:#222;color:#fff;cursor:pointer";
+  k.onclick = e => { e.stopPropagation(); o.remove(); };
+  o.onclick = () => { const r = go(); if (r !== "ok") { o.remove(); toast("popup blocked, allow popups for this site", 3500); } };
+  o.append(t, k); document.body.append(o);
+})();
 document.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && e.code === "Digit4") { e.preventDefault(); toggleCloak(); } });
 
 /* ---------- bubble style ---------- */
