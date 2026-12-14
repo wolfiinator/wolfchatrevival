@@ -1315,10 +1315,20 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 .plv-facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10px;opacity:.85;margin-top:2px}
 .plv-empty{opacity:.6;font-size:11px;padding:6px 2px}
 /* pagedoll */
-#pWrap>img#pDoll{position:absolute;right:20px;bottom:14px;max-width:170px;max-height:200px;width:auto;height:auto;object-fit:contain;pointer-events:none;z-index:3;image-rendering:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#pWrap>img#pDoll{position:absolute;right:20px;bottom:14px;width:min(94%,calc(var(--dh,200px)*var(--dr,1)),calc(84vh*var(--dr,1)));height:auto;object-fit:contain;pointer-events:none;z-index:3;image-rendering:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+:is(#pDoll,#dollPrev)[data-mask=soft]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--df),#000 calc(100% - var(--df)),transparent),linear-gradient(180deg,transparent,#000 var(--df),#000 calc(100% - var(--df)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--df),#000 calc(100% - var(--df)),transparent),linear-gradient(180deg,transparent,#000 var(--df),#000 calc(100% - var(--df)),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+:is(#pDoll,#dollPrev)[data-mask=oval]{-webkit-mask-image:radial-gradient(closest-side,#000 calc(100% - var(--df)*2),transparent);mask-image:radial-gradient(closest-side,#000 calc(100% - var(--df)*2),transparent)}
+:is(#pDoll,#dollPrev)[data-mask=bottom]{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--df)*2),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - var(--df)*2),transparent)}
+:is(#pDoll,#dollPrev)[data-mask=left]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 calc(var(--df)*2));mask-image:linear-gradient(90deg,transparent,#000 calc(var(--df)*2))}
+:is(#pDoll,#dollPrev)[data-mask=circle]{-webkit-mask-image:radial-gradient(circle closest-side,#000 98%,transparent);mask-image:radial-gradient(circle closest-side,#000 98%,transparent)}
+#pDoll[data-mask=rounded]{border-radius:12%}#dollPrev[data-mask=rounded]{border-radius:18%}
+#dollPrev[data-mask]:not([data-mask=none]){border:0;padding:0;background:none}
 #pWrap>img#pDoll[hidden]{display:none}
-#pWrap.has-doll #pr{padding-bottom:150px}
-@media(max-width:760px){#pWrap>img#pDoll{position:relative;right:auto;bottom:auto;align-self:flex-end;max-height:170px;margin-top:6px}#pWrap.has-doll #pr{padding-bottom:0}}
+/* the music card sits in front of the pagedoll; the rest of the right column stays behind it */
+#pWrap>#pr{z-index:auto}
+#pr .rev.trkx{position:relative;z-index:4;background:color-mix(in srgb,var(--pb,#111827) 88%,var(--pc,#1e3a8a))}
+#pWrap.has-doll #pr{padding-bottom:calc(min(var(--dh,200px),320px) - 50px)}
+@media(max-width:760px){#pWrap>img#pDoll{position:relative;right:auto;bottom:auto;align-self:flex-end;flex:none;max-width:100%;margin-top:6px}#pWrap.has-doll #pr{padding-bottom:0}}
 #dollPrev{display:block;max-height:110px;max-width:100%;margin:8px 0;object-fit:contain;border:1px dashed var(--bd);border-radius:8px;padding:4px;background:rgba(0,0,0,.2)}
 #dollPrev[hidden]{display:none}
 </style>
@@ -1638,6 +1648,10 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
     <label>pagedoll <span style="opacity:.6">(sits in the bottom right of your profile, transparent png/gif looks best)</span></label><input type="file" accept="image/*" id="fDoll">
     <div class="row"><input type="text" id="fDollUrl" placeholder="https://.../doll.png"><button id="dollUrlBtn">use link</button></div>
     <img id="dollPrev" alt="" hidden><div class="row"><button type="button" id="dollClear">remove pagedoll</button></div>
+    <label>pagedoll size <span id="pcxDszV"></span></label><input type="range" id="pcxDsz" min="80" max="800" step="10" value="200">
+    <label>pagedoll edge mask</label><select id="pcxDm"><option value="none">none</option><option value="soft">soft edges</option><option value="oval">oval fade</option><option value="bottom">fade bottom</option><option value="left">fade left side</option><option value="circle">circle crop</option><option value="rounded">rounded corners</option></select>
+    <label>fade amount <span id="pcxDfV"></span></label><input type="range" id="pcxDf" min="4" max="40" step="2" value="14">
+    <small style="opacity:.65;display:block">hit save profile to keep size and mask.</small>
 </div></details>
 <details class="card" open><summary>colors</summary><div class="cb2">
 <div class="g2"><div><label>name color</label><input type="color" id="fNameColor" value="#93c5fd"></div><div><label>border color</label><input type="color" id="fColor" value="#1e3a8a"></div><div><label>card background</label><input type="color" id="fBg" value="#111827"></div><div><label>profile text color</label><input type="color" id="fTextColor" value="#c7d2fe"></div></div>
@@ -2611,8 +2625,8 @@ function fitDoll(src) {
     const img = new Image(); img.crossOrigin = "anonymous";
     img.onerror = () => { toast("couldn't load that image. if it's a link, the site may block it, so try uploading the file", 4500); res(null); };
     img.onload = () => {
-      let k = Math.min(1, 240 / img.naturalWidth, 340 / img.naturalHeight), out = "";
-      for (let t = 0; t < 4; t++) {
+      let k = Math.min(1, 700 / img.naturalWidth, 900 / img.naturalHeight), out = "";
+      for (let t = 0; t < 8; t++) {
         const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k)), cv = document.createElement("canvas");
         cv.width = w; cv.height = h; cv.getContext("2d").drawImage(img, 0, 0, w, h);
         try { out = cv.toDataURL("image/webp", .9); } catch { toast("couldn't use that image"); return res(null); }
@@ -4600,7 +4614,7 @@ function renderPTabs() {
     const l = actLines(c.name), m = l.length && acts[c.name]?.music;
     c.sig = JSON.stringify(l.concat(m?.c || ""));
     l.filter(t => !t.startsWith("🎧")).forEach(t => d.append(mk("div", "", t)));
-    $("pBody").append(musicBox(c.name, m || null));
+    if (m) $("pBody").append(musicBox(c.name, m));
     if (!l.length) d.remove();
     $("pWrap").classList.toggle("listening", !!m);
   } else if (pTab === "spotlight") {
@@ -4640,7 +4654,7 @@ async function openProfile(name) {
   w.style.setProperty("--pc", pc); w.style.setProperty("--pb", pb); w.classList.remove("listening"); w.style.setProperty("--ptx", hex(p.textColor) || ""); w.style.setProperty("--psc", hex((self ? me : p).scrollColor) || ""); pcxApply(w, self ? me : p);
   $("pBack").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : safeImg(p.pfp) ? `url("${p.pfp}")` : `linear-gradient(135deg,${pc},${pb})`;
   $("pAvatar").src = safeImg(p.pfp) || avatar(name);
-  { const dl = safeImg((self ? me : p).pagedoll), di = $("pDoll"); di.hidden = !dl || !!p.archiveOf; if (dl) di.src = dl; else di.removeAttribute("src"); w.classList.toggle("has-doll", !!dl && !p.archiveOf); }
+  { const dl = safeImg((self ? me : p).pagedoll), di = $("pDoll"); di.hidden = !dl || !!p.archiveOf; if (dl) di.src = dl; else di.removeAttribute("src"); w.classList.toggle("has-doll", !!dl && !p.archiveOf); di.style.removeProperty("--dr"); dollStyle(di, self ? me : p); w.style.setProperty("--dh", pcxClean(self ? me : p).dollSize + "px"); }
   { const g = self ? me : p; $("pGSn").textContent = window.__wcGS ? window.__wcGS.total(g.ach, g.gsBonus) : 0; $("pGS").style.display = p.archiveOf ? "none" : ""; }
   $("pBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
   $("pDot").className = dotCls(name); setDecor($("pDecor"), (self ? me : p).decor);
@@ -5209,6 +5223,7 @@ function pcxClean(d) {
     badgeStyle: o("badgeStyle", ["soft", "pill", "square", "outline", "glow"], "soft"),
     pattern: o("pattern", ["none", "dots", "grid", "stripes"], "none"), borderStyle: o("borderStyle", ["solid", "dashed", "dotted", "double"], "solid"),
     font: o("font", ["default", "mono", "serif", "rounded", "handwritten"], "default"), bioAlign: o("bioAlign", ["left", "center"], "left"), entrance: o("entrance", ["pop", "slide", "fade", "none"], "pop"),
+    dollSize: n("dollSize", 80, 800, 200), dollMask: o("dollMask", ["none", "soft", "oval", "bottom", "left", "circle", "rounded"], "none"), dollFade: n("dollFade", 4, 40, 14),
     ringW: n("ringW", 0, 8, 4), ringColor: hex(typeof d.ringColor === "string" ? d.ringColor.slice(0, 7) : "") || "", bannerTint: hex(typeof d.bannerTint === "string" ? d.bannerTint.slice(0, 7) : "") || "",
     bannerDim: n("bannerDim", 0, 80, 0), nameSize: n("nameSize", 14, 34, 20), fontScale: n("fontScale", 85, 130, 100),
     hide: Array.isArray(d.hide) ? [...new Set(d.hide.map(String).filter(x => keys.includes(x)))] : []
@@ -5227,12 +5242,17 @@ function pcxApply(el, raw) {
   c.ringColor ? st.setProperty("--prc", c.ringColor) : st.removeProperty("--prc"); st.setProperty("--pbt", c.bannerTint || "#000"); st.setProperty("--pbd", c.bannerDim + "%");
   if (c.bannerAnim) delete ds.still; else ds.still = "1";
 }
+function dollStyle(img, raw) {
+  const c = pcxClean(raw), ratio = () => img.naturalHeight && img.style.setProperty("--dr", img.naturalWidth / img.naturalHeight);
+  img.style.setProperty("--dh", c.dollSize + "px"); img.style.setProperty("--df", c.dollFade + "%"); img.dataset.mask = c.dollMask;
+  img.onload = ratio; if (img.complete) ratio();
+}
 function pcxRead() {
   const st = window.__pcx || (window.__pcx = { hide: [] }), v = id => $(id).value;
   return pcxClean({ cardStyle: v("pcxStyle"), cardRadius: v("pcxRad"), bannerH: v("pcxBh"), bannerPos: v("pcxBp"), bannerAnim: $("pcxAnim").classList.contains("on"), avatarShape: v("pcxAvs"), glow: v("pcxGlow"), cardOpacity: v("pcxOp"), nameStyle: v("pcxNs"), nameColor2: $("pcxN2").dataset.t ? v("pcxN2") : (ed().nameColor2 || ""), badgeStyle: v("pcxBs"), hide: st.hide,
-    pattern: v("pcxPat"), borderStyle: v("pcxBd"), font: v("pcxFont"), bioAlign: v("pcxBa"), entrance: v("pcxEn"), ringW: v("pcxRw"), ringColor: st.ringColor || "", bannerTint: st.bannerTint || "", bannerDim: v("pcxBdim"), nameSize: v("pcxNsz"), fontScale: v("pcxFs") });
+    pattern: v("pcxPat"), borderStyle: v("pcxBd"), font: v("pcxFont"), bioAlign: v("pcxBa"), entrance: v("pcxEn"), ringW: v("pcxRw"), ringColor: st.ringColor || "", bannerTint: st.bannerTint || "", bannerDim: v("pcxBdim"), nameSize: v("pcxNsz"), fontScale: v("pcxFs"), dollSize: v("pcxDsz"), dollMask: v("pcxDm"), dollFade: v("pcxDf") });
 }
-function pcxLabels() { $("pcxRwV").textContent = $("pcxRw").value + "px"; $("pcxBdimV").textContent = $("pcxBdim").value + "%"; $("pcxNszV").textContent = $("pcxNsz").value + "px"; $("pcxFsV").textContent = $("pcxFs").value + "%"; $("pcxRadV").textContent = $("pcxRad").value + "px"; $("pcxBhV").textContent = $("pcxBh").value + "px"; $("pcxGlowV").textContent = $("pcxGlow").value + "%"; $("pcxOpV").textContent = $("pcxOp").value + "%"; }
+function pcxLabels() { $("pcxDszV").textContent = $("pcxDsz").value + "px"; $("pcxDfV").textContent = $("pcxDf").value + "%"; dollStyle($("dollPrev"), pcxRead()); $("pcxRwV").textContent = $("pcxRw").value + "px"; $("pcxBdimV").textContent = $("pcxBdim").value + "%"; $("pcxNszV").textContent = $("pcxNsz").value + "px"; $("pcxFsV").textContent = $("pcxFs").value + "%"; $("pcxRadV").textContent = $("pcxRad").value + "px"; $("pcxBhV").textContent = $("pcxBh").value + "px"; $("pcxGlowV").textContent = $("pcxGlow").value + "%"; $("pcxOpV").textContent = $("pcxOp").value + "%"; }
 function pcxSecRows() {
   const st = window.__pcx, box = $("pcxSecs");
   box.replaceChildren(...pcxSecs().map(([k, l]) => {
@@ -5245,6 +5265,7 @@ function pcxFill(c) {
   const st = window.__pcx || (window.__pcx = { hide: [] }); st.hide = [...c.hide]; st.ringColor = c.ringColor; st.bannerTint = c.bannerTint;
   $("pcxPat").value = c.pattern; $("pcxBd").value = c.borderStyle; $("pcxFont").value = c.font; $("pcxBa").value = c.bioAlign; $("pcxEn").value = c.entrance;
   $("pcxRw").value = c.ringW; $("pcxBdim").value = c.bannerDim; $("pcxNsz").value = c.nameSize; $("pcxFs").value = c.fontScale;
+  $("pcxDsz").value = c.dollSize; $("pcxDm").value = c.dollMask; $("pcxDf").value = c.dollFade;
   $("pcxRc").value = c.ringColor || "#111827"; $("pcxBt").value = c.bannerTint || "#000000";
   $("pcxStyle").value = c.cardStyle; $("pcxAvs").value = c.avatarShape; $("pcxNs").value = c.nameStyle; $("pcxBs").value = c.badgeStyle; $("pcxBp").value = c.bannerPos;
   $("pcxRad").value = c.cardRadius; $("pcxBh").value = c.bannerH; $("pcxGlow").value = c.glow; $("pcxOp").value = c.cardOpacity;
@@ -5264,7 +5285,7 @@ function pcxPaintPrev() {
   p.querySelector(".pv-bio").textContent = v("fBio").replace(/<[^>]*>/g, "").slice(0, 110) || "your bio shows up here";
   p.querySelector(".pv-bd").replaceChildren(...v("fBadges").split(",").map(x => x.trim()).filter(Boolean).slice(0, 6).map(b => { const e = document.createElement("span"); e.className = "bdg"; try { e.textContent = bdLbl(b); } catch { e.textContent = b; } return e; }));
 }
-["pcxStyle", "pcxAvs", "pcxNs", "pcxBs", "pcxBp", "pcxRad", "pcxBh", "pcxGlow", "pcxOp", "pcxN2", "pcxPat", "pcxBd", "pcxFont", "pcxBa", "pcxEn", "pcxRc", "pcxBt", "pcxRw", "pcxBdim", "pcxNsz", "pcxFs"].forEach(id => $(id).addEventListener("input", () => { if (id === "pcxN2") $(id).dataset.t = 1; if (id === "pcxRc") window.__pcx.ringColor = $(id).value; if (id === "pcxBt") window.__pcx.bannerTint = $(id).value; pcxLabels(); pcxPaintPrev(); }));
+["pcxStyle", "pcxAvs", "pcxNs", "pcxBs", "pcxBp", "pcxRad", "pcxBh", "pcxGlow", "pcxOp", "pcxN2", "pcxPat", "pcxBd", "pcxFont", "pcxBa", "pcxEn", "pcxRc", "pcxBt", "pcxRw", "pcxBdim", "pcxNsz", "pcxFs", "pcxDsz", "pcxDm", "pcxDf"].forEach(id => $(id).addEventListener("input", () => { if (id === "pcxN2") $(id).dataset.t = 1; if (id === "pcxRc") window.__pcx.ringColor = $(id).value; if (id === "pcxBt") window.__pcx.bannerTint = $(id).value; pcxLabels(); pcxPaintPrev(); }));
 $("pcxAnim").onclick = () => { const on = !$("pcxAnim").classList.contains("on"); $("pcxAnim").classList.toggle("on", on); $("pcxAnim").setAttribute("aria-checked", on); pcxPaintPrev(); };
 $("pcxSecs").addEventListener("click", e => {
   const b = e.target.closest(".sw"); if (!b) return; const h = window.__pcx.hide, k = b.dataset.k, i = h.indexOf(k);
@@ -5279,7 +5300,7 @@ function pcxPresets() { return {
   "clean": { cardStyle: "solid", cardRadius: 10, glow: 0, badgeStyle: "outline", bannerH: 90, entrance: "fade" },
   "poster": { cardStyle: "flat", bannerH: 170, bannerDim: 30, cardRadius: 6, font: "serif", nameSize: 26, bioAlign: "center", entrance: "slide" }
 }; }
-$("pcxPre").replaceChildren(...Object.entries(pcxPresets()).map(([n, p]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => { pcxFill(pcxClean(p)); toast(n + " applied · save profile to keep it", 2400); }; return b; }));
+$("pcxPre").replaceChildren(...Object.entries(pcxPresets()).map(([n, p]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => { const { dollSize, dollMask, dollFade } = pcxRead(); pcxFill(pcxClean({ dollSize, dollMask, dollFade, ...p })); toast(n + " applied · save profile to keep it", 2400); }; return b; }));
 $("pcxCopy").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(pcxRead())); toast("design code copied 📋"); } catch { prompt("copy this design code:", JSON.stringify(pcxRead())); } };
 $("pcxPaste").onclick = () => { const t = prompt("paste a design code"); if (!t) return; try { pcxFill(pcxClean(JSON.parse(t))); toast("design loaded · save profile to keep it", 2600); } catch { toast("that isn't a valid design code"); } };
 document.addEventListener("keydown", e => { if (e.key === "/" && $("panel").classList.contains("open") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && $("sSearch")) { e.preventDefault(); $("sSearch").focus(); } });
