@@ -1770,6 +1770,29 @@ button{border-radius:8px;border-color:var(--line)}
       <div class="mpLH"><b style="font-weight:normal">library</b><small id="mpStat"></small></div>
       <input type="file" id="mpFile" accept="audio/*" multiple hidden>
       <div class="row"><button id="mpAdd" data-ic="upload">add music</button><button id="mpNew" data-ic="plus">new playlist</button></div>
+      <div class="row"><button id="mpUrl" data-ic="link">add from url</button></div>
+      <div class="row"><button id="mpSyncUp" data-ic="upload" hidden>sync my uploaded songs to all devices</button></div>
+      <div id="mpUrlBox" hidden style="margin:6px 0 10px">
+        <textarea id="mpUrlIn" rows="3" placeholder="paste direct links to audio files, one per line&#10;https://example.com/song.mp3" style="width:100%;box-sizing:border-box;padding:8px;background:#000;border:1px solid var(--bd);border-radius:8px;color:var(--tx);font:12px inherit;resize:vertical"></textarea>
+        <div class="row"><button id="mpUrlGo" data-ic="plus">add to library</button></div>
+        <small id="mpUrlSt" style="display:block;opacity:.7;font-size:10px;line-height:1.6"></small>
+        <details class="box" style="margin-top:8px"><summary>firebase rule (one time)</summary><pre>"musicLib": {
+  "$name": {
+    ".read": "auth != null &amp;&amp; root.child('uidMap').child(auth.uid).val() === $name",
+    ".write": "auth != null &amp;&amp; root.child('uidMap').child(auth.uid).val() === $name"
+  }
+}</pre>add inside "rules". without it, songs added from a url only save on this device.</details>
+        <details class="box" style="margin-top:8px"><summary>firebase storage rule (one time, for syncing uploaded songs)</summary><pre>rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /music/{uid}/{file} {
+      allow read: if request.auth != null &amp;&amp; request.auth.uid == uid;
+      allow write: if request.auth != null &amp;&amp; request.auth.uid == uid
+                   &amp;&amp; request.resource.size &lt; 150 * 1024 * 1024;
+    }
+  }
+}</pre>paste into storage &gt; rules. firebase storage needs the blaze (pay as you go) plan on newer projects.</details>
+      </div>
       <div class="mpSrch"><span data-ic="search"></span><input type="text" id="mpQ" placeholder="search songs..." autocomplete="off"></div>
       <div class="mpSel"><select id="mpPl" title="playlist"></select><select id="mpSort" title="sort songs"><option value="t">date added</option><option value="title">title</option><option value="artist">artist</option><option value="album">album</option><option value="plays">most played</option><option value="long">longest first</option></select></div>
       <div class="row"><button id="mpRen" data-ic="edit">rename playlist</button><button id="mpDel" data-ic="trash">delete playlist</button></div>
@@ -2487,6 +2510,8 @@ import { getDatabase, ref, push, set, get, onValue, onChildAdded, onChildRemoved
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, deleteUser }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 const CFG = {
   apiKey: "AIzaSyBg5DGLubsHuH3ub3AtzpRenSMH6x1hZPs",
@@ -2501,6 +2526,7 @@ const ACTIVE = localStorage.getItem("wc_active") || "main";
 const app = ACTIVE === "main" ? initializeApp(CFG) : initializeApp(CFG, ACTIVE);
 const db = getDatabase(app);
 const auth = getAuth(app);
+const stg = getStorage(app);
 const pkey = id => id === "main" ? "wc_profile" : "wc_profile_" + id;
 const PKEY = pkey(ACTIVE);
 const accIds = () => { try { return JSON.parse(localStorage.getItem("wc_accts")) || []; } catch { return []; } };
@@ -8228,6 +8254,7 @@ const ICO={
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   layers:'<path d="m12 2.5 9.5 5-9.5 5-9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16.5 9.5 5 9.5-5"/>',
   rain:'<path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   wave:'<path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>'
 };
 const ic=n=>'<span class="mpic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg></span>';
@@ -8236,6 +8263,7 @@ const NO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org
 document.querySelectorAll("#tab-music [data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)));
 const au=$("mpAud"),T=new Map();let PL=J("wc_playlists",{}),P=Object.assign({vol:80,loop:0,shuf:0,react:1,fade:1,viz:0,eq:[0,0,0,0,0],eqp:"flat",pc:{},hist:[]},J("wc_mp",{})),sel="all",cur=null,ac,an,dat,td,raf=0,sm=0,Q=[],cnt=0,mo=null,LY=[],lctx=null,lmast=null,lastLead="";
 if(!Array.isArray(P.eq)||P.eq.length!==5)P.eq=[0,0,0,0,0];
+au.crossOrigin="anonymous";
 const dbp=new Promise((r,j)=>{const q=indexedDB.open("wc_music",1);q.onupgradeneeded=()=>q.result.createObjectStore("t",{keyPath:"id"});q.onsuccess=()=>r(q.result);q.onerror=()=>j()});
 const st=async(m,f)=>{const d=await dbp;return new Promise((r,j)=>{const q=f(d.transaction("t",m).objectStore("t"));q.onsuccess=()=>r(q.result);q.onerror=()=>j()})};
 const svP=()=>W("wc_playlists",PL),svM=()=>W("wc_mp",P);
@@ -8305,20 +8333,96 @@ async function meta(f){
 /* ---- library ---- */
 let dq=Promise.resolve(),dsT=0;
 const drawSoon=()=>{clearTimeout(dsT);dsT=setTimeout(drawList,350)};
-function getDur(o){if(o.d)return;dq=dq.then(()=>new Promise(res=>{const a=new Audio();let fin=0;const done=()=>{if(fin)return;fin=1;a.removeAttribute("src");res()};a.preload="metadata";a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0&&T.has(o.id)){o.d=a.duration;st("readwrite",s=>s.put(rec(o))).catch(()=>{});drawSoon()}done()};a.onerror=done;setTimeout(done,8000);a.src=o.url}))}
+function getDur(o){if(o.d)return;dq=dq.then(()=>new Promise(res=>{const a=new Audio();let fin=0;const done=()=>{if(fin)return;fin=1;a.removeAttribute("src");res()};a.preload="metadata";a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0&&T.has(o.id)){o.d=a.duration;(o.remote?rPut(o):st("readwrite",s=>s.put(rec(o))).catch(()=>{}));drawSoon()}done()};a.onerror=done;setTimeout(done,8000);a.src=o.url}))}
 function hydrate(r){const o={...r,url:URL.createObjectURL(r.blob),cu:r.cover?URL.createObjectURL(r.cover):""};T.set(r.id,o);getDur(o);return o}
 async function addFiles(fs){let n=0;for(const f of fs){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|wav|ogg|flac|aac|opus)$/i.test(f.name))continue;
   const m=await meta(f),r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()+n,blob:f,...m};
   try{await st("readwrite",s=>s.put(r))}catch{toast("couldn't save music (private mode?)",3000);return}hydrate(r);if(sel!=="all"&&PL[sel])PL[sel].push(r.id);n++}
   svP();drawList();toast(n?`added ${n} song${n>1?"s":""}`:"no audio files found")}
+/* ---- music from a url: synced across devices (firebase musicLib/<you>/<songId>) ---- */
+const lastName=(()=>{try{return JSON.parse(localStorage.getItem(PKEY)).name||""}catch{return ""}})();
+const rn=()=>(me&&me.name)||lastName,rck=()=>"wc_mp_remote_"+rn(),rRef=id=>ref(db,"musicLib/"+rn()+(id?"/"+id:""));
+let rFor="",rUn=null,rWarn=0;
+const rWarnF=()=>{if(!rWarn){rWarn=1;toast('url songs are saved on this device only (add a rule for "musicLib" to sync them)',5000)}};
+const rOut=x=>({id:x.id,t:x.t||0,url:x.url,title:x.title||"",artist:x.artist||"",album:x.album||"",cover:x.cu&&!x.cu.startsWith("blob:")?x.cu:"",d:x.d||0,sp:x.sp||""});
+const rCache=()=>W(rck(),[...T.values()].filter(x=>x.remote).map(rOut));
+function rHyd(r){const old=T.get(r.id),o={id:r.id,t:r.t||0,url:r.url,title:r.title||"untitled",artist:r.artist||"",album:r.album||"",d:r.d||(old&&old.d)||0,remote:1,cover:null,cu:r.cover||"",sp:r.sp||""};
+  if(old){const cc=old.cu!==o.cu;Object.assign(old,o);if(cc){old.tc=undefined;old.th=undefined}return old}
+  T.set(o.id,o);getDur(o);return o}
+const rLoad=()=>{if(rn())J(rck(),[]).forEach(r=>r&&r.id&&r.url&&rHyd(r))};
+function rPut(x){rCache();if(rn())set(rRef(x.id),rOut(x)).catch(rWarnF)}
+function rDel(id,sp){rCache();if(rn())remove(rRef(id)).catch(rWarnF);if(sp)deleteObject(sRef(stg,sp)).catch(()=>{})}
+const small=b=>new Promise(res=>{if(!b)return res("");const u=URL.createObjectURL(b),i=new Image();
+  i.onload=()=>{try{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))}catch{res("")}URL.revokeObjectURL(u)};
+  i.onerror=()=>{URL.revokeObjectURL(u);res("")};i.src=u});
+async function rSave(x,cover){
+  if(cover){const d=await small(cover);if(!d)toast("couldn't process that cover image, so it wasn't synced",3500);else{if(x.cu&&x.cu.startsWith("blob:"))URL.revokeObjectURL(x.cu);x.cu=d;x.cover=null;x.tc=undefined;x.th=undefined}}
+  rPut(x)}
+function rStat(){const sb=$("mpSyncUp");if(sb)sb.hidden=![...T.values()].some(x=>!x.remote&&x.blob);const e=$("mpUrlSt");if(!e)return;const n=[...T.values()].filter(x=>x.remote).length;
+  e.textContent=(n?n+" song"+(n>1?"s":"")+" synced to your account. ":"")+"edits to title, artist, album and cover sync across your devices. links must be direct https audio files from a host that allows cross-origin playback."}
+function rApply(v,first){let ch=0;const ids=Object.keys(v).filter(id=>v[id]&&typeof v[id].url==="string"),sg=o=>o?[o.url,o.title,o.artist,o.album,o.cu,o.d].join("\u0001"):"";
+  ids.forEach(id=>{const old=T.get(id),a=sg(old);rHyd({...v[id],id});if(!old||a!==sg(T.get(id)))ch=1});
+  [...T.values()].filter(x=>x.remote&&!ids.includes(x.id)).forEach(x=>{
+    if(first){rPut(x);return}
+    LY.filter(y=>y.id===x.id).forEach(lyRemove);if(cur===x.id){au.pause();au.removeAttribute("src");cur=null;paint()}
+    T.delete(x.id);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==x.id));P.fav=(P.fav||[]).filter(z=>z!==x.id);P.hist=(P.hist||[]).filter(z=>z!==x.id);ch=1});
+  if(ch){rCache();svP();svM();drawQ();drawSoon();const c=cur&&T.get(cur);if(c&&c.remote)paint();try{lyRefresh()}catch{}}
+  if(first&&[...T.values()].some(x=>!x.remote&&x.blob))toast("you have songs stored only on this device. tap \"sync my uploaded songs\" in settings > music to get them on all your devices",6000);
+  rStat()}
+function rStart(){const n=rn();if(!n||rFor===n)return;rUn&&rUn();rFor=n;rLoad();let first=1;
+  rUn=onValue(rRef(),s=>{rApply(s.val()||{},first);first=0},()=>rWarnF())}
+const normUrl=u=>{try{const L=new URL(String(u).trim());if(!/^https?:$/.test(L.protocol))return"";
+  if(/(^|\.)dropbox\.com$/.test(L.hostname)){L.hostname="dl.dropboxusercontent.com";L.searchParams.delete("dl")}return L.href}catch{return""}};
+async function probe(u){
+  const r=await fetch(u);if(!r.ok)throw new Error("http "+r.status);
+  if(/^text\/|html|json|xml/i.test(r.headers.get("content-type")||""))throw new Error("not audio");
+  const parts=[];let n=0;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader();while(n<8e6){const q=await rd.read();if(q.done)break;parts.push(q.value);n+=q.value.length}rd.cancel().catch(()=>{})}else parts.push(await r.blob());
+  let nm="";try{nm=decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop()||"")}catch{}
+  return meta(new File(parts,nm||"track",{type:r.headers.get("content-type")||"audio/mpeg"}))}
+let urlBusy=0;
+async function addUrls(txt){
+  if(urlBusy)return;const ls=[...new Set(String(txt).split(/\s+/).map(normUrl).filter(Boolean))];
+  if(!ls.length)return toast("paste at least one valid http(s) link",3000);
+  if(!rn())return toast("sign in first so your music can sync",3000);
+  urlBusy=1;const go=$("mpUrlGo"),st2=$("mpUrlSt");go.disabled=true;let ok=0;const bad=[];
+  for(let i=0;i<ls.length;i++){const u=ls[i];st2.textContent="loading "+(i+1)+" of "+ls.length+"…";
+    if([...T.values()].some(x=>x.remote&&x.url===u)){bad.push("already in your library");continue}
+    try{const m=await probe(u),cv=await small(m.cover),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      o=rHyd({id,t:Date.now()+i,url:u,title:m.title,artist:m.artist,album:m.album,cover:cv,d:0});
+      rPut(o);if(sel!=="all"&&PL[sel])PL[sel].push(id);ok++}
+    catch(e){bad.push(e&&e.message==="not audio"?"that link isn't an audio file":e instanceof TypeError?"blocked (needs https and CORS headers on the host)":"couldn't load it ("+(e&&e.message||"error")+")")}}
+  go.disabled=false;urlBusy=0;svP();drawList();rStat();if(ok&&!bad.length)$("mpUrlIn").value="";
+  toast(ok?`added ${ok} song${ok>1?"s":""} from url`+(bad.length?` · ${bad.length} failed: ${bad[0]}`:""):bad[0]||"nothing added",ok?3000:4500)}
+$("mpUrl").onclick=()=>{const b=$("mpUrlBox");b.hidden=!b.hidden;if(!b.hidden){rStat();$("mpUrlIn").focus()}};
+$("mpUrlGo").onclick=()=>addUrls($("mpUrlIn").value);
+async function rUpload(){
+  if(urlBusy)return;if(!rn()||!auth.currentUser)return toast("sign in first so your music can sync",3000);
+  const L=[...T.values()].filter(x=>!x.remote&&x.blob);if(!L.length)return toast("everything is already synced",3000);
+  urlBusy=1;const b=$("mpSyncUp"),e=$("mpUrlSt");b.disabled=true;let ok=0;const bad=[];
+  for(let i=0;i<L.length;i++){const x=L[i];
+    try{
+      if(x.blob.size>150e6)throw new Error("over 150 MB");
+      const sp="music/"+auth.currentUser.uid+"/"+x.id,r=sRef(stg,sp);
+      await new Promise((res,rej)=>{const t=uploadBytesResumable(r,x.blob,{contentType:x.blob.type||"audio/mpeg"});t.on("state_changed",q=>{e.textContent="uploading "+(i+1)+" of "+L.length+": "+x.title+" ("+Math.round(q.bytesTransferred/q.totalBytes*100)+"%)"},rej,res)});
+      const url=await getDownloadURL(r),cv=x.cover?await small(x.cover):"",d={id:x.id,t:x.t,url,title:x.title,artist:x.artist,album:x.album,cover:cv,d:x.d,sp};
+      await set(rRef(x.id),rOut({...d,cu:cv}));
+      const ou=x.url,oc=x.cu;rHyd(d);x.blob=undefined;x.cover=undefined;
+      if(ou&&ou.startsWith("blob:"))URL.revokeObjectURL(ou);if(oc&&oc.startsWith("blob:"))URL.revokeObjectURL(oc);
+      await st("readwrite",s=>s.delete(x.id)).catch(()=>{});ok++;
+    }catch(err){bad.push(x.title+": "+(err&&err.message||"failed"))}}
+  b.disabled=false;urlBusy=0;rCache();drawList();rStat();
+  toast(ok?`synced ${ok} song${ok>1?"s":""} to all your devices`+(bad.length?` · ${bad.length} failed (${bad[0]})`:""):"couldn't upload: "+(bad[0]||"error")+" (check your storage rule)",ok?4000:6000)}
+$("mpSyncUp").onclick=()=>{const n=[...T.values()].filter(x=>!x.remote&&x.blob).length;if(n&&confirm("upload "+n+" song"+(n>1?"s":"")+" stored on this device so they show up on all your devices? this uses your firebase storage."))rUpload()};
+au.addEventListener("error",()=>{const x=cur&&T.get(cur);if(x&&x.remote)toast("couldn't play that link: it needs to be a direct https audio file that allows cross-origin playback",4500)});
 const SORT=(a,b)=>{const s=P.sort;if(s==="title")return a.title.localeCompare(b.title);if(s==="artist")return (a.artist||"").localeCompare(b.artist||"")||a.title.localeCompare(b.title);if(s==="album")return (a.album||"").localeCompare(b.album||"")||a.title.localeCompare(b.title);if(s==="plays")return (P.pc[b.id]||0)-(P.pc[a.id]||0)||a.t-b.t;if(s==="long")return (b.d||0)-(a.d||0);return a.t-b.t};
 const VIRT=["all","__fav","__rec"];
 const view=()=>{if(sel==="__rec")return (P.hist||[]).filter(id=>T.has(id));if(sel==="all"||sel==="__fav")return [...T.values()].sort(SORT).map(x=>x.id).filter(id=>sel==="all"||(P.fav||[]).includes(id));return (PL[sel]||[]).filter(id=>T.has(id))};
 function drawPl(){const s=$("mpPl");s.replaceChildren(...[["all","all songs"],["__fav","favorites"],["__rec","recently played"],...Object.keys(PL).map(n=>[n,n+" ("+PL[n].filter(i=>T.has(i)).length+")"])].map(([v,l])=>{const o=mk("option","",esc(l));o.value=v;o.selected=v===sel;return o}));$("mpRen").hidden=$("mpDel").hidden=VIRT.includes(sel);$("mpSort").disabled=sel==="__rec"}
-function drawList(){paintFav();drawPl();const l=$("mpList"),qq=($("mpQ").value||"").trim().toLowerCase(),all=view(),ids=all.filter(id=>{if(!qq)return 1;const x=T.get(id);return (x.title+" "+x.artist+" "+x.album).toLowerCase().includes(qq)});
+function drawList(){paintFav();drawPl();rStat();const l=$("mpList"),qq=($("mpQ").value||"").trim().toLowerCase(),all=view(),ids=all.filter(id=>{if(!qq)return 1;const x=T.get(id);return (x.title+" "+x.artist+" "+x.album).toLowerCase().includes(qq)});
   const tot=ids.reduce((a,id)=>a+(T.get(id).d||0),0);$("mpStat").textContent=ids.length?ids.length+" song"+(ids.length>1?"s":"")+(tot?" · "+fd(tot):""):"";
   l.replaceChildren(...ids.flatMap(id=>{const x=T.get(id),pc=P.pc[id]||0,fv=(P.fav||[]).includes(id),
-    r=mk("div","frow mpr"+(cur===id?" on":""),`<img src="${x.cu||NO}" alt=""><span class="mpTx"><b>${esc(x.title)}</b><small>${esc(x.artist||"unknown artist")}${pc?" · "+pc+" play"+(pc>1?"s":""):""}</small></span><em class="mpDu">${x.d?ft(x.d):""}</em>`);r.onclick=()=>play(id);
+    r=mk("div","frow mpr"+(cur===id?" on":""),`<img src="${x.cu||NO}" alt=""><span class="mpTx"><b>${esc(x.title)}</b><small>${esc(x.artist||"unknown artist")}${x.remote?" · synced":""}${pc?" · "+pc+" play"+(pc>1?"s":""):""}</small></span><em class="mpDu">${x.d?ft(x.d):""}</em>`);r.onclick=()=>play(id);
     const b=(n,ti,f,c)=>{const k=mk("button",c||"",ic(n));k.title=ti;k.onclick=e=>{e.stopPropagation();f()};r.append(k);return k};
     b("heart",fv?"unfavorite":"favorite",()=>{P.fav=P.fav||[];const i=P.fav.indexOf(id);i<0?P.fav.push(id):P.fav.splice(i,1);svM();drawList()},"fav"+(fv?" on":""));
     b("layers","play together: layer this song on top of what's playing",()=>lyAdd(id),"ly"+(LY.some(y=>y.id===id)?" on":""));
@@ -8338,7 +8442,7 @@ function drawQ(){Q=Q.filter(id=>T.has(id));$("mpQn").textContent=Q.length?"("+Q.
 function mv(id,d){const a=PL[sel],i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];svP();drawList()}
 function addTo(id){const n=Object.keys(PL);if(!n.length)return toast("make a playlist first");let t=n[0];if(n.length>1){const i=+prompt("add to which playlist?\n"+n.map((x,i)=>`${i+1}. ${x}`).join("\n"));if(!(i>=1&&i<=n.length))return;t=n[i-1]}
   if(!PL[t].includes(id))PL[t].push(id);svP();drawList();toast("added to "+t)}
-async function delTrack(id){if(!confirm("delete this song from your library?"))return;LY.filter(y=>y.id===id).forEach(lyRemove);if(cur===id){au.pause();au.removeAttribute("src");cur=null;paint()}const x=T.get(id);URL.revokeObjectURL(x.url);x.cu&&URL.revokeObjectURL(x.cu);T.delete(id);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==id));P.fav=(P.fav||[]).filter(z=>z!==id);P.hist=(P.hist||[]).filter(z=>z!==id);delete P.pc[id];mo=null;svM();svP();await st("readwrite",s=>s.delete(id)).catch(()=>{});drawQ();drawList()}
+async function delTrack(id){if(!confirm("delete this song from your library?"))return;LY.filter(y=>y.id===id).forEach(lyRemove);if(cur===id){au.pause();au.removeAttribute("src");cur=null;paint()}const x=T.get(id);URL.revokeObjectURL(x.url);x.cu&&URL.revokeObjectURL(x.cu);T.delete(id);x.remote&&rDel(id,x.sp);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==id));P.fav=(P.fav||[]).filter(z=>z!==id);P.hist=(P.hist||[]).filter(z=>z!==id);delete P.pc[id];mo=null;svM();svP();await st("readwrite",s=>s.delete(id)).catch(()=>{});drawQ();drawList()}
 /* ---- manual song metadata editor ---- */
 let metaEditorOpen=false;
 function editSongMeta(id){
@@ -8376,7 +8480,7 @@ function editSongMeta(id){
   };
   coverUrl.oninput=()=>{chosenUrl=coverUrl.value.trim();chosenBlob=null;coverFile.value="";if(chosenUrl)preview.src=chosenUrl;else preview.src=x.cu||NO};
   body.style.cssText="overflow:auto";
-  const note=mk("small","","Changes apply to this music-library entry and Rich Presence when it is playing. The original audio file is not modified.");
+  const note=mk("small","",(x.remote?"Changes sync to all your devices and show in Rich Presence when it is playing. The original audio file is not modified.":"Changes apply to this music-library entry and Rich Presence when it is playing. The original audio file is not modified."));
   note.style.cssText="display:block;opacity:.55;line-height:1.5;margin-top:9px";body.append(note);
   foot.style.cssText="display:flex;gap:6px;margin-top:12px";
   const hide=()=>{body.hidden=!body.hidden;foot.hidden=body.hidden;mini.innerHTML=body.hidden?ic("expand"):ic("minus");mini.title=body.hidden?"restore":"minimize"};
@@ -8399,7 +8503,7 @@ function editSongMeta(id){
     x.title=nextTitle.slice(0,120);x.artist=nextArtist.slice(0,120);x.album=nextAlbum.slice(0,120);
     if(cover){if(x.cu)URL.revokeObjectURL(x.cu);x.cover=cover;x.cu=URL.createObjectURL(cover);x.th=undefined;x.tc=undefined;lastTint=null}
     try{
-      await st("readwrite",store=>store.put(rec(x)));
+      if(x.remote)await rSave(x,cover);else await st("readwrite",store=>store.put(rec(x)));
       drawList();drawQ();lyRefresh();if(cur===id)paint();toast("song details updated");close();
     }catch(e){save.disabled=false;save.textContent="save changes";toast("couldn't save the song details",3000)}
   };
@@ -8703,7 +8807,7 @@ function lyBuild(y){
 function lyAdd(id,cfg,quiet){
   const x=T.get(id);if(!x)return;
   if(LY.length>=LYMAX)return toast("max "+LYMAX+" layers at once. remove one first",2500);
-  const a=new Audio();a.preload="metadata";a.src=x.url;$("mpLyA").append(a);
+  const a=new Audio();a.preload="metadata";a.crossOrigin="anonymous";a.src=x.url;$("mpLyA").append(a);
   const y={lid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id,x,a,c:Object.assign({},LYD,cfg||{}),st:0,n:null,nf:0,el:null};
   LY.push(y);$("mpLyL").append(lyBuild(y));lyApply(y);lyN();lySave();
   if(!quiet){$("mpLyD").open=true;if(window.__wcStat)window.__wcStat("mp3");lyPlay(y);toast("layered: "+x.title+" ("+LY.length+" playing together)",2200)}
@@ -8914,7 +9018,7 @@ mini.onpointerdown=e=>{if(e.target.closest("button"))return;const r=mini.getBoun
   mini.onpointermove=v=>{mini.style.right="auto";mini.style.left=Math.max(0,Math.min(innerWidth-r.width,v.clientX-dx))+"px";mini.style.top=Math.max(0,Math.min(innerHeight-r.height,v.clientY-dy))+"px"};
   mini.onpointerup=mini.onpointercancel=()=>{mini.onpointermove=null}};
 miniUi();
-(async()=>{try{(await st("readonly",s=>s.getAll())).sort((a,b)=>a.t-b.t).forEach(hydrate)}catch{}Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(id=>T.has(id)));lyRestore();if(P.last&&T.has(P.last)){cur=P.last;au.src=T.get(cur).url;au.addEventListener("loadedmetadata",()=>{if(P.pos)au.currentTime=Math.min(P.pos,au.duration||P.pos)},{once:true});paint()}drawList()})();
+(async()=>{try{(await st("readonly",s=>s.getAll())).sort((a,b)=>a.t-b.t).forEach(hydrate)}catch{}rLoad();Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(id=>T.has(id)));lyRestore();if(P.last&&T.has(P.last)){cur=P.last;au.src=T.get(cur).url;au.addEventListener("loadedmetadata",()=>{if(P.pos)au.currentTime=Math.min(P.pos,au.duration||P.pos)},{once:true});paint()}drawList();rStart();setInterval(rStart,2500)})();
 }
 
 /* ===== images + gifs: send by link or upload (embedded), favorites =====
