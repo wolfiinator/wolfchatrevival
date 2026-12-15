@@ -698,6 +698,33 @@ select{width:100%;padding:8px;background:#000;color:var(--tx);border:2px solid v
 .mpx button{width:auto;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--bd);opacity:.9;font-size:10px}
 .mpx button.dg{border-color:#ef4444;color:#fca5a5}.mpx button.dg:hover{background:#ef4444;color:#fff}
 .mpx button .mpic{font-size:12px}
+/* layers (play together) */
+#mpLyL{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.lyc{--lyc:var(--mpg);position:relative;padding:10px 12px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--lyc) 40%,var(--bd));background:radial-gradient(130% 160% at 0% 0%,color-mix(in srgb,var(--lyc) 22%,var(--bg)),var(--bg) 75%);animation:mpIn .25s both;transition:box-shadow .4s}
+.lyc.go{box-shadow:0 0 16px color-mix(in srgb,var(--lyc) 35%,transparent)}
+.lyh{display:flex;align-items:center;gap:8px}
+.lyh img{width:40px;height:40px;border-radius:10px!important;object-fit:cover;flex:none;background:#0b1f4b}
+.lyb{display:flex;gap:2px;flex:none}
+#panel #tab-music .lyb button{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;font-size:15px;opacity:.75}
+#panel #tab-music .lyb button:hover{opacity:1;background:var(--bd)}
+#panel #tab-music .lyb button.on{opacity:1;background:color-mix(in srgb,var(--ac) 45%,transparent)}
+#panel #tab-music .lyb .lyPl{opacity:1;border:0;color:#fff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--lyc) 80%,#fff),var(--ac))}
+#panel #tab-music .lyb .lyX:hover{background:#ef4444}
+.lyr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:20px;background:transparent;cursor:pointer;margin:0}
+.lyr::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac),var(--lyc,var(--mpg))) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.15)}
+.lyr::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac),var(--lyc,var(--mpg))) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.15)}
+.lyr::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4px;border-radius:50%;background:#fff;border:3px solid var(--lyc,var(--mpg));box-shadow:0 0 8px var(--lyc,var(--mpg))}
+.lyr::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#fff;border:3px solid var(--lyc,var(--mpg));box-shadow:0 0 8px var(--lyc,var(--mpg))}
+.lyc .mpRow{margin-top:6px}.lyc .mpRow>small{flex:0 0 62px}
+.lyc .mpv{flex:0 0 46px;text-align:right;font-size:10px;opacity:.8}
+#panel #tab-music .lyc select{width:100%;box-sizing:border-box;padding:7px 14px;border-radius:999px}
+.lyd{margin-top:8px}.lyd>summary{cursor:pointer;font-size:10px;opacity:.7;user-select:none}.lyd[open]>summary{margin-bottom:2px}
+#mpLyBar .row{margin-top:10px}
+#mpList .mpr button.ly.on{opacity:1;color:var(--mpg)}
+/* the settings panel's generic "#panel button" padding was out-ranking the player's own rules (squeezing the song row icons, queue buttons and switches), so they are restated with enough weight */
+#panel #tab-music .mpsw{border-radius:999px;padding:8px 14px 8px 46px}
+#panel #tab-music #mpList .mpr>button,#panel #tab-music .mpq button{padding:0;border-radius:50%}
+#panel #tab-music .mpx button{padding:0 10px;border-radius:999px}
 .mpdrop #mpCard{outline:2px dashed var(--mpg);outline-offset:-6px}
 .mpdrop #mpList{outline:2px dashed var(--mpg);outline-offset:2px;border-radius:12px}
 @keyframes mpSpin{to{transform:rotate(360deg)}}@keyframes mpSweep{to{transform:rotate(360deg)}}
@@ -1666,6 +1693,17 @@ button{border-radius:8px;border-color:var(--line)}
     <div class="mpCtl"><button id="mpShuf" title="shuffle"></button><button id="mpPrev" title="previous"></button><button id="mpPlay" title="play / pause"></button><button id="mpNext" title="next"></button><button id="mpLoop" title="loop: off / all / one"></button></div>
     <div class="mpCtl2"><button id="mpBk" title="back 10 seconds"></button><div class="mpVolG"><button id="mpMute" title="mute"></button><input type="range" id="mpVol" min="0" max="100" value="80" aria-label="volume"></div><button id="mpFw" title="forward 10 seconds"></button></div>
 
+    <details class="mpd" id="mpLyD"><summary><span data-ic="layers"></span>layers &middot; play together <i id="mpLyN"></i></summary><div>
+      <small style="opacity:.7;display:block;margin-top:6px;font-size:10px;line-height:1.6">play more than one song at the same time. tap the layers button on any song in your library to add it here. every layer has its own volume, speed, reverb and rich presence switch, and the main player above keeps its own settings.</small>
+      <div id="mpLyBar" hidden>
+        <div class="mpRow"><small style="flex:0 0 74px">all layers</small><input type="range" class="lyr" id="mpLyM" min="0" max="100" step="1" aria-label="volume for all layers"><span class="mpv" id="mpLyMv" style="flex:0 0 44px;text-align:right;font-size:10px;opacity:.8"></span></div>
+        <div class="row"><button type="button" id="mpLyPa" data-ic="pause">pause all</button><button type="button" id="mpLyPl" data-ic="play">play all</button><button type="button" id="mpLyX" data-ic="trash">clear all</button></div>
+      </div>
+      <div id="mpLyL"></div>
+      <div class="mpEmpty" id="mpLyE">no layers yet.<br>use the layers button next to a song to play it on top of the main player.</div>
+      <div id="mpLyA" hidden></div>
+    </div></details>
+
     <details class="mpd" id="mpEqD"><summary><span data-ic="sliders"></span>equalizer</summary><div>
       <select id="mpEqP" title="equalizer preset"></select>
       <div id="mpEqB"></div>
@@ -1679,6 +1717,7 @@ button{border-radius:8px;border-color:var(--line)}
       <div class="mpRow"><button id="mpAB" title="loop a section of the song: set a, set b, then clear"></button><button id="mpSleep" title="sleep timer"></button></div>
       <div class="mpRow"><button id="mpReact" class="mpsw" style="flex:1" title="make the background react to the music">background reacts</button></div>
       <div class="mpRow"><button id="mpFade" class="mpsw" style="flex:1" title="fade in and out when playing and pausing">smooth fades</button></div>
+      <div class="mpRow"><button id="mpRP" class="mpsw" style="flex:1" title="show the main track in your rich presence (friends list + profile)">main track: rich presence</button></div>
       <div class="mpKeys"><kbd>space</kbd> play / pause &nbsp; <kbd>left</kbd> <kbd>right</kbd> seek 5s &nbsp; <kbd>up</kbd> <kbd>down</kbd> volume<br><kbd>n</kbd> next &nbsp; <kbd>p</kbd> previous &nbsp; <kbd>m</kbd> mute &nbsp; <kbd>s</kbd> shuffle &nbsp; <kbd>l</kbd> loop &nbsp; <kbd>f</kbd> favorite<br>shortcuts work while this tab is open. you can also drop audio files onto it.</div>
     </div></details>
 
@@ -1715,7 +1754,7 @@ button{border-radius:8px;border-color:var(--line)}
     <audio id="mpAud" preload="metadata"></audio>
 </div></details><details class="card"><summary>rich presence</summary><div class="cb2">
 
-    <div class="box">friends see what you're playing (arcade, embeds, the single-file launcher, table + casino games) and what you're listening to in the mp3 player, on your profile and in the friends list.</div>
+    <div class="box">friends see what you're playing (arcade, embeds, the single-file launcher, table + casino games) and what you're listening to in the mp3 player, on your profile and in the friends list. when several songs play at once, friends see the newest one plus "+N more". every song (the main track and each layer) has its own rich presence switch in the music tab.</div>
     <button class="wide" id="actBtn"></button>
     
 </div></details><details class="card"><summary>listenbrainz</summary><div class="cb2">
@@ -2083,6 +2122,7 @@ where ADMIN is:
   <section class="tc" id="tab-updates">
     <h3>updates</h3>
     <div class="box">
+      <span class="u">(u)</span> mp3 player: layers. play several songs at once, each with its own volume, speed, reverb, loop and rich presence switch (layers button next to every song)<br>
       <span class="u">(u)</span> gif profile pictures + banners (upload a gif up to ~700kb, or paste an https gif link)<br>
       <span class="u">(u)</span> mp3 player in settings &gt; music: add songs, playlists, loop / shuffle / skip, volume, id3 metadata + album covers, header play button<br>
       <span class="u">(u)</span> music makes the background react (toggle in the player)<br>
@@ -8159,13 +8199,14 @@ const ICO={
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   gauge:'<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
   repeatab:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
-  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  layers:'<path d="m12 2.5 9.5 5-9.5 5-9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16.5 9.5 5 9.5-5"/>'
 };
 const ic=n=>'<span class="mpic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg></span>';
 const setIc=(e,n)=>{if(e.dataset.i!==n){e.dataset.i=n;e.innerHTML=ic(n)}};
 const NO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84"><rect width="84" height="84" fill="#0b1f4b"/><g transform="translate(22 22) scale(1.75)" fill="none" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>');
 document.querySelectorAll("#tab-music [data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)));
-const au=$("mpAud"),T=new Map();let PL=J("wc_playlists",{}),P=Object.assign({vol:80,loop:0,shuf:0,react:1,fade:1,viz:0,eq:[0,0,0,0,0],eqp:"flat",pc:{},hist:[]},J("wc_mp",{})),sel="all",cur=null,ac,an,dat,td,raf=0,sm=0,Q=[],cnt=0,mo=null;
+const au=$("mpAud"),T=new Map();let PL=J("wc_playlists",{}),P=Object.assign({vol:80,loop:0,shuf:0,react:1,fade:1,viz:0,eq:[0,0,0,0,0],eqp:"flat",pc:{},hist:[]},J("wc_mp",{})),sel="all",cur=null,ac,an,dat,td,raf=0,sm=0,Q=[],cnt=0,mo=null,LY=[],lctx=null,lmast=null,lastLead="";
 if(!Array.isArray(P.eq)||P.eq.length!==5)P.eq=[0,0,0,0,0];
 const dbp=new Promise((r,j)=>{const q=indexedDB.open("wc_music",1);q.onupgradeneeded=()=>q.result.createObjectStore("t",{keyPath:"id"});q.onsuccess=()=>r(q.result);q.onerror=()=>j()});
 const st=async(m,f)=>{const d=await dbp;return new Promise((r,j)=>{const q=f(d.transaction("t",m).objectStore("t"));q.onsuccess=()=>r(q.result);q.onerror=()=>j()})};
@@ -8252,6 +8293,7 @@ function drawList(){paintFav();drawPl();const l=$("mpList"),qq=($("mpQ").value||
     r=mk("div","frow mpr"+(cur===id?" on":""),`<img src="${x.cu||NO}" alt=""><span class="mpTx"><b>${esc(x.title)}</b><small>${esc(x.artist||"unknown artist")}${pc?" · "+pc+" play"+(pc>1?"s":""):""}</small></span><em class="mpDu">${x.d?ft(x.d):""}</em>`);r.onclick=()=>play(id);
     const b=(n,ti,f,c)=>{const k=mk("button",c||"",ic(n));k.title=ti;k.onclick=e=>{e.stopPropagation();f()};r.append(k);return k};
     b("heart",fv?"unfavorite":"favorite",()=>{P.fav=P.fav||[];const i=P.fav.indexOf(id);i<0?P.fav.push(id):P.fav.splice(i,1);svM();drawList()},"fav"+(fv?" on":""));
+    b("layers","play together: layer this song on top of what's playing",()=>lyAdd(id),"ly"+(LY.some(y=>y.id===id)?" on":""));
     b("queue","add to queue",()=>{Q.push(id);drawQ();toast("queued: "+x.title+" ("+Q.length+" up next)",2200)});
     b("more","more actions",()=>{mo=mo===id?null:id;drawList()},"mo"+(mo===id?" on":""));
     const out=[r];
@@ -8268,7 +8310,7 @@ function drawQ(){Q=Q.filter(id=>T.has(id));$("mpQn").textContent=Q.length?"("+Q.
 function mv(id,d){const a=PL[sel],i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];svP();drawList()}
 function addTo(id){const n=Object.keys(PL);if(!n.length)return toast("make a playlist first");let t=n[0];if(n.length>1){const i=+prompt("add to which playlist?\n"+n.map((x,i)=>`${i+1}. ${x}`).join("\n"));if(!(i>=1&&i<=n.length))return;t=n[i-1]}
   if(!PL[t].includes(id))PL[t].push(id);svP();drawList();toast("added to "+t)}
-async function delTrack(id){if(!confirm("delete this song from your library?"))return;if(cur===id){au.pause();au.removeAttribute("src");cur=null;paint()}const x=T.get(id);URL.revokeObjectURL(x.url);x.cu&&URL.revokeObjectURL(x.cu);T.delete(id);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==id));P.fav=(P.fav||[]).filter(z=>z!==id);P.hist=(P.hist||[]).filter(z=>z!==id);delete P.pc[id];mo=null;svM();svP();await st("readwrite",s=>s.delete(id)).catch(()=>{});drawQ();drawList()}
+async function delTrack(id){if(!confirm("delete this song from your library?"))return;LY.filter(y=>y.id===id).forEach(lyRemove);if(cur===id){au.pause();au.removeAttribute("src");cur=null;paint()}const x=T.get(id);URL.revokeObjectURL(x.url);x.cu&&URL.revokeObjectURL(x.cu);T.delete(id);Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(z=>z!==id));P.fav=(P.fav||[]).filter(z=>z!==id);P.hist=(P.hist||[]).filter(z=>z!==id);delete P.pc[id];mo=null;svM();svP();await st("readwrite",s=>s.delete(id)).catch(()=>{});drawQ();drawList()}
 /* ---- manual song metadata editor ---- */
 let metaEditorOpen=false;
 function editSongMeta(id){
@@ -8330,7 +8372,7 @@ function editSongMeta(id){
     if(cover){if(x.cu)URL.revokeObjectURL(x.cu);x.cover=cover;x.cu=URL.createObjectURL(cover);x.th=undefined;x.tc=undefined;lastTint=null}
     try{
       await st("readwrite",store=>store.put(rec(x)));
-      drawList();drawQ();if(cur===id)paint();toast("song details updated");close();
+      drawList();drawQ();lyRefresh();if(cur===id)paint();toast("song details updated");close();
     }catch(e){save.disabled=false;save.textContent="save changes";toast("couldn't save the song details",3000)}
   };
   foot.append(save,cancel);root.append(head,body,foot);document.body.append(root);
@@ -8345,7 +8387,15 @@ function tint(x){if(x.tc!==undefined)return Promise.resolve(x.tc);if(!x.cu){x.tc
     x.tc=`rgb(${r|0},${gg|0},${b|0})`}catch{x.tc=""}res(x.tc)};i.onerror=()=>{x.tc="";res("")};i.src=x.cu})}
 function setTint(c){const el=document.getElementById("tab-music");c?el.style.setProperty("--mpc",c):el.style.removeProperty("--mpc");vcol=c||getComputedStyle(document.documentElement).getPropertyValue("--glow").trim()||"#3b82f6"}
 function paintFav(){const f=!!cur&&(P.fav||[]).includes(cur),b=$("mpFav");setIc(b,"heart");b.classList.toggle("on",f);b.title=f?"unfavorite":"favorite";b.hidden=!cur}
-function actMus(x){x=x||(cur&&T.get(cur));setAct("mus",x&&!au.paused?{n:x.title,d:x.artist,c:x.th||"",l:isFinite(au.duration)?au.duration:0,p:au.currentTime,r:au.playbackRate}:null)}
+/* rich presence: every playing track (main player + layers) with its presence switch on is a candidate.
+   friends see the one that started most recently, plus "+N more" when several are on */
+function presList(){const o=[],mx=cur&&T.get(cur);if(mx&&!au.paused&&P.rp!==0)o.push({x:mx,a:au,k:mx.id+"|m",t:au._st||0});LY.forEach(y=>{if(y.c.rp&&!y.a.paused)o.push({x:y.x,a:y.a,k:y.x.id+"|"+y.lid,t:y.st||0})});return o.sort((p,q)=>q.t-p.t)}
+function actMus(){const l=presList(),f=l[0];
+  if(f){const x=f.x,a=f.a,e=l.length-1,d=[x.artist,e?"+"+e+" more":""].filter(Boolean).join(" \u00b7 ");
+    setAct("mus",{n:x.title,d,c:x.th||"",l:isFinite(a.duration)?a.duration:0,p:a.currentTime,r:a.playbackRate});
+    if(x.th===undefined)thumb(x).then(t=>{if(t)actMus()})}
+  else setAct("mus",null);
+  const k=f?f.k:"";if(k!==lastLead){lastLead=k;setTimeout(()=>{window.__wcNpPush&&window.__wcNpPush()},200)}}
 ["loadedmetadata","seeked","ratechange"].forEach(e=>au.addEventListener(e,()=>actMus()));
 function paint(){const x=cur&&T.get(cur);$("mpT").textContent=x?x.title:"nothing playing";$("mpA").textContent=x?.artist||"";$("mpAl").textContent=x?.album||"";$("mpCov").src=x?.cu||NO;
   const pc=x&&P.pc[cur]||0,tg=$("mpTag");tg.textContent=pc?pc+" play"+(pc>1?"s":""):"";tg.classList.toggle("on",!!pc);
@@ -8388,7 +8438,7 @@ function loop(){raf=0;if(au.paused||!an){lvl(0);sm=0;vz(0);window.__wcBgViz&&win
   if(P.react){let t=0;for(let i=0;i<24;i++)t+=dat[i];sm+=(t/24/255-sm)*.25;lvl(sm)}else if(sm){sm=0;lvl(0)}
   raf=requestAnimationFrame(loop)}
 /* ---- events ---- */
-au.onplay=()=>{paint();if(!graph())return;ac.resume&&ac.resume();fxApply();if(P.react)audioStop();fadeIn();if(!raf)raf=requestAnimationFrame(loop)};
+au.onplay=()=>{au._st=Date.now();paint();if(!graph())return;ac.resume&&ac.resume();fxApply();if(P.react)audioStop();fadeIn();if(!raf)raf=requestAnimationFrame(loop)};
 au.onpause=paint;au.onloadedmetadata=()=>{$("mpDur").textContent=ft(au.duration);abUi()};
 au.ontimeupdate=()=>{const d=au.duration;$("mpSeek").style.setProperty("--p",(d?au.currentTime/d*100:0)+"%");if(cur&&Date.now()-(au._sv||0)>5e3){au._sv=Date.now();P.last=cur;P.pos=au.currentTime;svM()}$("mpCur").textContent=ft(au.currentTime);if(document.activeElement!==$("mpSeek")&&d)$("mpSeek").value=au.currentTime/d*1000;
   if(cur&&!cnt&&au.currentTime>=Math.min(20,(d||40)*.5)){cnt=1;P.pc[cur]=(P.pc[cur]||0)+1;P.hist=[cur,...(P.hist||[]).filter(z=>z!==cur)].slice(0,50);svM();paint();drawSoon()}
@@ -8413,7 +8463,7 @@ $("mpAdd").onclick=()=>$("mpFile").click();$("mpFile").onchange=e=>{addFiles([..
 $("mpPl").onchange=e=>{sel=e.target.value;mo=null;drawList()};$("mpQ").oninput=drawList;$("mpSort").onchange=e=>{P.sort=e.target.value;ui();drawList()};
 $("mpBk").onclick=()=>{au.currentTime=Math.max(0,au.currentTime-10)};$("mpFw").onclick=()=>{if(au.duration)au.currentTime=Math.min(au.duration,au.currentTime+10)};
 $("mpSpd").oninput=e=>{P.spd=+e.target.value;ui()};$("mpSpdR").onclick=()=>{P.spd=1;ui()};
-window.__wcMp={au,toggle,step,an:()=>an,track:()=>cur&&T.get(cur)||null};
+window.__wcMp={au,toggle,step,an:()=>an,track:()=>cur&&T.get(cur)||null,lead:()=>{const l=presList()[0];return l?l.x:null}};
 $("mpViz").onclick=()=>{P.viz=((P.viz||0)+1)%5;svM();vz(!au.paused&&an?1:0)};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(au.paused)vz(0)}).observe($("mpViz"));
 /* ---- a-b loop ---- */
@@ -8424,7 +8474,7 @@ setInterval(()=>{if(ab&&ab.b!=null&&!au.paused&&au.currentTime>=ab.b)au.currentT
 /* ---- sleep timer ---- */
 let slT=0,slEnd=0;const SL=[0,5,15,30,60];
 function slUi(){const c=$("mpSleep"),m=+c.dataset.m||0;c.innerHTML=ic("moon")+(m?"sleep: "+Math.max(1,Math.ceil((slEnd-Date.now())/6e4))+" min left":"sleep timer: off")}
-$("mpSleep").onclick=()=>{const c=$("mpSleep"),n=SL[(SL.indexOf(+c.dataset.m||0)+1)%SL.length];clearTimeout(slT);c.dataset.m=n;slEnd=Date.now()+n*6e4;if(n)slT=setTimeout(()=>{pauseSoft();c.dataset.m=0;slUi();toast("sleep timer: music paused",3000)},n*6e4);slUi()};
+$("mpSleep").onclick=()=>{const c=$("mpSleep"),n=SL[(SL.indexOf(+c.dataset.m||0)+1)%SL.length];clearTimeout(slT);c.dataset.m=n;slEnd=Date.now()+n*6e4;if(n)slT=setTimeout(()=>{pauseSoft();LY.forEach(lyPause);c.dataset.m=0;slUi();toast("sleep timer: music paused",3000)},n*6e4);slUi()};
 /* ---- queue + playlists ---- */
 $("mpQClr").onclick=()=>{Q=[];drawQ()};
 $("mpNew").onclick=()=>{const n=prompt("playlist name")?.trim().slice(0,30);if(!n||PL[n])return n&&toast("you already have that playlist");PL[n]=[];sel=n;svP();drawList()};
@@ -8520,6 +8570,109 @@ $("mp8R").onclick=()=>{delete P.d8;svM();rvUi();fxApply()};
 $("mpFx").value=P.fx||"";
 $("mpFx").onchange=e=>{P.fx=e.target.value;P.spd=P.fx==="night"?1.25:P.fx==="slow"?.85:1;ui();rvUi();fxApply()};
 rvUi();
+/* ---- layers: play several songs at once. each layer has its own volume, speed, reverb, loop and rich presence switch ---- */
+const LYMAX=8,irC=new Map(),LYD={vol:80,spd:1,mix:0,size:2.4,damp:30,pre:0,loop:0,rp:1,mute:0,pr:""};
+const LYP={normal:{spd:1,mix:0,size:2.4,damp:30,pre:0},slow:{spd:.85,mix:35,size:2.4,damp:30,pre:20},night:{spd:1.25,mix:0,size:1.6,damp:30,pre:0}};
+const LYF=[["lyV","vol",v=>Math.round(v)+"%","lyVv",0],["lySp","spd",v=>(+v).toFixed(2)+"x","lySv",1],["lyRm","mix",v=>Math.round(v)+"%","lyRv",1],["lyRs","size",v=>(+v).toFixed(1)+"s","lyRsv",1],["lyDm","damp",v=>Math.round(v)+"%","lyDmv",1],["lyPd","pre",v=>Math.round(v)+"ms","lyPdv",1]];
+const sfp=e=>e.style.setProperty("--p",((e.value-e.min)/(e.max-e.min)*100)+"%");
+function lyCtx(){
+  if(lctx)return lctx;
+  try{lctx=new(window.AudioContext||window.webkitAudioContext)();lmast=lctx.createGain();lmast.gain.value=(P.lyv==null?100:P.lyv)/100;lmast.connect(lctx.destination)}catch{lctx=null}
+  return lctx}
+function lyIR(size){ // shared impulse responses, one per room size
+  const k=size.toFixed(1);if(irC.has(k))return irC.get(k);
+  const sr=lctx.sampleRate,len=Math.max(64,sr*size|0),ir=lctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  if(irC.size>12)irC.delete(irC.keys().next().value);irC.set(k,ir);return ir}
+/* each layer: element > fade > volume > dry ----------------------> master
+                                          └> pre-delay > convolver > damping > wet > master (only wired while reverb is audible) */
+function lyGraph(y){
+  if(y.n||y.nf)return;const cx=lyCtx();if(!cx){y.nf=1;return}
+  try{const src=cx.createMediaElementSource(y.a),f=cx.createGain(),g=cx.createGain(),dry=cx.createGain(),pre=cx.createDelay(.5),conv=cx.createConvolver(),damp=cx.createBiquadFilter(),wet=cx.createGain();
+    damp.type="lowpass";src.connect(f);f.connect(g);g.connect(dry);dry.connect(lmast);pre.connect(conv);conv.connect(damp);damp.connect(wet);wet.connect(lmast);
+    y.a.volume=1;y.n={src,f,g,dry,pre,conv,damp,wet,on:0,size:0,t:0,off:0}}
+  catch{y.nf=1;y.n=null}}
+function lyApply(y){
+  const c=y.c,a=y.a;
+  a.defaultPlaybackRate=a.playbackRate=c.spd;a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=false;a.loop=!!c.loop;
+  const n=y.n;if(!n){a.volume=c.mute?0:c.vol/100;return}
+  const t=lctx.currentTime,s=(p,v)=>p.setTargetAtTime(v,t,.04),mix=c.mix/100;
+  s(n.g.gain,c.mute?0:c.vol/100);
+  if(mix>0){clearTimeout(n.off);if(!n.on){n.g.connect(n.pre);n.on=1}}
+  else if(n.on){clearTimeout(n.off);n.off=setTimeout(()=>{if(y.c.mix===0&&n.on){try{n.g.disconnect(n.pre)}catch{}n.on=0}},400)}
+  if(mix>0&&n.size!==c.size){clearTimeout(n.t);const sz=c.size,build=()=>{n.conv.buffer=lyIR(sz);n.size=sz};if(!n.size)build();else n.t=setTimeout(build,140)}
+  s(n.pre.delayTime,c.pre/1000);
+  s(n.damp.frequency,18000*Math.pow(1200/18000,c.damp/100));
+  s(n.wet.gain,mix);
+  s(n.dry.gain,1-.4*mix)} // dry level makes room for the reverb so loudness stays even
+function lyFadeIn(y){const n=y.n;if(!n||!lctx)return;const t=lctx.currentTime;n.f.gain.cancelScheduledValues(t);if(P.fade){n.f.gain.setValueAtTime(.001,t);n.f.gain.linearRampToValueAtTime(1,t+.4)}else n.f.gain.setValueAtTime(1,t)}
+function lyPlay(y){clearTimeout(y.fo);lyGraph(y);lyApply(y);if(lctx&&lctx.state==="suspended")lctx.resume();y.a.play().catch(()=>{})}
+function lyPause(y){
+  const a=y.a,n=y.n;if(a.paused)return;
+  if(P.fade&&n&&lctx&&lctx.state==="running"){const t=lctx.currentTime;n.f.gain.cancelScheduledValues(t);n.f.gain.setValueAtTime(n.f.gain.value,t);n.f.gain.linearRampToValueAtTime(.001,t+.25);clearTimeout(y.fo);
+    y.fo=setTimeout(()=>{a.pause();n.f.gain.cancelScheduledValues(lctx.currentTime);n.f.gain.setValueAtTime(1,lctx.currentTime)},260)}
+  else a.pause()}
+let lyT=0;const lySave=()=>{clearTimeout(lyT);lyT=setTimeout(()=>{P.ly=LY.map(y=>({id:y.id,...y.c}));svM()},250)};
+function lyN(){$("mpLyN").textContent=LY.length?"("+LY.length+")":"";$("mpLyE").hidden=!!LY.length;$("mpLyBar").hidden=!LY.length}
+function lyRefresh(){LY.forEach(y=>{const e=y.el,x=y.x;e.querySelector(".mpTx b").textContent=x.title;e.querySelector(".mpTx small").textContent=x.artist||"unknown artist";e.querySelector("img").src=x.cu||NO});actMus()}
+function lySync(y){
+  const c=y.c,e=y.el,q=s=>e.querySelector(s);
+  LYF.forEach(([cl,k,f,vl])=>{const i=q("."+cl);i.value=c[k];sfp(i);q("."+vl).textContent=f(c[k])});
+  q(".lyPr").value=c.pr||"";
+  q(".lyRp").classList.toggle("on",!!c.rp);q(".lyRp").textContent="rich presence: "+(c.rp?"on":"off");
+  setIc(q(".lyMu"),c.mute||!c.vol?"mute":c.vol<40?"vol1":"vol");q(".lyMu").classList.toggle("on",!!c.mute);
+  setIc(q(".lyLp"),"loop");q(".lyLp").classList.toggle("on",!!c.loop);q(".lyLp").title=c.loop?"looping: on":"loop this layer";
+  setIc(q(".lyX"),"x");lyPaint(y)}
+function lyPaint(y){const a=y.a;y.el.classList.toggle("go",!a.paused);setIc(y.el.querySelector(".lyPl"),a.paused?"play":"pause")}
+function lyBuild(y){
+  const c=y.c,a=y.a,e=y.el=mk("div","lyc"),
+    rw=(lab,cl,min,max,step,vl)=>`<div class="mpRow"><small>${lab}</small><input type="range" class="lyr ${cl}" min="${min}" max="${max}" step="${step}"><span class="mpv ${vl}"></span></div>`;
+  e.innerHTML=`<div class="lyh"><img alt=""><span class="mpTx"><b></b><small></small></span><span class="lyb"><button type="button" class="lyPl" title="play / pause"></button><button type="button" class="lyMu" title="mute this layer"></button><button type="button" class="lyLp" title="loop this layer"></button><button type="button" class="lyX" title="remove layer"></button></span></div>`
+  +`<input type="range" class="lyr lySk" min="0" max="1000" step="1" value="0" aria-label="seek" style="margin-top:8px"><div class="mpTm"><small class="lyCu">0:00</small><small class="lyDu">0:00</small></div>`
+  +rw("volume","lyV",0,100,1,"lyVv")+rw("speed","lySp",.5,2,.05,"lySv")+rw("reverb","lyRm",0,100,1,"lyRv")
+  +`<div class="mpRow"><select class="lyPr" title="quick sound mode for this layer"><option value="">sound: custom</option><option value="normal">normal</option><option value="slow">slowed + reverb</option><option value="night">nightcore</option></select></div>`
+  +`<div class="mpRow"><button type="button" class="mpsw lyRp" style="flex:1" title="show this song in your rich presence (friends list + profile)">rich presence</button></div>`
+  +`<details class="lyd"><summary>room settings</summary>`+rw("room size","lyRs",.3,6,.1,"lyRsv")+rw("damping","lyDm",0,100,1,"lyDmv")+rw("pre-delay","lyPd",0,200,5,"lyPdv")+`</details>`;
+  const q=s=>e.querySelector(s),x=y.x;
+  q(".mpTx b").textContent=x.title;q(".mpTx small").textContent=x.artist||"unknown artist";q("img").src=x.cu||NO;
+  LYF.forEach(([cl,k,f,vl,man])=>{const i=q("."+cl);i.oninput=()=>{c[k]=+i.value;if(man)c.pr="";lyApply(y);lySync(y);lySave()}});
+  q(".lyPr").onchange=ev=>{const p=LYP[ev.target.value];if(!p)return;Object.assign(c,p,{pr:ev.target.value});lyApply(y);lySync(y);lySave()};
+  q(".lyPl").onclick=()=>a.paused?lyPlay(y):lyPause(y);
+  q(".lyMu").onclick=()=>{c.mute=c.mute?0:1;lyApply(y);lySync(y);lySave()};
+  q(".lyLp").onclick=()=>{c.loop=c.loop?0:1;lyApply(y);lySync(y);lySave()};
+  q(".lyRp").onclick=()=>{c.rp=c.rp?0:1;lySync(y);lySave();actMus();toast(c.rp?"this layer shows in rich presence":"this layer is hidden from rich presence",1800)};
+  q(".lyX").onclick=()=>lyRemove(y);
+  const sk=q(".lySk");sk.oninput=()=>{if(a.duration)a.currentTime=sk.value/1000*a.duration};
+  a.addEventListener("play",()=>{y.st=Date.now();lyGraph(y);lyApply(y);if(lctx&&lctx.state==="suspended")lctx.resume();lyFadeIn(y);lyPaint(y);actMus()});
+  ["pause","ended","emptied"].forEach(ev=>a.addEventListener(ev,()=>{lyPaint(y);actMus()}));
+  ["seeked","ratechange"].forEach(ev=>a.addEventListener(ev,()=>actMus()));
+  a.addEventListener("loadedmetadata",()=>{q(".lyDu").textContent=ft(a.duration);actMus()});
+  a.addEventListener("timeupdate",()=>{const d=a.duration;sk.style.setProperty("--p",(d?a.currentTime/d*100:0)+"%");q(".lyCu").textContent=ft(a.currentTime);if(document.activeElement!==sk&&d)sk.value=a.currentTime/d*1000});
+  tint(x).then(col=>{if(col)e.style.setProperty("--lyc",col)});
+  lySync(y);return e}
+function lyAdd(id,cfg,quiet){
+  const x=T.get(id);if(!x)return;
+  if(LY.length>=LYMAX)return toast("max "+LYMAX+" layers at once. remove one first",2500);
+  const a=new Audio();a.preload="metadata";a.src=x.url;$("mpLyA").append(a);
+  const y={lid:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id,x,a,c:Object.assign({},LYD,cfg||{}),st:0,n:null,nf:0,el:null};
+  LY.push(y);$("mpLyL").append(lyBuild(y));lyApply(y);lyN();lySave();
+  if(!quiet){$("mpLyD").open=true;if(window.__wcStat)window.__wcStat("mp3");lyPlay(y);toast("layered: "+x.title+" ("+LY.length+" playing together)",2200)}
+  drawList();return y}
+function lyRemove(y){
+  const i=LY.indexOf(y);if(i<0)return;LY.splice(i,1);clearTimeout(y.fo);
+  try{y.a.pause();y.a.removeAttribute("src");y.a.load()}catch{}
+  if(y.n){clearTimeout(y.n.t);clearTimeout(y.n.off);Object.values(y.n).forEach(v=>{if(v&&v.disconnect)try{v.disconnect()}catch{}})}
+  y.a.remove();y.el.remove();lyN();lySave();actMus();drawList()}
+function lyRestore(){(P.ly||[]).slice(0,LYMAX).forEach(o=>{if(o&&T.has(o.id)){const cfg={...o};delete cfg.id;lyAdd(o.id,cfg,true)}});if(LY.length)$("mpLyD").open=true}
+$("mpLyM").value=P.lyv==null?100:P.lyv;sfp($("mpLyM"));$("mpLyMv").textContent=$("mpLyM").value+"%";
+$("mpLyM").oninput=e=>{P.lyv=+e.target.value;sfp(e.target);$("mpLyMv").textContent=P.lyv+"%";if(lctx&&lmast)lmast.gain.setTargetAtTime(P.lyv/100,lctx.currentTime,.04);svM()};
+$("mpLyPa").onclick=()=>{pauseSoft();LY.forEach(lyPause)};
+$("mpLyPl").onclick=()=>{if(cur&&au.paused)au.play().catch(()=>{});LY.forEach(y=>{if(y.a.paused)lyPlay(y)})};
+$("mpLyX").onclick=()=>{if(LY.length&&confirm("remove all layers? (your library is not touched)"))[...LY].forEach(lyRemove)};
+/* main player: its own rich presence switch */
+const rpUi=()=>{const b=$("mpRP");b.classList.toggle("on",P.rp!==0);b.textContent="main track: rich presence "+(P.rp!==0?"on":"off")};
+$("mpRP").onclick=()=>{P.rp=P.rp===0?1:0;svM();rpUi();actMus();toast(P.rp!==0?"main track shows in rich presence":"main track hidden from rich presence",1800)};
+rpUi();lyN();
 /* ---- share + mini player ---- */
 $("mpShare").onclick=()=>{const x=cur&&T.get(cur);if(!x)return toast("play a song first");const c=v=>v.replace(/[*_~`]/g,"");msg.value=(msg.value?msg.value+" ":"")+"🎧 listening to **"+c(x.title)+"**"+(x.artist?" by "+c(x.artist):"");toast("added to your message box")};
 const mini=mk("div","",'<img alt=""><b></b><button title="previous"></button><button title="play / pause"></button><button title="next"></button><button title="hide mini player"></button>');
@@ -8533,7 +8686,7 @@ mini.onpointerdown=e=>{if(e.target.closest("button"))return;const r=mini.getBoun
   mini.onpointermove=v=>{mini.style.right="auto";mini.style.left=Math.max(0,Math.min(innerWidth-r.width,v.clientX-dx))+"px";mini.style.top=Math.max(0,Math.min(innerHeight-r.height,v.clientY-dy))+"px"};
   mini.onpointerup=mini.onpointercancel=()=>{mini.onpointermove=null}};
 miniUi();
-(async()=>{try{(await st("readonly",s=>s.getAll())).sort((a,b)=>a.t-b.t).forEach(hydrate)}catch{}Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(id=>T.has(id)));if(P.last&&T.has(P.last)){cur=P.last;au.src=T.get(cur).url;au.addEventListener("loadedmetadata",()=>{if(P.pos)au.currentTime=Math.min(P.pos,au.duration||P.pos)},{once:true});paint()}drawList()})();
+(async()=>{try{(await st("readonly",s=>s.getAll())).sort((a,b)=>a.t-b.t).forEach(hydrate)}catch{}Object.keys(PL).forEach(n=>PL[n]=PL[n].filter(id=>T.has(id)));lyRestore();if(P.last&&T.has(P.last)){cur=P.last;au.src=T.get(cur).url;au.addEventListener("loadedmetadata",()=>{if(P.pos)au.currentTime=Math.min(P.pos,au.duration||P.pos)},{once:true});paint()}drawList()})();
 }
 
 /* ===== images + gifs: send by link or upload (embedded), favorites =====
@@ -9665,10 +9818,11 @@ addCard("tab-custom","banner effect · now playing · profile music",[el("label"
 /* publish now-playing */
 let npR=null;
 function npPush(){const au=$("mpAud"),mp=window.__wcMp;if(!me)return;const r=ref(db,`profiles/${me.name}/np`);
-const x=mp&&mp.track();
-if(LS("wc_np","0")==="1"&&au&&!au.paused&&x){set(r,{t:String(x.title||"").slice(0,80),a:String(x.artist||"").slice(0,60),ts:Date.now()}).catch(()=>{});onDisconnect(r).remove().catch(()=>{})}
+const x=mp&&(mp.lead?mp.lead():mp.track());
+if(LS("wc_np","0")==="1"&&x){set(r,{t:String(x.title||"").slice(0,80),a:String(x.artist||"").slice(0,60),ts:Date.now()}).catch(()=>{});onDisconnect(r).remove().catch(()=>{})}
 else remove(r).catch(()=>{})}
 {const au=$("mpAud");if(au)["play","pause","ended","emptied"].forEach(e=>au.addEventListener(e,()=>setTimeout(npPush,150)))}
+window.__wcNpPush=npPush;
 /* viewing */
 let pa=null,tok=0;
 const pmStop=()=>{if(pa){try{pa.pause()}catch{}pa=null}};
