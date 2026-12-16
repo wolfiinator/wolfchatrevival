@@ -2611,7 +2611,7 @@ function toast(msg, ms = 1800) {
 }
 
 /* ---------- profile state ---------- */
-let me = null, started = false, profiles = {};
+let me = null, started = false, profiles = {}, profRaw = null, fIdx = null, fN = -1;
 
 function cleanVape(v) {
   const id = x => String(x).replace(/[^\w-]/g, "").slice(0, 30), ids = a => Array.isArray(a) ? a.slice(0, 300).map(id).filter(Boolean) : [], bat = {};
@@ -2647,11 +2647,12 @@ function cleanAltersPub(a) {
     return o.name ? o : null;
   }).filter(Boolean);
 }
+function fold(s) { return s == null ? "" : String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 function cleanProfile(d) {
   const s = (k, n = 300) => typeof d[k] === "string" ? d[k].slice(0, n) : "";
   const im = k => typeof d[k] === "string" && d[k].length < (/^data:image\/gif/.test(d[k]) ? 1000000 : 500000) ? safeImg(d[k]) : "";
   return {
-    name: (s("name", 20) || s("username", 20)).replace(/[^\w-]/g, ""),
+    name: (s("name", 20) || s("username", 20)).replace(/[^\w\u00e0-\u00f6\u00f8-\u00ff-]/g, ""),
     displayName: s("displayName", 160), pronouns: s("pronouns", 20), decor: okDecor(d.decor) ? d.decor : "", bio: s("bio", 2000), status: s("status", 200),
     pfp: im("pfp"), banner: im("banner"),
     color: hex(s("color", 7) || s("profileColor", 7)) || "#1e3a8a",
@@ -2707,7 +2708,28 @@ let altEd = null;
    a link only counts when both records carry the same login key, so nobody can just claim to be your alter. */
 const MY_ALTS = new Set();
 const mainOf = n => { const p = profiles[n], m = p?.altOf; return m && p.key && profiles[m]?.key === p.key ? m : n; };
-const isMine = n => !!me && (n === me.name || MY_ALTS.has(n) || mainOf(n) === me.name);
+const isMine = n => !!me && (n === me.name || MY_ALTS.has(n) || mainOf(n) === me.name || (lcFold(n) === lcFold(me.name) && aliasKey(n)));
+/* aurelie / aurélie are one person: lookups ignore accents, and a profile is only treated as "someone else" if another account really owns that exact spelling */
+const lcFold = s => fold(String(s || "").toLowerCase());
+const hasProf = k => !!profRaw && Object.prototype.hasOwnProperty.call(profRaw, k);
+const ownsProf = k => hasProf(k) && !!auth.currentUser && profRaw[k] && profRaw[k].key === auth.currentUser.uid;
+const aliasKey = k => !hasProf(k) || ownsProf(k);
+function foldIndex() { const ks = Object.keys(profRaw); if (fIdx && ks.length === fN) return fIdx; fIdx = new Map(); for (const k of ks) { const f = fold(k); if (!fIdx.has(f)) fIdx.set(f, k); } fN = ks.length; return fIdx; }
+function resolveKey(n) { n = String(n || ""); if (!profRaw || !n || hasProf(n)) return n; return foldIndex().get(fold(n)) || n; }
+const foldTaken = n => !!profRaw && Object.keys(profRaw).some(k => k !== n && fold(k) === fold(n) && !ownsProf(k));
+function aliasProfiles(o) { profRaw = o; fIdx = null; return new Proxy(o, {
+  get(t, k, r) { if (typeof k === "string" && !(k in t)) { const j = resolveKey(k); if (j !== k) return t[j]; } return Reflect.get(t, k, r); },
+  has(t, k) { return k in t || (typeof k === "string" && resolveKey(k) !== k); }
+}); }
+/* one-time: old messages saved under the other spelling get moved onto the current name (skipped if someone else owns that spelling) */
+async function mergeAliasMessages() {
+  if (!me || !auth.currentUser) return;
+  const flag = "wc_aliasmerge_" + me.name; try { if (localStorage.getItem(flag)) return; } catch {}
+  const mf = lcFold(me.name), up = {};
+  const scan = async path => { try { (await get(ref(db, path))).forEach(c => { const nm = c.val() && c.val().name; if (typeof nm === "string" && nm !== me.name && lcFold(nm) === mf && aliasKey(nm)) up[path + "/" + c.key + "/name"] = me.name; }); } catch {} };
+  await scan("messages"); await scan("globalMessages");
+  try { if (Object.keys(up).length) await update(ref(db), up); localStorage.setItem(flag, "1"); } catch (e) { console.error(e); }
+}
 const activeAlt = () => window.__wcActive?.() || null;
 const sender = () => activeAlt()?.name || me.name;
 const ed = () => altEd ? altEd.p : me;
@@ -2942,7 +2964,7 @@ const fail = () => {
   $("loadTxt").textContent = "can't reach the database. check your firebase rules and your connection.";
 };
 
-const MD = /(!\[[^\]]*\]\(https:\/\/[^\s)]+\)|<img\s[^>]*>|`[^`\n]+`|\*\*[^*]+?\*\*|__[^_]+?__|\*[^*\n]+?\*|~~[^~]+?~~|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|@[\w-]{2,20})/g;
+const MD = /(!\[[^\]]*\]\(https:\/\/[^\s)]+\)|<img\s[^>]*>|`[^`\n]+`|\*\*[^*]+?\*\*|__[^_]+?__|\*[^*\n]+?\*|~~[^~]+?~~|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|@[\wé-]{2,20})/g;
 /* ---- embedded images + gifs: ![alt](https://...) or <img src="https://..."> (messages, display names, status, bio, profile fields) ---- */
 function mkEmb(u, alt, click) {
   const sf = safeImg(String(u).replace(/&amp;/g, "&")); if (!sf || !/^https:/.test(sf)) return document.createTextNode("");
@@ -2976,7 +2998,7 @@ function mdInto(el, text) {
     let n;
     if (x[0] === "!" || x.startsWith("<img")) n = embFromToken(x, true);
     else if (x[0] === "`") { n = document.createElement("code"); n.textContent = x.slice(1, -1); }
-    else if (x[0] === "@") { n = document.createElement("span"); n.className = "mention" + (x.slice(1).toLowerCase() === me.name.toLowerCase() ? " me" : ""); n.textContent = x; }
+    else if (x[0] === "@") { n = document.createElement("span"); n.className = "mention" + (lcFold(x.slice(1)) === lcFold(me.name) ? " me" : ""); n.textContent = x; }
     else if (x[0] === "[") { const m = x.match(/^\[([^\]]+)\]\((.+)\)$/); n = document.createElement("a"); n.href = m[2]; n.target = "_blank"; n.rel = "noopener noreferrer"; mdInto(n, m[1]); }
     else { const t = x.startsWith("**") ? "strong" : x.startsWith("__") ? "u" : x.startsWith("~~") ? "s" : "em", k = t === "em" ? 1 : 2; n = document.createElement(t); mdInto(n, x.slice(k, -k)); }
     el.append(n);
@@ -4196,7 +4218,7 @@ function reqOff() { return me?.privacy?.req === "none"; }
 const fset = (u, a, b) => update(ref(db), { [`friends/${me.name}/${u}`]: a, [`friends/${u}/${me.name}`]: b });
 const unfriend = u => fset(u, null, null).catch(() => toast("couldn't update (check firebase rules)", 3000));
 async function addFriend(u) {
-  u = (u || "").trim().toLowerCase(); if (!u || u === me.name) return;
+  u = resolveKey((u || "").trim().toLowerCase()); if (!u || u === me.name) return;
   const ps = await get(ref(db, "profiles/" + u));
   if (!ps.exists()) return toast("no user with that name");
   const st = friends[u];
@@ -4237,7 +4259,7 @@ $("fr").addEventListener("click", e => { if (e.target === $("fr")) $("fr").class
 let groups = {}, grpUn = {};
 const goGroup = id => { const g = groups[id]; if (g) enterRoom({ title: "👪 " + g.name, path: `groupMessages/${id}`, group: id, owner: g.owner }); };
 async function newGroup() {
-  const names = prompt("usernames to add, separated by commas")?.split(",").map(x => x.trim().toLowerCase()).filter(Boolean); if (!names?.length) return;
+  const names = prompt("usernames to add, separated by commas")?.split(",").map(x => resolveKey(x.trim().toLowerCase())).filter(Boolean); if (!names?.length) return;
   const ok = [];
   for (const u of new Set(names)) { if (u === me.name) continue; (await get(ref(db, "profiles/" + u))).exists() ? ok.push(u) : toast(`no user "${u}"`, 2500); }
   if (!ok.length) return;
@@ -4303,7 +4325,7 @@ $("srvInvite").onclick = () => navigator.clipboard.writeText(curSrv).then(() => 
 $("srvClose").onclick = () => $("srv").classList.remove("active");
 $("srv").addEventListener("click", e => { if (e.target === $("srv")) $("srv").classList.remove("active"); });
 async function newDm() {
-  const u = prompt("username to message")?.trim().toLowerCase(); if (!u || u === me.name) return;
+  const u = resolveKey(prompt("username to message")?.trim().toLowerCase()); if (!u || u === me.name) return;
   if (!(await get(ref(db, "profiles/" + u))).exists()) return toast("no user with that name");
   goDm(u);
 }
@@ -5097,7 +5119,8 @@ $("renameBtn").onclick = async () => {
   if (altEd) return altEd.setHandle($("fName").value.trim().toLowerCase());
   const n = $("fName").value.trim().toLowerCase(), old = me.name;
   if (n === old) return;
-  if (!/^[a-z0-9_-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+  if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+  if (foldTaken(n)) return toast("that username is taken", 2500);
   const np = { ...me, name: n };
   try {
     if (!(await claim(np))) return toast("that username is taken", 2500);
@@ -5207,7 +5230,7 @@ async function start() {
   try { admWatch(); } catch {}
   const __feedT0 = Date.now(), __feedSeen = new Set(); let __feedInit = false;
   onValue(ref(db, "profiles"), s => {
-    profiles = Object.assign(s.val() || {}, ARCHP); for (const k in profiles) if (profiles[k] && profiles[k].ap) profiles[k] = applyAp(profiles[k]); document.querySelectorAll(".message").forEach(paint); refreshFaces();
+    profiles = Object.assign(s.val() || {}, ARCHP); for (const k in profiles) if (profiles[k] && profiles[k].ap) profiles[k] = applyAp(profiles[k]); profiles = aliasProfiles(profiles); if (!window.__aliasMerged) { window.__aliasMerged = true; mergeAliasMessages(); } document.querySelectorAll(".message").forEach(paint); refreshFaces();
     try {
       const AC_ = window.__wcAC || [], GS = window.__wcGS; let fresh = false;
       Object.entries(profiles).forEach(([u, p]) => Object.entries(p?.achT || {}).forEach(([id, t]) => {
@@ -5266,7 +5289,8 @@ $("firstPfp").onchange = async e => {
 };
 $("firstCreate").onclick = async () => {
   const n = $("firstName").value.trim().toLowerCase();
-  if (!/^[a-z0-9_-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+  if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+  if (foldTaken(n)) return toast("that username is taken", 2500);
   const p = cleanProfile({ name: n, joinDate: new Date().toISOString() });
   p.coins=Math.min(ownerSafeNumber(OWNER_CFG.maxWallet,1e12,1,1e15),ownerSafeNumber(OWNER_CFG.welcomeCoins,1000,0,1e9));
   p.pfp = firstPic;
@@ -5277,7 +5301,7 @@ $("firstImportBtn").onclick = async () => {
   const f = $("firstImport").files[0]; if (!f) return toast("select a profile file");
   try {
     const p = cleanProfile(JSON.parse(await f.text()));
-    if (!/^[\w-]{2,20}$/.test(p.name)) throw 0;
+    if (!/^[\w\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(p.name)) throw 0;
     setMe(p); toast("profile loaded ✅");
   } catch { toast("invalid profile file"); }
 };
@@ -6960,7 +6984,7 @@ function drawPanel(first) {
 }
 feed.on(async m => {
   if (!nOn || document.hasFocus()) return;
-  const mention = new RegExp("@" + me.name + "(?![\\w-])", "i").test(m.text);
+  const mention = new RegExp("@" + fold(me.name) + "(?![\\w-])", "i").test(fold(m.text));
   let glob = true; try { glob = JSON.parse(localStorage.getItem("wc_ss"))?.glob !== false; } catch {}
   if (!(m.room.dm || mention || ((m.room === GLOBAL || m.room === OWNERCHAT) && glob))) return;
   const v = pending.get(m.path) || { where: m.where, room: m.room, items: [] };
@@ -7550,7 +7574,7 @@ async function publish(a){if(!me||!me.name||!a||!a.handle)return;const d=alterDr
   try{await update(ref(db,"profiles/"+a.handle),o);profiles[a.handle]={...(profiles[a.handle]||{}),...o};document.querySelectorAll(".message").forEach(paint)}
   catch(e){console.error(e);toast("couldn't publish the alter account (check firebase rules)",4000)}}
 async function claimHandle(id,h){load();const a=find(id);if(!a)return false;
-  if(!/^[a-z0-9_-]{2,20}$/.test(h)){toast("username: 2-20 letters, numbers, _ or -",2500);return false}
+  if(!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(h)){toast("username: 2-20 letters, numbers, _ or -",2500);return false}
   if(h===a.handle)return true;
   if(h===me.name||S.alters.some(x=>x!==a&&x.handle===h)){toast("that username is taken",2500);return false}
   const uid=auth.currentUser.uid,old=a.handle;
@@ -9552,8 +9576,8 @@ function readOwnerSettingsForm(){
 }
 async function ownerMoneyAction(){
   if(!isOwner())return toast("owner only");
-  const target=$("ownerMoneyTarget").value.trim().toLowerCase(),amount=Number($("ownerMoneyAmount").value),action=$("ownerMoneyAction").value;
-  if(!/^[a-z0-9_-]{2,20}$/.test(target))return toast("enter a valid username");
+  const target=resolveKey($("ownerMoneyTarget").value.trim().toLowerCase()),amount=Number($("ownerMoneyAmount").value),action=$("ownerMoneyAction").value;
+  if(!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(target))return toast("enter a valid username");
   if(!Number.isSafeInteger(amount)||amount<0||amount>1e15)return toast("enter a whole coin amount from 0 to 1 quadrillion");
   if(action!=="set"&&amount<1)return toast("enter an amount above zero");
   const status=$("ownerMoneyStatus");status.textContent="checking profile…";
@@ -9639,8 +9663,8 @@ function modLog(action,target,reason,extra={}) {
 }
 async function modAction(action,minutes=0) {
   if(!modOwner()) return;
-  let target=$("modTarget").value.trim().toLowerCase(); const reason=modReason();
-  if(!/^[a-z0-9_-]{2,20}$/.test(target)) return toast("enter a valid username");
+  let target=resolveKey($("modTarget").value.trim().toLowerCase()); const reason=modReason();
+  if(!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(target)) return toast("enter a valid username");
   if(target===OWNER) return toast("the owner account cannot be moderated here");
   try {
     const profile=await get(ref(db,"profiles/"+target));
@@ -9718,8 +9742,8 @@ function initOwnerConsole() {
   $("modBan").onclick=()=>modAction("ban");$("modUnban").onclick=()=>modAction("unban");
   $("modClearTimeout").onclick=()=>modAction("clear-timeout");
   $("reportSubmit").onclick=async()=>{
-    const target=$("reportTarget").value.trim().toLowerCase(),reason=$("reportReason").value.trim();
-    if(!/^[a-z0-9_-]{2,20}$/.test(target)||!reason)return toast("enter a valid username and report reason");
+    const target=resolveKey($("reportTarget").value.trim().toLowerCase()),reason=$("reportReason").value.trim();
+    if(!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(target)||!reason)return toast("enter a valid username and report reason");
     if(target===me.name)return toast("you can't report yourself");
     try{await push(modRef("reports"),{target,reason:reason.slice(0,1000),from:me.name,room:room?.title||"unknown",status:"open",at:Date.now()});$("reportReason").value="";toast("report submitted");}
     catch{toast("couldn't submit report · check Firebase rules",3500);}
@@ -9758,7 +9782,7 @@ const ADM_GS = [-1e7, 1e9];
 const ADM_LIM = { xp: 1e8, streak: 1e5, coins: 1e15, messageCount: 1e9 };
 const admLvl = x => Math.floor(Math.sqrt((x || 0) / 40)) + 1;        // same curve as lvl()
 const admXpFor = l => 40 * (l - 1) * (l - 1);                        // first xp of level l
-const admName = s => String(s || "").trim().toLowerCase();
+const admName = s => resolveKey(String(s || "").trim().toLowerCase());
 const admInt = (v, max) => { if (v === "" || v == null) return null; const n = Math.floor(+v); return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : null; };
 const admIds = v => (Array.isArray(v) ? v : Object.values(v || {})).map(String).filter(i => /^\w{1,20}$/.test(i)).slice(0, 600);
 const admKey = () => "wc_adm_" + ACTIVE;
@@ -9863,7 +9887,7 @@ function admFill() {
 }
 async function admLoad() {
   const t = admName($("admTarget").value);
-  if (!/^[a-z0-9_-]{2,20}$/.test(t)) return toast("enter a valid username");
+  if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(t)) return toast("enter a valid username");
   admSay("loading…");
   let p = admP(t);
   if (!p) { try { p = (await get(ref(db, "profiles/" + t))).val(); } catch {} if (p) profiles[t] = applyAp(p); }
