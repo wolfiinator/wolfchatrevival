@@ -3449,6 +3449,11 @@ function checkDies(el, m) {
   // only fresh messages, not history loaded when entering a room
   const ts = +m.ts || 0;
   if (!ts || ts < PAGE_START - 3000 || Date.now() - ts > 30000) return;
+  playDies(el);
+}
+function playDies(el) {
+  if (!el || el.dataset.died || el.style.display === "none") return;
+  el.dataset.died = "1";
   const r = el.getBoundingClientRect();
   const ghost = el.cloneNode(true);
   ghost.querySelectorAll(".acts,.del,.quick").forEach(n => n.remove());
@@ -9669,7 +9674,7 @@ async function modAction(action,minutes=0) {
   try {
     const profile=await get(ref(db,"profiles/"+target));
     if(!profile.exists() && action!=="unban" && action!=="clear-timeout") throw new Error("user not found");
-    { const v=profile.val(); if(v?.altOf && v.key && (await get(ref(db,"profiles/"+v.altOf))).val()?.key===v.key) { target=v.altOf; if(target===OWNER) return toast("the owner account cannot be moderated here"); } }
+    { const v=profile.val(), altBanned=action==="unban"&&(await get(modRef("bans/"+target))).exists(); if(!altBanned && v?.altOf && v.key && (await get(ref(db,"profiles/"+v.altOf))).val()?.key===v.key) { target=v.altOf; if(target===OWNER) return toast("the owner account cannot be moderated here"); } }
     const now=Date.now(), up={};
     if(action==="warn") { const k=push(modRef("warnings/"+target)).key; up["moderation/warnings/"+target+"/"+k]={reason,by:me.name,at:now}; }
     if(action==="timeout") up["moderation/timeouts/"+target]={until:now+minutes*60000,minutes,reason,by:me.name,at:now};
@@ -9753,9 +9758,11 @@ function initOwnerConsole() {
 async function moderationSendCheck(text) {
   try {
     if((OWNER_CFG.maintenanceMode||OWNER_CFG.readOnlyMode)&&me.name!==OWNER){toast(OWNER_CFG.maintenanceMode?"wolfchat is in maintenance mode":"chat is read-only",3500);return false;}
-    const [banSnap,timeoutSnap,settingsSnap]=await Promise.all([
-      get(modRef("bans/"+me.name)),get(modRef("timeouts/"+me.name)),get(modRef("settings"))
+    const act=(()=>{try{return window.__wcActive?.()||null}catch{return null}})();
+    const [banSnap,timeoutSnap,settingsSnap,altBanSnap]=await Promise.all([
+      get(modRef("bans/"+me.name)),get(modRef("timeouts/"+me.name)),get(modRef("settings")),act?get(modRef("bans/"+act.name)):Promise.resolve(null)
     ]);
+    if(altBanSnap&&altBanSnap.exists()){toast("@"+act.name+" is banned: "+(altBanSnap.val()?.reason||"no reason supplied")+" (switch back to your own profile)",4500);return false;}
     if(banSnap.exists()){toast("your account is banned: "+(banSnap.val()?.reason||"no reason supplied"),4500);return false;}
     const timeout=timeoutSnap.val();
     if(timeout?.until>Date.now()){toast("you are timed out for "+Math.ceil((timeout.until-Date.now())/60000)+" more minute(s)");return false;}
@@ -9964,7 +9971,7 @@ function admInit() {
 /* ===== touhou bullet hell =====
    a new message containing "touhou" turns the screen into a 30s bullet hell for everyone in the room.
    move with wasd / arrows (shift = focus, slower), or drag on touch. the white dot is your hitbox.
-   get hit = your account is banned (moderation/bans/<you>). wolf + the 🔖 tagged accounts are immune. */
+   get hit = your account is banned (moderation/bans/<you>). wolf + the 🔖 tagged accounts are immune, but their alter accounts are NOT (an alter in use gets its own ban). */
 {
 const DUR = 30000, COOLDOWN = 15000;
 let active = false, lastEnd = 0; const seen = new Set();
@@ -9973,7 +9980,8 @@ window.__touhou = key => {
   if (active || !me || document.hidden || Date.now() - lastEnd < COOLDOWN) return;
   active = true;
   const refocus = document.activeElement === $("msg"); document.activeElement?.blur?.();
-  const immune = admIs(), cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const alt = (() => { try { return window.__wcActive?.() || null; } catch { return null; } })(), banName = alt ? alt.name : me.name,
+    immune = admIs() && !alt, cv = document.createElement("canvas"), g = cv.getContext("2d");
   const dpr = Math.min(devicePixelRatio || 1, 2); let W = 0, H = 0, S = 0;
   const fit = () => { W = innerWidth; H = innerHeight; S = Math.min(W, H); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
   fit(); addEventListener("resize", fit);
@@ -10001,8 +10009,8 @@ window.__touhou = key => {
   const ban = async () => {
     if (immune) { toast("hit · but you're tagged, so you're immune 🔖", 2500); return; }
     try {
-      if ((await get(modRef("bans/" + me.name))).exists()) return;
-      await set(modRef("bans/" + me.name), { reason: "got hit by a touhou bullet", by: "touhou", at: Date.now() });
+      if ((await get(modRef("bans/" + banName))).exists()) return;
+      await set(modRef("bans/" + banName), { reason: "got hit by a touhou bullet", by: "touhou", at: Date.now() });
       toast("you got hit · account banned 💀", 5000);
     } catch { toast("you got hit (couldn't write the ban · check firebase rules)", 4500); }
   };
@@ -10071,6 +10079,28 @@ window.__touhou = key => {
   }
   raf = requestAnimationFrame(frame);
 };
+}
+
+/* ===== banned = their last 5 messages "die" (same effect as *dies*) =====
+   watches moderation/bans; a fresh ban (written in the last 30s) plays the dies effect, staggered, on that profile's last 5
+   loaded messages. a banned main login also covers its alter accounts. needs read access on moderation/bans. */
+{
+const seenBan = new Set();
+const dieLast5 = name => {
+  const els = [...document.querySelectorAll(".message[data-name]")].filter(e => e.style.display !== "none" && !e.dataset.died && (e.dataset.name === name || mainOf(e.dataset.name) === name)).slice(-5);
+  els.reverse().forEach((e, i) => setTimeout(() => { if (e.isConnected) playDies(e); }, i * 700));
+};
+window.__dieLast5 = dieLast5;
+const iv = setInterval(() => {
+  if (!me || !me.name) return; clearInterval(iv);
+  try {
+    onChildAdded(modRef("bans"), s => {
+      const v = s.val() || {}, n = s.key;
+      if (seenBan.has(n + v.at) || !v.at || Date.now() - v.at > 30000) return;
+      seenBan.add(n + v.at); if (document.hidden) return; dieLast5(n);
+    }, () => {});
+  } catch {}
+}, 1000);
 }
 
 /* ===== wolfchat additions: seasons · background visualizer · profile extras · pixel board ===== */
