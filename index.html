@@ -1586,7 +1586,7 @@ button{border-radius:8px;border-color:var(--line)}
     <div class="hr"><div id="connEl" class="conn" title="checking connection..."></div></div>
   </header>
   <div class="body"><div id="side"><nav id="rooms"></nav><div id="ubar"><div id="ubMain" tabindex="0" role="button" title="your profile"><span class="ubav"><img id="ubAv" alt=""><img id="ubDecor" class="decor" alt="" hidden><i id="ubDot" class="dot"></i></span><span class="ubtx"><b id="ubName"></b><small id="ubSt"></small></span></div><button id="gear" title="settings">⚙️</button></div></div><div class="col">
-  <div class="rt"><b id="roomTitle"></b><span><button id="grpBtn" hidden>⚙ group</button> <button id="archUsersBtn" hidden>👥 archive users</button> <button id="pinBtn">📌 0</button></span></div><div id="pinList"></div>
+  <div class="rt"><b id="roomTitle"></b><span><button id="grpBtn" hidden>⚙ group</button> <button id="archUsersBtn" hidden>👥 archive users</button> <button id="gPlayersBtn" hidden>👥 players</button> <button id="pinBtn">📌 0</button></span></div><div id="pinList"></div>
   <div id="loading"><div class="loader" id="loader"></div><span id="loadTxt">loading messages...</span></div>
   <main id="chat"></main>
   <div id="typing"></div><div id="replyBar" hidden><span id="replyTxt"></span><button id="replyX">✕</button></div>
@@ -2187,10 +2187,12 @@ where ADMIN is:
 <div id="auth"><div class="fc">
   <h2>wolfchat.</h2>
   <div id="authForm">
-    <label>email</label><input type="email" id="aEmail" placeholder="you@example.com">
+    <label id="aEmailLbl">email</label><input type="text" inputmode="email" id="aEmail" placeholder="you@example.com" autocapitalize="off" autocomplete="username" spellcheck="false">
     <label>password</label><input type="password" id="aPass" placeholder="6+ characters">
+    <div id="codeRow" hidden><label>access code</label><input type="text" id="aCode" placeholder="enter code" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
     <div class="row"><button id="loginBtn">log in</button><button id="signupBtn">sign up</button></div>
     <button class="wide" id="forgotBtn">forgot password</button>
+    <button class="wide" id="codeBtn" type="button">have a code?</button>
   </div>
   <div id="verifyPane" hidden>
     <div class="box">we sent a verification email to <span id="verifyMail"></span>. open the link in it, then continue.</div>
@@ -2652,7 +2654,8 @@ function cleanProfile(d) {
   const s = (k, n = 300) => typeof d[k] === "string" ? d[k].slice(0, n) : "";
   const im = k => typeof d[k] === "string" && d[k].length < (/^data:image\/gif/.test(d[k]) ? 1000000 : 500000) ? safeImg(d[k]) : "";
   return {
-    name: (s("name", 20) || s("username", 20)).replace(/[^\w\u00e0-\u00f6\u00f8-\u00ff-]/g, ""),
+    name: d.dev === true ? (s("name", 20) || s("username", 20)).replace(/[\u0000-\u001f\u007f.$#\[\]\/]/g, "") : (s("name", 20) || s("username", 20)).replace(/[^\w\u00e0-\u00f6\u00f8-\u00ff-]/g, ""),
+    ...(d.dev === true ? { dev: true } : {}),
     displayName: s("displayName", 160), pronouns: s("pronouns", 20), decor: okDecor(d.decor) ? d.decor : "", bio: s("bio", 2000), status: s("status", 200),
     pfp: im("pfp"), banner: im("banner"),
     color: hex(s("color", 7) || s("profileColor", 7)) || "#1e3a8a",
@@ -2935,6 +2938,7 @@ const ecode = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
 const GLOBAL = { title: "# global", path: "globalMessages" };
 /* "owner chat" is the old global chat (same database path, so all its history is kept); only the owner + tagged accounts can open it */
 const OWNERCHAT = { title: "# owner chat", path: "messages", ownerChat: true };
+let gHidden = false; // true = the owner hid this account from #global
 let room = GLOBAL, unsub = [], loaded = false, unread = 0, msgs = {}, pins = {}, replyTo = null, dms = [], servers = {}, srvUn = {}, lastTyping = {}, tt = 0, tIdle;
 const tkey = () => room.path.replaceAll("/", "_");
 const orig = document.title; let baseTitle = orig, favImg = null, misc = {};
@@ -3502,6 +3506,7 @@ function addMessage(key, m) {
 }
 
 async function send() {
+  if (room.none) return;
   const v = msg.value.replace(/^\s*\n/, "").replace(/\s+$/, ""); if (!v.trim()) return;
   if (room.dm && profiles[room.dm]?.privacy?.dms === "friends" && friends[room.dm] !== "friend") return toast(`${room.dm} only takes dms from friends`, 3000);
   if (!(await moderationSendCheck(v))) return;
@@ -3649,6 +3654,7 @@ function wcSetPaused(v) { // search needs every message's text, so pause while s
   chat.querySelectorAll(".message").forEach(n => { if (v) wcRestore(n); else { wcIO.unobserve(n); wcIO.observe(n); } });
 }
 function enterRoom(r) {
+  if (r === GLOBAL && gHidden) return enterBlank(); // hidden from #global: no channel, no messages
   if (r && r.path === "messages" && !admIs()) { toast("owner chat is only for tagged accounts", 2500); r = GLOBAL; }
   document.body.classList.remove("archRoom","cboxRoom"); $("archUsersBtn").hidden = true;
   unsub.forEach(f => f()); unsub = [];
@@ -3668,6 +3674,61 @@ function enterRoom(r) {
   get(q).then(hideLoad).catch(fail); setTimeout(fail, 10000);
   if (innerWidth < 700) document.querySelector(".body").classList.add("hide");
 }
+/* ===== hide people from #global (owner only) =====
+   hidden accounts lose the channel: it's removed from their sidebar, never loads, and sends no notifications.
+   stored at globalHidden/<uid> and globalHidden/n_<username> (so renaming doesn't escape it). */
+function enterBlank() {
+  document.body.classList.remove("archRoom", "cboxRoom"); $("archUsersBtn").hidden = true;
+  unsub.forEach(f => f()); unsub = [];
+  room = { title: "wolfchat", path: "__none", none: true }; roomGen++; chat.replaceChildren(); msgs = {}; pins = {}; loaded = false;
+  $("replyX").onclick(); $("roomTitle").textContent = "welcome"; document.body.classList.add("archRoom"); renderRooms(); renderPins(); hideLoad();
+  const n = div("sys"); n.style.cssText = "padding:30px;text-align:center;opacity:.7"; n.textContent = "pick a conversation from the sidebar."; chat.append(n);
+  if (innerWidth < 700) document.querySelector(".body").classList.remove("hide");
+}
+let gHiddenMap = {}, gHiddenOff = null;
+function gWatchHidden() {
+  if (gHiddenOff) return;
+  gHiddenOff = onValue(ref(db, "globalHidden"), s => { gHiddenMap = s.val() || {}; if ($("gpl") && !$("gpl").hidden) gDraw(); },
+    () => { gHiddenOff = null; toast("can't read the hidden list - add the firebase rule (players panel > setup)", 4500); });
+}
+const gUid = n => { const k = profRaw?.[n]?.key; return typeof k === "string" && /^[A-Za-z0-9]{20,40}$/.test(k) ? k : ""; };
+const gIsHidden = n => !!(gHiddenMap["n_" + n] || (gUid(n) && gHiddenMap[gUid(n)]));
+async function gSet(n, on) {
+  const rec = on ? { name: n, ts: Date.now() } : null, up = { ["globalHidden/n_" + n]: rec }, uid = gUid(n);
+  if (uid) up["globalHidden/" + uid] = rec;
+  try { await update(ref(db), up); toast(on ? n + " can no longer see #global" : n + " can see #global again", 2500); }
+  catch { toast("couldn't save - check the firebase rule (players panel > setup)", 4000); }
+}
+function gDraw() {
+  const box = $("gplList"), q = $("gplQ").value.trim().toLowerCase();
+  if (!profRaw) { box.textContent = "loading players..."; return; }
+  const all = Object.keys(profRaw).filter(n => n !== OWNER && !profRaw[n]?.altOf && !profRaw[n]?.archiveOf);
+  const names = all.filter(n => !q || n.toLowerCase().includes(q) || String(profRaw[n]?.displayName || "").toLowerCase().includes(q)).sort((a, b) => (gIsHidden(b) - gIsHidden(a)) || (a < b ? -1 : 1)).slice(0, 300);
+  $("gplCount").textContent = all.length + " players · " + all.filter(gIsHidden).length + " hidden";
+  box.replaceChildren(...(names.length ? names.map(n => {
+    const row = div(""), nm = document.createElement("b"), st = document.createElement("small"), b = document.createElement("button"), h = gIsHidden(n);
+    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--bd)";
+    nm.textContent = String(profRaw[n]?.displayName || n).slice(0, 40) || n; nm.style.cssText = "flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    st.textContent = h ? "hidden" : "can see #global"; st.style.opacity = h ? "1" : ".6";
+    b.type = "button"; b.textContent = h ? "unhide" : "hide"; b.onclick = () => gSet(n, !h);
+    row.append(nm, st, b); return row;
+  }) : [Object.assign(document.createElement("small"), { textContent: "nobody found" })]));
+}
+function openGPlayers() {
+  if (!me || me.name !== OWNER) return;
+  gWatchHidden();
+  let o = $("gpl");
+  if (!o) {
+    o = div(""); o.id = "gpl"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:700";
+    const rule = `"globalHidden": {\n  ".read": "auth != null && root.child('uidMap').child(auth.uid).val() === 'wolf'",\n  "$id": {\n    ".read": "auth != null && ($id === auth.uid || $id === 'n_' + root.child('uidMap').child(auth.uid).val())",\n    ".write": "auth != null && root.child('uidMap').child(auth.uid).val() === 'wolf'"\n  }\n}\n\nand on your existing "globalMessages" rule, make .read (and .write) also require:\n  !root.child('globalHidden').child(auth.uid).exists()`;
+    o.innerHTML = '<div class="fc" style="max-width:420px;width:92vw;max-height:80vh;display:flex;flex-direction:column"><div class="ph"><b>#global players</b><button id="gplX" type="button">✕</button></div><small id="gplCount" style="opacity:.7"></small><input type="text" id="gplQ" placeholder="search players" autocomplete="off" style="margin:8px 0"><div id="gplList" style="overflow:auto;flex:1;min-height:120px"></div><details class="box" style="margin-top:8px"><summary>setup (firebase rule, one time)</summary><pre id="gplRule" style="white-space:pre-wrap;font-size:11px"></pre><small>hiding is enforced in the app. the rule makes it enforced by the database too, so a hidden person can\'t read #global even from the console. merge it into your existing rules.</small></details></div>';
+    document.body.append(o); $("gplRule").textContent = rule;
+    $("gplX").onclick = () => { o.hidden = true; }; o.addEventListener("click", e => { if (e.target === o) o.hidden = true; });
+    $("gplQ").oninput = gDraw;
+  }
+  o.hidden = false; gDraw();
+}
+$("gPlayersBtn").onclick = openGPlayers;
 const goDm = u => enterRoom({ title: "@ " + u, path: `dmMessages/${[me.name, u].sort().join("__")}`, dm: u });
 let srvSt = {}; try { srvSt = JSON.parse(localStorage.getItem("wc_srv_state")) || {}; } catch {} // per server: "open" | "min"
 /* ===== wolfchat archive: read-only server built from the old w0lfchat database ===== */
@@ -3956,7 +4017,8 @@ function renderRooms() {
   if (room.dm) { rd[room.dm] = Date.now(); localStorage.setItem("wc_read", JSON.stringify(rd)); $("roomTitle").textContent = "@ " + faceOf(room.dm) + " · " + stLabel(faceOf(room.dm)); }
   const h = t => { const d = div("rh"); d.textContent = t; el.append(d); };
   const add = (t, cls, fn, on) => { const b = document.createElement("button"); b.className = "rm " + (cls || "") + (on ? " on" : ""); b.textContent = t; b.onclick = fn; el.append(b); };
-  h("rooms"); add("# global", "", () => enterRoom(GLOBAL), room.path === "globalMessages");
+  $("gPlayersBtn").hidden = !(room === GLOBAL && !!me && me.name === OWNER);
+  h("rooms"); if (!gHidden) add("# global", "", () => enterRoom(GLOBAL), room.path === "globalMessages");
   if (admIs()) add("# owner chat", "", () => enterRoom(OWNERCHAT), room.path === "messages");
   h("servers");
   const actSid = Object.keys(servers).find(id => room.path && room.path.startsWith(`serverMessages/${id}/`));
@@ -4541,7 +4603,7 @@ const feed = (() => {
   function sync() {
     const want = new Map();
     if (wanters.size && me && started) {
-      want.set(GLOBAL.path, ["in # global", GLOBAL]);
+      if (!gHidden) want.set(GLOBAL.path, ["in # global", GLOBAL]);
       if (admIs()) want.set(OWNERCHAT.path, ["in # owner chat", OWNERCHAT]);
       dms.forEach(u => { const path = `dmMessages/${[me.name, u].sort().join("__")}`; want.set(path, ["direct message", { title: "@ " + faceOf(u), path, dm: u }]); });
       Object.entries(groups).forEach(([id, g]) => g && want.set(`groupMessages/${id}`, ["in group " + g.name, { title: "👪 " + g.name, path: `groupMessages/${id}`, group: id, owner: g.owner }]));
@@ -5122,10 +5184,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMini(
 /* ---------- change username ---------- */
 $("renameBtn").onclick = async () => {
   if (altEd) return altEd.setHandle($("fName").value.trim().toLowerCase());
-  const n = $("fName").value.trim().toLowerCase(), old = me.name;
+  const dv = isDevUser(auth.currentUser);
+  const n = dv ? $("fName").value : $("fName").value.trim().toLowerCase(), old = me.name;
   if (n === old) return;
-  if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
-  if (foldTaken(n)) return toast("that username is taken", 2500);
+  if (dv) {
+    if (!devNameOk(n)) return toast("username: 1-20 characters, none of . $ # [ ] /", 3000);
+    if (devTaken(n, old)) return toast("that username is taken (or looks identical to one that is)", 3500);
+  } else {
+    if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+    if (foldTaken(n)) return toast("that username is taken", 2500);
+  }
   const np = { ...me, name: n };
   try {
     if (!(await claim(np))) return toast("that username is taken", 2500);
@@ -5283,6 +5351,11 @@ async function start() {
       if (room.path.startsWith(`serverMessages/${id}/`)) { toast("you were removed from that server", 3000); enterRoom(GLOBAL); } });
     renderRooms();
   });
+  let hu = false, hn = false;
+  try { const [a, b] = await Promise.all([get(ref(db, "globalHidden/" + auth.currentUser.uid)), get(ref(db, "globalHidden/n_" + me.name))]); hu = a.exists(); hn = b.exists(); gHidden = hu || hn; } catch {}
+  const gUpd = () => { const v = hu || hn; if (v === gHidden) return; gHidden = v; renderRooms(); if (v && room === GLOBAL) enterRoom(GLOBAL); else if (!v && room.none) enterRoom(GLOBAL); };
+  onValue(ref(db, "globalHidden/" + auth.currentUser.uid), x => { hu = x.exists(); gUpd(); }, () => {});
+  onValue(ref(db, "globalHidden/n_" + me.name), x => { hn = x.exists(); gUpd(); }, () => {});
   enterRoom(GLOBAL);
 }
 
@@ -5293,10 +5366,16 @@ $("firstPfp").onchange = async e => {
   if (f) { firstPic = (await cropImage(URL.createObjectURL(f), 192, 192)) || ""; if (firstPic) toast("picture ready ✅"); }
 };
 $("firstCreate").onclick = async () => {
-  const n = $("firstName").value.trim().toLowerCase();
-  if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
-  if (foldTaken(n)) return toast("that username is taken", 2500);
-  const p = cleanProfile({ name: n, joinDate: new Date().toISOString() });
+  const dv = isDevUser(auth.currentUser);
+  const n = dv ? $("firstName").value : $("firstName").value.trim().toLowerCase();
+  if (dv) {
+    if (!devNameOk(n)) return toast("username: 1-20 characters, none of . $ # [ ] /", 3000);
+    if (devTaken(n)) return toast("that username is taken (or looks identical to one that is)", 3500);
+  } else {
+    if (!/^[a-z0-9_\u00e0-\u00f6\u00f8-\u00ff-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 2500);
+    if (foldTaken(n)) return toast("that username is taken", 2500);
+  }
+  const p = cleanProfile({ name: n, joinDate: new Date().toISOString(), ...(dv ? { dev: true, badges: ["🛠️ dev"] } : {}) });
   p.coins=Math.min(ownerSafeNumber(OWNER_CFG.maxWallet,1e12,1,1e15),ownerSafeNumber(OWNER_CFG.welcomeCoins,1000,0,1e9));
   p.pfp = firstPic;
   try { if (!(await claim(p))) return toast("that username is taken", 2500); } catch { return toast("can't reach the database", 2500); }
@@ -5767,12 +5846,62 @@ document.querySelector(".body").classList.toggle("hide", innerWidth < 700);
 $("menuBtn").onclick = () => document.querySelector(".body").classList.toggle("hide");
 
 const authErr = e => toast((e.code || "error").replace("auth/", "").replace(/-/g, " "), 3500);
-const cred = () => [auth, $("aEmail").value.trim(), $("aPass").value];
-$("loginBtn").onclick = () => signInWithEmailAndPassword(...cred()).catch(authErr);
+/* ---- no-email accounts: with the access code, a username + password is enough ----
+   firebase needs an email-shaped id, so the username is stored as username@wolfchat.nomail (never sent anything) */
+const NOMAIL = "@wolfchat.nomail", DEVMAIL = "@wolfchat.dev", ACCESS_CODE = "WOLF", DEV_CODE = "DEVACC";
+const isNoMail = e => typeof e === "string" && /@wolfchat\.(nomail|dev)$/i.test(e);
+const isDevUser = u => !!u && typeof u.email === "string" && /@wolfchat\.dev$/i.test(u.email);
+const nmName = e => String(e).replace(/@wolfchat\.(nomail|dev)$/i, "");
+const codeKind = () => { const c = $("aCode").value.trim().toUpperCase(); return c === DEV_CODE ? "dev" : c === ACCESS_CODE ? "wolf" : ""; };
+const codeOk = () => !!codeKind();
+const syncAuthMode = () => { const k = codeKind(); $("aEmailLbl").textContent = k === "dev" ? "username (developer account)" : k ? "username (no email needed)" : "email"; $("aEmail").placeholder = k ? "pick a username" : "you@example.com"; };
+/* developer accounts: their profile username can be ANY text (capitals, invisible characters...). normal accounts stay lowercase letters/numbers/_/- only.
+   names are database keys, so only characters firebase forbids are refused. set DEV_BLOCK_LOOKALIKES = false to also allow names that look identical to an existing one. */
+const DEV_BLOCK_LOOKALIKES = true;
+const devNameOk = n => typeof n === "string" && n.length >= 1 && n.length <= 20 && !/[\u0000-\u001f\u007f.$#\[\]\/]/.test(n);
+const lookKey = x => fold(String(x)).replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\s]/g, "").toLowerCase();
+const devTaken = (n, own) => {
+  if (!profRaw) return false;
+  if (hasProf(n) && !ownsProf(n)) return true;
+  if (!DEV_BLOCK_LOOKALIKES) return false;
+  const k = lookKey(n); if (!k) return false; // an all-invisible name has nothing to compare against
+  return Object.keys(profRaw).some(o => o !== own && o !== n && lookKey(o) === k && !ownsProf(o));
+};
+$("codeBtn").onclick = () => { $("codeRow").hidden = false; $("codeBtn").hidden = true; $("aCode").focus(); };
+$("aCode").oninput = syncAuthMode;
+/* a login id without an @ is a username */
+const cred = () => { const id = $("aEmail").value.trim(); return [auth, id.includes("@") ? id : id.toLowerCase() + NOMAIL, $("aPass").value]; };
+$("loginBtn").onclick = async () => {
+  const [a, e, pw] = cred();
+  try { await signInWithEmailAndPassword(a, e, pw); }
+  catch (err) {
+    // a username might belong to a developer account: try that address too
+    if (isNoMail(e) && !isDevUser({ email: e }) && /invalid-credential|user-not-found|wrong-password|invalid-login/.test(err.code || "")) {
+      try { await signInWithEmailAndPassword(a, nmName(e) + DEVMAIL, pw); return; } catch (e2) { return authErr(e2); }
+    }
+    authErr(err);
+  }
+};
 $("signupBtn").onclick = async () => {
+  const id = $("aEmail").value.trim(), pw = $("aPass").value;
+  if (!id.includes("@")) { // username signup: needs the code
+    const kind = codeKind();
+    if (!kind) return toast("enter the access code to sign up without an email", 3500);
+    const n = id.toLowerCase();
+    if (!/^[a-z0-9_-]{2,20}$/.test(n)) return toast("username: 2-20 letters, numbers, _ or -", 3500);
+    if (pw.length < 6) return toast("password needs 6+ characters", 3000);
+    try { await createUserWithEmailAndPassword(auth, n + (kind === "dev" ? DEVMAIL : NOMAIL), pw); toast(kind === "dev" ? "developer account created 🛠️" : "account created ✅", 3000); }
+    catch (e) { e.code === "auth/email-already-in-use" ? toast("that username is taken", 3000) : authErr(e); }
+    return;
+  }
+  if (isNoMail(id)) return toast("use a real email, or an access code with a username", 3500);
   try { const c = await createUserWithEmailAndPassword(...cred()); await sendEmailVerification(c.user); toast("verification email sent ✅", 3000); } catch (e) { authErr(e); }
 };
-$("forgotBtn").onclick = () => sendPasswordResetEmail(auth, $("aEmail").value.trim()).then(() => toast("reset email sent")).catch(authErr);
+$("forgotBtn").onclick = () => {
+  const id = $("aEmail").value.trim();
+  if (id && !id.includes("@")) return toast("username accounts have no email, so a password can't be reset", 4000);
+  sendPasswordResetEmail(auth, id).then(() => toast("reset email sent")).catch(authErr);
+};
 $("resendBtn").onclick = () => sendEmailVerification(auth.currentUser).then(() => toast("sent again ✅")).catch(authErr);
 $("checkBtn").onclick = async () => { await auth.currentUser.reload(); gate(auth.currentUser); };
 $("logoutBtn").onclick = $("logout2").onclick = () => {
@@ -5784,17 +5913,23 @@ $("logoutBtn").onclick = $("logout2").onclick = () => {
 
 async function gate(u) {
   const pv = localStorage.getItem("wc_prev"); $("authCancel").hidden = !(pv && pv !== ACTIVE && accProfile(pv)?.name);
-  const ok = u && u.emailVerified;
+  const nm = !!u && isNoMail(u.email); // username-only account: nothing to verify
+  const ok = u && (u.emailVerified || nm);
   $("auth").classList.toggle("active", !ok);
   $("authForm").hidden = !!u; $("verifyPane").hidden = !u;
-  if (u) { $("verifyMail").textContent = u.email; $("acctMail").textContent = u.email; }
+  if (u) { const shown = nm ? nmName(u.email) + (isDevUser(u) ? " (developer account, no email)" : " (username login, no email)") : u.email; $("verifyMail").textContent = shown; $("acctMail").textContent = shown; }
   if (!ok) return;
   try {
     const nm = (await get(ref(db, "uidMap/" + u.uid))).val(), snap = nm && await get(ref(db, "profiles/" + nm));
     if (snap && snap.exists()) { const p = cleanProfile(snap.val()), lm = loadMe(); p.secret = lm?.secret || ""; if (snap.val().coins === undefined && lm) p.coins = lm.coins; return setMe(p); }
   } catch { return fail(); }
   const loc = loadMe();
-  loc ? setMe(loc) : $("first").classList.add("active");
+  if (loc) setMe(loc);
+  else {
+    if (nm && !$("firstName").value) $("firstName").value = nmName(u.email).slice(0, 20);
+    const lb = $("firstName").previousElementSibling; if (lb) lb.textContent = isDevUser(u) ? "choose a username (developer: any characters, 1-20)" : "choose a username (letters, numbers, _ -)";
+    $("first").classList.add("active");
+  }
 }
 tw(document.body);
 /* force twemoji on everything that appears or changes (names, bios, statuses, titles, toasts...) */
