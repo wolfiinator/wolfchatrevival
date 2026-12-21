@@ -1546,6 +1546,34 @@ button{border-radius:8px;border-color:var(--line)}
 .pfx i{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--fx1) 60%,transparent))}
 #pWrap :is(.ps){border-radius:12px}
 </style>
+<style id="wcLock">
+#lock{position:fixed;inset:0;z-index:1000;background:var(--bg1,#000);overflow:auto;transition:opacity .5s,visibility .5s}
+#lock.gone{opacity:0;visibility:hidden;pointer-events:none}
+#lock.fadeblack{background:#000}#lock.fadeblack .lk-stage{opacity:0}
+#lock[data-s=ok]{--lk:#22c55e}#lock[data-s=bad]{--lk:#ef4444}
+#lkShake{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+#lkShake.shake,#lkShake.nudge{animation:lkShk .45s}
+@keyframes lkShk{25%{transform:translateX(-10px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+#lkFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.lk-glow,.lk-ring{display:none}
+.lk-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:opacity .4s}
+.lk-logo{font-size:26px}.lk-logo span{color:var(--glow)}
+.lk-sub,.lk-msg,.lk-count{font-size:12px;min-height:1em}
+.lk-wrap{position:relative;width:min(270px,80vw);aspect-ratio:1}
+.lk-grid{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;touch-action:none;user-select:none}
+.lk-grid>:not(svg){width:52px;height:52px;border-radius:50%;border:2px solid var(--bd);background:var(--bg)}
+.lk-grid>.on{border-color:var(--lk,var(--glow));background:var(--lk,var(--glow))}
+.lk-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--lk,#3b82f6);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.lk-pips{display:flex;gap:5px}.lk-pips[hidden]{display:none}
+.lk-pips>*{width:8px;height:8px;border-radius:50%;background:var(--glow)}.lk-pips>.used{opacity:.2}.lk-pips.low>*{background:#ef4444}
+#lock.out .lk-wrap{opacity:.3;pointer-events:none}
+#down{position:fixed;inset:0;z-index:999;background:#000;display:none;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:24px;text-align:center}
+#down.on{display:flex}
+#dnOwner{display:flex;gap:8px}#dnOwner[hidden]{display:none}
+#dnDot{position:absolute;bottom:8px;right:8px;background:none;border:0;color:#555}
+#dim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);pointer-events:none;display:none}
+#dim.on{display:block}
+</style>
 </head>
 <body>
 <div class="stars"></div>
@@ -1957,7 +1985,7 @@ service firebase.storage {
     <details class="card" open><summary>fonts</summary><div class="cb2">
 
     <label>ui font</label><select id="lkUi"></select>
-    <label>message font</label><select id="lkMsg"></select>
+    <label>message font</label><select id="lookMsg"></select>
     <label>text size (<span id="lkSzV">100</span>%)</label><input type="range" id="lkSz" min="80" max="150" step="5" value="100">
     <label>add your own font (file, google font, or link)</label>
     <input type="text" id="lkFn" maxlength="40" placeholder="font name (optional for files)">
@@ -1971,7 +1999,7 @@ service firebase.storage {
 
     <label>bubble roundness</label><input type="range" id="lkRad" min="0" max="24" value="0">
     <label>avatar shape</label><select id="lkAv"><option value="">square</option><option value="round">round</option></select>
-    <label>background effect</label><select id="lkFx"><option value="">none</option><option>snow</option><option>rain</option><option>fireflies</option><option>matrix</option></select>
+    <label>background effect</label><select id="lookFx"><option value="">none</option><option>snow</option><option>rain</option><option>fireflies</option><option>matrix</option></select>
     <label>background image</label><input type="file" id="lkBgF" accept="image/*">
     <div class="row"><input type="text" id="lkBgU" placeholder="https://.../bg.jpg"><button id="lkBgBtn">use</button></div>
     <button class="wide" id="lkBgClr">remove background image</button>
@@ -5356,7 +5384,9 @@ async function start() {
   const gUpd = () => { const v = hu || hn; if (v === gHidden) return; gHidden = v; renderRooms(); if (v && room === GLOBAL) enterRoom(GLOBAL); else if (!v && room.none) enterRoom(GLOBAL); };
   onValue(ref(db, "globalHidden/" + auth.currentUser.uid), x => { hu = x.exists(); gUpd(); }, () => {});
   onValue(ref(db, "globalHidden/n_" + me.name), x => { hn = x.exists(); gUpd(); }, () => {});
-  enterRoom(GLOBAL);
+  let lonely = false; // no servers and no friends: show the app without opening a chat
+  try { const [sm, fl] = await Promise.all([get(ref(db, "serverMembers/" + me.name)), get(ref(db, "friends/" + me.name))]); lonely = !Object.keys(sm.val() || {}).length && !Object.values(fl.val() || {}).includes("friend"); } catch {}
+  if (lonely) enterBlank(); else enterRoom(GLOBAL);
 }
 
 /* first launch */
@@ -7187,16 +7217,16 @@ async function useFont(o){try{
   else{const ff=new FontFace(o.n,o.t==="url"?`url("${o.u}")`:await(await kv("get","f:"+o.n)).arrayBuffer());await ff.load();document.fonts.add(ff)}
 }catch{toast("couldn't load font "+o.n,3000)}}
 function drawFonts(){const opt=(s,v)=>[mk("option","","default"),...[...FM.map(f=>f.n),...BUILT].map(n=>{const o=mk("option","",esc(n));o.value=n;return o})].map((o,i)=>(o.selected=(i?o.value:"")===(v||""),o));
-  $("lkUi").replaceChildren(...opt(0,L.ui));$("lkMsg").replaceChildren(...opt(0,L.msg));
+  $("lkUi").replaceChildren(...opt(0,L.ui));$("lookMsg").replaceChildren(...opt(0,L.msg));
   $("lkList").replaceChildren(...FM.map(f=>{const r=mk("div","frow",`<span>${esc(f.n)} <small style="opacity:.5">${f.t}</small></span>`),b=mk("button","","✕");b.onclick=async()=>{FM=FM.filter(x=>x!==f);W("wc_fonts",FM);if(f.t==="file")kv("del","f:"+f.n).catch(()=>{});if(L.ui===f.n)L.ui="";if(L.msg===f.n)L.msg="";sv();drawFonts()};r.append(b);return r}));}
 async function addFont(o,blob){if(!okN(o.n))return toast("font name: letters, numbers, spaces (max 40)",3000);
   if(blob)await kv("put","f:"+o.n,blob);FM=FM.filter(x=>x.n!==o.n);FM.push(o);W("wc_fonts",FM);await useFont(o);drawFonts();toast("font added ✅ pick it in the dropdowns")}
 $("lkFileBtn").onclick=()=>{const f=$("lkFile").files[0];if(!f)return toast("choose a .ttf .otf .woff or .woff2 file");addFont({n:$("lkFn").value.trim()||f.name.replace(/\.\w+$/,"").slice(0,40),t:"file"},f);$("lkFile").value=$("lkFn").value=""};
 $("lkGBtn").onclick=()=>{const n=$("lkG").value.trim();addFont({n,t:"g"});$("lkG").value=""};
 $("lkUBtn").onclick=()=>{const u=safeUrl($("lkU").value.trim());if(!u)return toast("enter a full http(s) link");addFont({n:$("lkFn").value.trim()||u.split("/").pop().replace(/\.\w+(\?.*)?$/,"").slice(0,40),t:"url",u});$("lkU").value=""};
-$("lkUi").onchange=e=>{L.ui=e.target.value;sv()};$("lkMsg").onchange=e=>{L.msg=e.target.value;sv()};
+$("lkUi").onchange=e=>{L.ui=e.target.value;sv()};$("lookMsg").onchange=e=>{L.msg=e.target.value;sv()};
 $("lkSz").oninput=e=>{L.size=+e.target.value;$("lkSzV").textContent=L.size;sv()};$("lkRad").oninput=e=>{L.rad=+e.target.value;sv()};
-$("lkAv").onchange=e=>{L.av=e.target.value;sv()};$("lkFx").onchange=e=>{L.fx=e.target.value;sv()};
+$("lkAv").onchange=e=>{L.av=e.target.value;sv()};$("lookFx").onchange=e=>{L.fx=e.target.value;sv()};
 $("lkCssBtn").onclick=()=>{L.css=$("lkCss").value.slice(0,5000);sv();toast("css applied ✅")};
 $("lkBgF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{await kv("put","bg",f);L.bgT="file";bgU=URL.createObjectURL(f);sv();toast("background set ✅")}catch{toast("couldn't save image")}};
 $("lkBgBtn").onclick=()=>{const u=safeUrl($("lkBgU").value.trim());if(!u)return toast("enter a full http(s) link");L.bgT="url";L.bgUrl=u;bgU=u;sv()};
@@ -7206,7 +7236,7 @@ $("lkLoad").onclick=()=>{try{const t=JSON.parse(atob($("lkPaste").value.trim()))
 $("lkRnd").onclick=()=>{const h=rn(360),c=(s,l)=>{const a=s*Math.min(l,1-l)/100,f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")};return"#"+f(0)+f(8)+f(4)};
   applyTheme({bg1:c(60,.02*100/100),bg2:c(50,.07),bg:c(50,.06),bd:c(60,.3),ac:c(75,.5),glow:c(80,.6),tx:c(60,.88),react:c(80,.5)});fx()};
 $("lkReset").onclick=()=>{L={};FM.forEach(f=>f.t==="file"&&kv("del","f:"+f.n).catch(()=>{}));FM=[];bgU="";W("wc_fonts",FM);sv();drawFonts();$("lkCss").value="";toast("look reset")};
-$("lkSz").value=L.size||100;$("lkSzV").textContent=L.size||100;$("lkRad").value=L.rad||0;$("lkAv").value=L.av||"";$("lkFx").value=L.fx||"";$("lkCss").value=L.css||"";
+$("lkSz").value=L.size||100;$("lkSzV").textContent=L.size||100;$("lkRad").value=L.rad||0;$("lkAv").value=L.av||"";$("lookFx").value=L.fx||"";$("lkCss").value=L.css||"";
 (async()=>{await Promise.all(FM.map(useFont));if(L.bgT==="file")try{const b=await kv("get","bg");if(b)bgU=URL.createObjectURL(b)}catch{}else if(L.bgT==="url")bgU=L.bgUrl||"";drawFonts();applyLook()})();
 
 /* ---- levels, streaks, quests, achievements ---- */
@@ -9331,6 +9361,7 @@ fill = function (el, key, m) {
    =================================================================== */
 const lockEl = $("lock"), lkGrid = $("lkGrid"), lkLine = $("lkLine"), lkLive = $("lkLive");
 const lkSub = $("lkSub"), lkMsg = $("lkMsg"), lkCount = $("lkCount"), lkPips = $("lkPips");
+const L = { cfg: null, path: [] };
 const lkDots = [], AK = "wc_lock_att", MAXTRY = 10, WAIT = 5 * 60 * 1000;
 for (let i = 0; i < 9; i++) { const d = document.createElement("i"); d.className = "lk-dot"; d.style.setProperty("--i", i); d.innerHTML = '<s class="halo"></s><b class="core"></b>'; lkGrid.append(d); lkDots.push(d); }
 const lkPipEls = Array.from({ length: MAXTRY }, () => { const p = document.createElement("i"); lkPips.append(p); return p; });
@@ -9612,10 +9643,13 @@ const passOk = () => { try { const t = +sessionStorage.getItem("wc_lock_pass"); 
 async function lockInit() {
   window.__lkOk = true; fxStart(); $("lkBtn").hidden = true; say(lkSub, "waking up...");
   const pass = passOk();
-  try { const s = await get(ref(db, "siteLock")); L.cfg = s.exists() ? s.val() : null; }
-  catch (e) {
-    if (/permission/i.test(e && (e.code || e.message || ""))) { L.rules = true; L.cfg = null; }
-    else { say(lkSub, "can't reach the server"); $("lkBtn").hidden = false; return; }
+  for (let t = 0; t < 3; t++) { // retry quietly; never park on a "can't reach the server" screen
+    try { const s = await get(ref(db, "siteLock")); L.cfg = s.exists() ? s.val() : null; break; }
+    catch (e) {
+      if (/permission/i.test(e && (e.code || e.message || ""))) { L.rules = true; L.cfg = null; break; }
+      if (t === 2) { console.warn("[startup] couldn't read siteLock, opening the app anyway", e); L.cfg = null; break; }
+      await new Promise(r => setTimeout(r, 1500));
+    }
   }
   L.loaded = true; paintProt();
   await Promise.race([dnReady, new Promise(r => setTimeout(r, 4000))]);   // know the lockdown state before revealing anything
