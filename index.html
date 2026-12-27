@@ -1071,6 +1071,33 @@ html.o-sysFont code,html.o-sysFont pre,html.o-sysFont kbd{font-family:ui-monospa
 #nfPanel section{border-top:1px solid var(--bd);margin-top:8px;padding-top:8px}
 .nfR{display:flex;gap:9px;padding:5px 0}.nfR img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
 .nfR>div{min-width:0}.nfR p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+/* visual novel sprites */
+.spr{flex:none;height:var(--sprh,132px);display:flex;align-items:flex-end;margin:0 2px;cursor:pointer;user-select:none;-webkit-user-select:none;animation:sprIn .35s ease-out}
+.message.user .spr{animation-name:sprInR}
+.spr.ld{visibility:hidden}
+.spr img{height:100%;width:auto;max-width:34vw;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));animation:sprIdle 4.2s ease-in-out infinite}
+.spr.talk img{animation:sprTalk .2s ease-in-out infinite}
+.message.vn .bubble{max-width:min(65%,calc(100% - 210px));min-width:120px}
+.vnh{opacity:0}
+@keyframes sprIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes sprInR{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes sprIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.01,1.02)}}
+@keyframes sprTalk{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(1.02,.975)}}
+@media(max-width:600px){.spr{--sprh:96px}.message.vn .bubble{max-width:min(65%,calc(100% - 160px))}}
+@media(prefers-reduced-motion:reduce){.spr,.spr img,.spr.talk img{animation:none}}
+#sprP{position:absolute;bottom:56px;right:8px;width:340px;max-width:calc(100% - 16px);display:none;flex-direction:column;gap:8px;padding:10px;background:var(--bg);border:2px solid var(--bd);z-index:20;animation:pop .2s ease}#sprP.open{display:flex}
+#sprP .spt{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+#sprP small{opacity:.65;font-size:11px;line-height:1.5}
+#sprG{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sps{position:relative;aspect-ratio:3/4;border:2px solid var(--bd);border-radius:4px;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;cursor:pointer;overflow:hidden;transition:.15s}
+.sps:hover{border-color:var(--glow)}
+.sps.on{outline:2px solid var(--glow);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 45%,transparent)}
+.sps img{width:100%;height:100%;object-fit:contain;object-position:bottom;border:0;background:none}
+.sps.empty{border-style:dashed;align-items:center;font-size:22px;opacity:.7}
+.sps i{position:absolute;left:3px;top:2px;font-size:9px;font-style:normal;opacity:.75;z-index:1}
+.sps .spx{position:absolute;top:2px;right:2px;padding:1px 4px;font-size:9px;background:rgba(0,0,0,.65);opacity:0;z-index:1}.sps:hover .spx{opacity:1}@media(hover:none){.sps .spx{opacity:1}}
+#sprBtn.on{border-color:var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 40%,transparent)}
+#sprBtn img.thumb{height:1.6em;width:auto;max-width:2.2em;object-fit:contain;vertical-align:middle;border:0;background:none;margin:0}
 </style>
 <script>
 /* ===== optimization engine (chromebook / low-end mode) ===== */
@@ -3331,7 +3358,7 @@ function paint(el) {
   }
 }
 
-function plainT(t) { return String(t || "").replace(/\[(?:gif|img):[a-f0-9]{20,32}\]/g, "🖼️"); }
+function plainT(t) { return String(t || "").replace(/\[sprite:[a-f0-9]{20,32}\]\s?/g, "").replace(/\[(?:gif|img):[a-f0-9]{20,32}\]/g, "🖼️"); }
 function fill(el, key, m) {
   msgs[key] = m;
   if (el.__kids) { el.__refill = [key, m]; return; } // hidden (off-screen) message: redo it when it comes back
@@ -3538,7 +3565,7 @@ async function send() {
   const v = msg.value.replace(/^\s*\n/, "").replace(/\s+$/, ""); if (!v.trim()) return;
   if (room.dm && profiles[room.dm]?.privacy?.dms === "friends" && friends[room.dm] !== "friend") return toast(`${room.dm} only takes dms from friends`, 3000);
   if (!(await moderationSendCheck(v))) return;
-  const sp = (window.__wcSpeak && window.__wcSpeak.pick(v)) || {}, parts = splitMsg(sp.text ?? v), from = sp.from || me.name, o = { name: from, text: parts[0], ts: Date.now() }; if (sp.as) o.as = sp.as; if (replyTo) o.reply = replyTo;
+  const sp = (window.__wcSpeak && window.__wcSpeak.pick(v)) || {}, sprT = window.__wcSprTok?.() || "", parts = splitMsg(sp.text ?? v, sprT ? 7950 : 8000); if (sprT) parts[0] = sprT + " " + parts[0]; const from = sp.from || me.name, o = { name: from, text: parts[0], ts: Date.now() }; if (sp.as) o.as = sp.as; if (replyTo) o.reply = replyTo;
   push(ref(db, room.path), o).catch(() => toast("message failed to send"));
   parts.slice(1).forEach((c, i) => push(ref(db, room.path), { name: from, text: c, ts: o.ts + i + 1, ...(sp.as ? { as: sp.as } : {}) })); if (parts.length > 1) toast("sent as " + parts.length + " messages");
   if (room.dm) update(ref(db), { [`dmIndex/${me.name}/${room.dm}`]: o.ts, [`dmIndex/${room.dm}/${me.name}`]: o.ts });
@@ -8061,6 +8088,130 @@ wordle(b,done){const W="apple brave candy dream eagle flame ghost happy jelly kn
     [...w].forEach((c,k)=>{if(c===s[k]){r[k]="🟩";u[k]=0}});[...w].forEach((c,k)=>{if(r[k]==="⬛"&&u.includes(c)){r[k]="🟨";u[u.indexOf(c)]=0}});
     o.append(mk("div","",`${r.join("")} ${esc(w)}`));n++;tw(o);if(w===s)done(7-n);else if(n>=6){toast("the word was "+s,4000);done(0)}};return()=>{}}
 });
+/* ===== moondrop: shoot falling crystals into their own color ===== */
+Object.assign(GM,{moondrop:["🌙 moondrop","pts",1]});
+let mdLib=null;
+const mdLoad=()=>mdLib||(mdLib=new Promise((ok,no)=>{if(window.Matter)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(e=>{mdLib=null;throw e}));
+Object.assign(G,{moondrop(box,done){
+  const W=420,H=600,FY=556,FL=44,FR=W-44,STEP=1000/60;
+  const COL=[["#ff5d7a",6],["#4fb4ff",4],["#ffd257",5],["#5fe3a1",8],["#b98cff",3]];
+  const wrap=mk("div");wrap.style.cssText="text-align:center";
+  const c=mk("canvas");c.width=W*2;c.height=H*2;c.tabIndex=0;c.style.cssText=`width:min(${W}px,100%,${Math.round(70*W/H)}vh);aspect-ratio:${W}/${H};border:2px solid var(--bd);border-radius:10px;touch-action:none;cursor:crosshair;user-select:none;outline:none`;
+  const bar=mk("div","row");bar.style.cssText="justify-content:center;flex-wrap:wrap;gap:6px";
+  const btn=(t,f)=>{const b=mk("button","",t);b.type="button";b.onclick=f;bar.append(b);return b};
+  wrap.append(c,bar);box.append(wrap);
+  const x=c.getContext("2d");x.scale(2,2);
+  let alive=true,raf=0,M,engine,state="load",gems,shots,bits,pops,score,hp,level,spawnT,bombT,now,acc=0,last=0,fast=false,heavy=false,down=true,muted=false,overT=0,chains,cool=0;
+  /* --- sound: generated, no files --- */
+  let ac=null,musT=0,note=0;
+  const tone=(f,d,type,v,at=0)=>{if(muted||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+  const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
+  const TUNE=[0,7,12,15,14,7,10,3,-4,3,8,12,10,7,2,-2];
+  const music=dt=>{musT-=dt;if(musT>0)return;musT=330;const s=TUNE[note%16];tone(440*2**(s/12),1.1,"sine",.035);if(note%4===0)tone(110*2**([0,-5,-4,-2][(note/4)%4|0]/12),1.3,"triangle",.05);note++};
+  /* --- world --- */
+  const reset=()=>{engine=M.Engine.create();engine.gravity.y=.75;gems=new Set();shots=[];bits=[];pops=[];chains=new Map();score=0;hp=100;level=1;spawnT=300;bombT=16000;now=0;overT=0;
+    M.Composite.add(engine.world,M.Bodies.rectangle((FL+FR)/2,FY+20,FR-FL,40,{isStatic:true,label:"floor"}));
+    M.Events.on(engine,"collisionStart",hit);M.Events.on(engine,"collisionActive",hit)};
+  let queue=[];const hit=e=>{for(const p of e.pairs)queue.push([p.bodyA,p.bodyB])};
+  const add=b=>(M.Composite.add(engine.world,b),b),del=b=>{M.Composite.remove(engine.world,b);gems.delete(b)};
+  const ncol=()=>level>=5?5:level>=3?4:3;
+  const spawn=()=>{const k=Math.random()*ncol()|0,r=17+Math.random()*9,px=FL+30+Math.random()*(FR-FL-60);
+    const b=M.Bodies.polygon(px,-30,COL[k][1],r,{restitution:.15,friction:.5,density:.0014,label:"gem"});
+    M.Body.setAngle(b,Math.random()*6.28);Object.assign(b,{k,r,st:"fresh",landed:false,hits:0,t:0,chain:0});gems.add(add(b))};
+  const spawnBomb=()=>{const b=M.Bodies.circle(FL+40+Math.random()*(FR-FL-80),-30,17,{restitution:.3,density:.002,label:"gem"});Object.assign(b,{k:-1,r:17,st:"fresh",t:0});gems.add(add(b))};
+  const shoot=(px,py,big)=>{if(cool>0)return;cool=110;const s=big?17:13;
+    const b=add(M.Bodies.rectangle(px,py,s,s,{density:big?.006:.0022,restitution:.2,friction:.6,label:"shot",chamfer:{radius:3}}));b.big=big;b.s=s;
+    M.Body.setVelocity(b,{x:0,y:(big?15:11)*(down?1:-1)});shots.push(b);if(shots.length>40)M.Composite.remove(engine.world,shots.shift());tone(big?180:520,.09,"square",.03)};
+  const burst=(b,col)=>{for(let i=0;i<10;i++){const a=Math.random()*6.28,v=1+Math.random()*3;bits.push({x:b.position.x,y:b.position.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,col})}};
+  const pop=(b,t)=>pops.push({x:b.position.x,y:b.position.y,t,a:1});
+  const clear=list=>{list=list.filter(g=>gems.has(g));if(!list.length)return;const n=list.length,pts=10*n*Math.max(1,n-1)*(list.some(g=>g.st==="glow")?2:1);
+    score+=pts;hp=Math.min(100,hp+2.5*n+(n>2?n:0));pop(list[0],"+"+pts+(n>2?" ×"+n:""));
+    for(const g of list){burst(g,COL[g.k][0]);del(g)}for(let i=0;i<Math.min(n,6);i++)tone(520*2**(i*3/12),.3,"triangle",.08,i*.06)};
+  const chainList=id=>[...(chains.get(id)||[])].filter(g=>gems.has(g));
+  const glow=(a,b)=>{const id=a.chain||b.chain||Symbol();const set=chains.get(id)||new Set();chains.set(id,set);
+    for(const g of [a,b]){if(g.chain&&g.chain!==id)for(const o of chainList(g.chain)){set.add(o);o.chain=id}set.add(g);g.chain=id;if(g.st!=="glow"){g.st="glow";g.hits=0;tone(880,.2,"sine",.07)}}};
+  const collide=(a,b)=>{
+    if(a.label!=="gem"){[a,b]=[b,a]}if(a.label!=="gem"||!gems.has(a))return;
+    if(b.label==="floor"){if(a.st==="fresh")a.st="idle";a.landed=true;if(a.st==="glow")clear(chainList(a.chain));return}
+    if(b.label==="shot"&&!(Math.abs(b.pvy)>2.5)){if(a.st==="fresh")a.st="idle";if(b.speed<1.5&&b.position.y>a.position.y){a.landed=true;if(a.st==="glow")clear(chainList(a.chain))}return}
+    if(b.label==="shot"){if(a.k<0){a.st="idle";return}
+      if(now-(b.lastHit||0)<200&&b.lastGem===a)return;b.lastHit=now;b.lastGem=a;
+      if(a.st==="glow"){if(++a.hits>=4){burst(a,"#fff");del(a)}}else if(a.st!=="sour"){a.st="lit";a.landed=false;a.t=0;tone(660,.08,"sine",.05)}return}
+    if(!gems.has(b))return;
+    if(a.k<0||b.k<0){const orb=a.k<0?a:b,g=a.k<0?b:a;if(g.k>=0&&(g.st==="lit"||g.st==="glow")){const k=g.k;burst(orb,"#fff");del(orb);hp=100;clear([...gems].filter(o=>o.k===k))}return}
+    const hot=g=>g.st==="lit"||g.st==="glow";
+    if(a.k===b.k&&a.st!=="sour"&&b.st!=="sour"&&(hot(a)||hot(b))){
+      const air=g=>g.st==="fresh"||(hot(g)&&!g.landed);
+      if(air(a)&&air(b))glow(a,b);
+      else{const l=new Set([a,b,...chainList(a.chain),...chainList(b.chain)]);clear([...l])}
+      return}
+    for(const [g,o] of [[a,b],[b,a]])if(g.st==="glow"&&(o.st==="idle"||o.st==="sour")&&o.landed){clear(chainList(g.chain));return}
+    for(const [g,o] of [[a,b],[b,a]])if(g.st==="fresh"){g.st="idle";if(o.landed)g.landed=true}
+    for(const [g,o] of [[a,b],[b,a]])if(o.landed&&o.st!=="fresh"&&g.st!=="glow"&&g.position.y<o.position.y)g.landed=true};
+  const tick=()=>{now+=STEP;cool-=STEP;
+    level=1+Math.floor(score/500);
+    spawnT-=STEP;if(spawnT<=0){spawn();spawnT=Math.max(520,1700-110*level)}
+    bombT-=STEP;if(bombT<=0){spawnBomb();bombT=20000+Math.random()*12000}
+    const fall=Math.min(2.4,.75+.11*level);
+    for(const g of gems)if(g.st==="fresh")M.Body.setVelocity(g,{x:0,y:fall});
+    for(const s of shots)s.pvy=s.velocity.y;
+    queue=[];M.Engine.update(engine,STEP);for(const [a,b] of queue)collide(a,b);
+    for(const g of [...gems]){const p=g.position;
+      if(p.y>H+40||p.x<-40||p.x>W+40){const flung=p.y<FY&&(g.st==="lit"||g.st==="glow");if(flung){hp-=4;pops.push({x:p.x<0?30:W-30,y:p.y,t:"-4",a:1})}del(g);continue}
+      if(g.st==="lit"&&g.landed){g.t+=STEP;if(g.t>900){g.st="sour";g.t=0;hp-=11;pop(g,"rot!");tone(90,.4,"sawtooth",.08)}}
+      else if(g.st==="sour"){g.t+=STEP;if(g.t>3500){burst(g,"#667");del(g)}}
+      else if(g.st==="glow"&&Math.random()<.35)bits.push({x:p.x,y:p.y,vx:0,vy:0,a:.7,col:COL[g.k][0]})}
+    shots=shots.filter(s=>{if(s.position.y>H+40||s.position.x<-40||s.position.x>W+40){M.Composite.remove(engine.world,s);return false}
+      const smashed=[...gems].some(g=>(g.st==="lit"||g.st==="glow")&&g.velocity.y>4&&Math.hypot(g.position.x-s.position.x,g.position.y-s.position.y)<g.r+s.s*.7&&s.position.y>g.position.y&&s.speed<2);
+      if(smashed){burst(s,"#dde");M.Composite.remove(engine.world,s)}return !smashed});
+    hp-=(.75+.13*level)*STEP/1000;
+    if(hp<=0){hp=0;state="over";overT=1800;tone(220,.8,"sawtooth",.08);tone(147,1.2,"sawtooth",.08,.3)}};
+  /* --- drawing --- */
+  const STARS=Array.from({length:60},(_,i)=>[(i*97.3)%W,(i*151.7)%(FY-20),.5+(i%3)*.4]);
+  const path=v=>{x.beginPath();v.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.closePath()};
+  const text=(t,px,py,size,col="#fff",al="center")=>{x.font=`bold ${size}px system-ui,sans-serif`;x.textAlign=al;x.fillStyle=col;x.fillText(t,px,py)};
+  const draw=()=>{const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0b0b24");bg.addColorStop(1,"#2a1842");x.fillStyle=bg;x.fillRect(0,0,W,H);
+    x.fillStyle="#fff";for(const [a,b,r] of STARS){x.globalAlpha=.25+.2*Math.sin(performance.now()/900+a);x.fillRect(a,b,r,r)}x.globalAlpha=1;
+    x.fillStyle="#f4eccb";x.beginPath();x.arc(W-60,70,26,0,6.29);x.fill();x.fillStyle="#0f0e29";x.beginPath();x.arc(W-49,63,23,0,6.29);x.fill();
+    x.fillStyle="#3b2a5c";x.fillRect(FL,FY,FR-FL,H-FY);x.fillStyle="#8d74c9";x.fillRect(FL,FY,FR-FL,3);
+    if(state==="title"){text("moondrop",W/2,150,44);const L=["left click: light shot","right click: heavy shot","shots fire down (button flips it)","knock a crystal into its own color","a struck crystal that lands alone rots","match two in midair to build a chain","hit a white moon with one: full heal","wheel / hold space: speed up","Q restart · R title · Esc pause","","click to begin"];L.forEach((t,i)=>text(t,W/2,205+i*26,15,i===10?"#ffd257":"#cfc6ee"));return}
+    for(const s of shots){path(s.vertices);x.fillStyle=s.big?"#8f93ad":"#eef0ff";x.fill()}
+    for(const g of gems){const p=g.position;x.save();
+      if(g.k<0){x.shadowColor="#fff";x.shadowBlur=18+8*Math.sin(now/120);x.fillStyle="#fffbe8";x.beginPath();x.arc(p.x,p.y,g.r,0,6.29);x.fill();x.restore();text("☾",p.x,p.y+7,20,"#6a5a9a");continue}
+      const col=g.st==="sour"?"#565368":COL[g.k][0];
+      if(g.st==="lit"||g.st==="glow"){x.shadowColor=g.st==="glow"?col:"#fff";x.shadowBlur=g.st==="glow"?26:12}
+      path(g.vertices);x.fillStyle=col;x.fill();x.shadowBlur=0;x.lineWidth=g.st==="lit"||g.st==="glow"?2.5:1.2;x.strokeStyle=g.st==="lit"||g.st==="glow"?"#fff":"rgba(0,0,0,.45)";x.stroke();
+      const v=g.vertices;x.fillStyle="rgba(255,255,255,.28)";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(v[0].x,v[0].y);x.lineTo(v[1].x,v[1].y);x.fill();x.restore()}
+    for(const b of bits){x.globalAlpha=Math.max(0,b.a);x.fillStyle=b.col;x.fillRect(b.x-2,b.y-2,4,4)}
+    for(const p of pops){x.globalAlpha=Math.max(0,p.a);text(p.t,p.x,p.y,16)}x.globalAlpha=1;
+    x.fillStyle="#1a1433";x.fillRect(12,12,200,14);x.fillStyle=hp>55?"#5fe3a1":hp>25?"#ffd257":"#ff5d7a";x.fillRect(12,12,2*hp,14);x.strokeStyle="#8d74c9";x.lineWidth=1.5;x.strokeRect(12,12,200,14);
+    text("score "+score,12,46,15,"#fff","left");text("level "+level,12,H-12,15,"#cfc6ee","left");if(fast)text("▶▶",W-12,H-12,15,"#ffd257","right");
+    if(state==="pause"){text("paused",W/2,H/2,32);text("click to resume",W/2,H/2+30,15)}
+    if(state==="over"){x.fillStyle="rgba(8,5,20,.6)";x.fillRect(0,0,W,H);text("the moon sets",W/2,H/2-10,32);text("score "+score,W/2,H/2+28,20,"#ffd257")}
+    if(state==="load")text("loading...",W/2,H/2,16)};
+  const frame=t=>{if(!alive)return;raf=requestAnimationFrame(frame);const dt=Math.min(50,t-last||0);last=t;
+    if(!c.offsetParent){if(state==="play")state="pause";return}
+    if(state==="play"){music(dt);acc+=dt*(fast?2.5:1);while(acc>=STEP&&state==="play"){acc-=STEP;tick()}}
+    if(state!=="pause"&&M){for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a-=.03}for(const p of pops){p.y-=.6;p.a-=.018}bits=bits.filter(b=>b.a>0);pops=pops.filter(p=>p.a>0)}
+    if(state==="over"&&(overT-=dt)<=0){done(score);return}
+    draw()};
+  c.oncontextmenu=e=>e.preventDefault();
+  c.onpointerdown=e=>{e.preventDefault();c.focus({preventScroll:true});audio();if(state==="title"||state==="pause"){state="play";return}if(state!=="play"||(e.button!==0&&e.button!==2))return;
+    const r=c.getBoundingClientRect();shoot((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,e.button===2||heavy)};
+  c.addEventListener("wheel",e=>{e.preventDefault();fast=e.deltaY>0},{passive:false});
+  const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
+  const kd=e=>{if(!M||typing(e)||!c.offsetParent||e.ctrlKey||e.metaKey||state==="over")return;const k=e.key.toLowerCase();
+    if(k===" "){fast=true}else if(k==="q"){reset();state="play"}else if(k==="r"){reset();state="title"}else if(k==="escape"||k==="p"){if(state==="play")state="pause";else if(state==="pause")state="play"}else return;e.preventDefault();e.stopPropagation()};
+  const ku=e=>{if(e.key===" ")fast=false};
+  document.addEventListener("keydown",kd,true);document.addEventListener("keyup",ku);
+  const hb=btn("shot: light",()=>{heavy=!heavy;hb.textContent="shot: "+(heavy?"heavy":"light")});
+  const db=btn("fire: down",()=>{down=!down;db.textContent="fire: "+(down?"down":"up")});
+  const fb=btn("speed",()=>fast=!fast);const mb=btn("sound: on",()=>{muted=!muted;mb.textContent="sound: "+(muted?"off":"on")});
+  btn("pause",()=>{if(state==="play")state="pause";else if(state==="pause")state="play"});
+  raf=requestAnimationFrame(frame);
+  mdLoad().then(()=>{if(!alive)return;M=window.Matter;reset();state="title"}).catch(()=>{box.append(mk("div","","couldn't load the physics engine. check your connection and reopen the game."))});
+  return()=>{alive=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",kd,true);document.removeEventListener("keyup",ku);if(ac)ac.close().catch(()=>{})};
+}});
 let cl=null;const stop=()=>{cl&&cl();cl=null};
 function finish(g,sc,out,again){stop();const[nm,u,hi]=GM[g];if(sc<0){out.textContent="too early! 😅";return again()}
   const B=J(K("wc_best"),{}),old=B[g],better=old===undefined||(hi?sc>old:sc<old);out.textContent=`${nm}: ${sc} ${u}`+(better?" 🏆 new best!":` (best ${old})`);
@@ -9354,6 +9505,213 @@ fill = function (el, key, m) {
     if (ids.length) addMedia(el, [...new Set(ids)].slice(0, 3));
   } catch {}
 };
+
+/* ===== visual novel sprites: up to 5 per person, one stays attached to your messages, and it "talks" while the text types in =====
+   the picture is stored like any other image (media/<id>), a message only carries the short token [sprite:<id>]
+   your 5 slots live on this device and, if your firebase rules allow it, at sprites/<you> so they follow you around */
+{
+const SPK = /\[sprite:([a-f0-9]{20,32})\]/, SPKG = /\[sprite:[a-f0-9]{20,32}\]\s?/g, MAXS = 5;
+const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+const emptyS = () => ({ slots: Array(MAXS).fill(null), cur: -1 });
+let SS = emptyS(), sFor = "", sWarn = false, sSlot = 0;
+const sKey = () => "wc_spr_" + me.name;
+const fromObj = v => Array.from({ length: MAXS }, (_, i) => (v && RX.test(v[i])) ? v[i] : null);
+const sSave = () => { try { localStorage.setItem(sKey(), JSON.stringify(SS)); } catch {} };
+function sPush() {
+  const o = {}; SS.slots.forEach((id, i) => { if (id) o[i] = id; });
+  const p = Object.keys(o).length ? set(ref(db, "sprites/" + me.name), o) : remove(ref(db, "sprites/" + me.name));
+  p.catch(() => { if (!sWarn) { sWarn = true; toast("sprites are saved on this device only (add a firebase rule for \"sprites\" to sync them)", 4500); } });
+}
+function sInit() {
+  if (typeof me === "undefined" || !me || sFor === me.name) return; sFor = me.name; SS = emptyS();
+  try {
+    const v = JSON.parse(localStorage.getItem(sKey()));
+    if (v && Array.isArray(v.slots)) SS = { slots: fromObj(v.slots), cur: Number.isInteger(v.cur) && v.cur >= 0 && v.cur < MAXS ? v.cur : -1 };
+  } catch {}
+  if (SS.cur >= 0 && !SS.slots[SS.cur]) SS.cur = -1;
+  sBtn();
+  const who = me.name;
+  get(ref(db, "sprites/" + who)).then(s => {
+    const v = s.val(); if (!v || sFor !== who || SS.slots.some(Boolean)) return;
+    SS.slots = fromObj(v); sSave(); sBtn(); if (SP.classList.contains("open")) sDraw();
+  }).catch(() => {});
+}
+
+/* ---- turning an upload into a sprite: scaled down, transparent margins trimmed so it stands flush on the bottom ---- */
+async function sFile(f) {
+  if (!/^image\//.test(f.type)) { toast("that's not an image"); return null; }
+  if (f.type === "image/gif") { // animated gifs are kept as they are
+    if (f.size > 1500000) { toast("that gif is too big for a sprite (max 1.5mb)", 4000); return null; }
+    return await readURL(f);
+  }
+  const src = URL.createObjectURL(f);
+  try {
+    const im = await new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+    let best = "";
+    for (const [dim, q] of [[640, .88], [520, .78], [400, .7], [300, .6]]) {
+      const k = Math.min(1, dim / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+      let c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+      try {
+        const d = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < x0 || y1 < y0) { toast("that image looks empty"); return null; }
+        if (x1 - x0 + 1 < w || y1 - y0 + 1 < h) {
+          const cw = x1 - x0 + 1, ch = y1 - y0 + 1, c2 = document.createElement("canvas"); c2.width = cw; c2.height = ch;
+          c2.getContext("2d").drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch); c = c2;
+        }
+      } catch {}
+      best = c.toDataURL("image/webp", q); if (best.length < 380000) break;
+    }
+    return best;
+  } catch { toast("couldn't read that image"); return null; } finally { URL.revokeObjectURL(src); }
+}
+async function sAdd(i, f) {
+  toast("uploading sprite...", 1500);
+  const u = await sFile(f); if (!u) return;
+  const id = mid(u); if (!(await putMedia(id, u, u.startsWith("data:image/gif")))) return;
+  SS.slots[i] = id; SS.cur = i; sSave(); sPush(); sBtn(); sDraw(); toast("sprite " + (i + 1) + " saved ✅");
+}
+function sDel(i) {
+  SS.slots[i] = null; if (SS.cur === i) SS.cur = -1;
+  sSave(); sPush(); sBtn(); sDraw(); toast("sprite removed (old messages keep theirs)");
+}
+function sPick(i, quiet) {
+  SS.cur = i; sSave(); sBtn(); if (SP.classList.contains("open")) sDraw();
+  if (!quiet) toast(i < 0 ? "sprite off" : "sprite " + (i + 1) + " is on 🎭", 1200);
+}
+
+/* ---- composer button + picker ---- */
+const sB = document.createElement("button"); sB.id = "sprBtn"; sB.type = "button"; sB.textContent = "🎭"; mb.before(sB); tw(sB);
+const SP = document.createElement("div"); SP.id = "sprP";
+SP.innerHTML = `<div class="spt"><b>sprites</b><small id="sprN"></small></div><div id="sprG"></div>
+<div class="row"><button type="button" id="sprNone">no sprite</button></div>
+<small>pick one and it stands next to every message you send, and talks while the text types in. alt+1 to alt+5 swaps, alt+0 turns it off. click a sprite in chat to skip or replay its talking. png or webp with a transparent background looks best.</small>
+<input type="file" id="sprF" accept="image/*" hidden>`;
+document.querySelector("footer").append(SP); tw(SP);
+function sBtn() {
+  const id = SS.cur >= 0 ? SS.slots[SS.cur] : null; sB.classList.toggle("on", !!id);
+  sB.title = id ? "sprite " + (SS.cur + 1) + " is on (alt+1-5 swaps, alt+0 turns it off)" : "visual novel sprites";
+  if (!id) { sB.textContent = "🎭"; tw(sB); return; }
+  getMedia(id).then(o => {
+    if (SS.slots[SS.cur] !== id || !o || !safeImg(o.u)) return;
+    const im = new Image(); im.className = "thumb"; im.alt = ""; im.src = o.u; sB.replaceChildren(im);
+  });
+}
+function sDraw() {
+  const g = SP.querySelector("#sprG"); g.replaceChildren();
+  SS.slots.forEach((id, i) => {
+    const c = document.createElement("div"), n = document.createElement("i"); n.textContent = i + 1;
+    c.className = "sps" + (i === SS.cur ? " on" : "") + (id ? "" : " empty"); c.append(n);
+    if (id) {
+      getMedia(id).then(o => { if (!o || !safeImg(o.u) || !c.isConnected) return; const im = new Image(); im.alt = ""; im.src = o.u; c.prepend(im); });
+      const x = document.createElement("button"); x.type = "button"; x.className = "spx"; x.textContent = "✕"; x.title = "remove this sprite";
+      x.onclick = e => { e.stopPropagation(); sDel(i); }; c.append(x);
+      c.title = i === SS.cur ? "on. click to turn off" : "click to use this sprite";
+      c.onclick = () => sPick(i === SS.cur ? -1 : i);
+    } else {
+      c.append(document.createTextNode("+")); c.title = "add a sprite";
+      c.onclick = () => { sSlot = i; SP.querySelector("#sprF").click(); };
+    }
+    g.append(c);
+  });
+  SP.querySelector("#sprN").textContent = SS.slots.filter(Boolean).length + " / " + MAXS;
+}
+sB.onclick = e => {
+  e.stopPropagation(); sInit();
+  document.getElementById("picker")?.classList.remove("open"); P.classList.remove("open");
+  SP.classList.toggle("open"); if (SP.classList.contains("open")) sDraw();
+};
+SP.querySelector("#sprNone").onclick = () => sPick(-1);
+SP.querySelector("#sprF").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) sAdd(sSlot, f); };
+SP.addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", e => { if (!SP.contains(e.target) && !sB.contains(e.target)) SP.classList.remove("open"); });
+mb.addEventListener("click", () => SP.classList.remove("open"));
+document.getElementById("emojiBtn")?.addEventListener("click", () => SP.classList.remove("open"));
+msg.addEventListener("keydown", e => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const k = /^Digit([0-5])$/.exec(e.code); if (!k) return;
+  e.preventDefault(); sInit(); const n = +k[1];
+  if (n === 0) return sPick(-1);
+  if (!SS.slots[n - 1]) return toast("sprite slot " + n + " is empty");
+  sPick(n - 1);
+});
+const sWait = setInterval(() => { if (typeof me !== "undefined" && me) { clearInterval(sWait); sInit(); } }, 500);
+/* send() asks for this: the token to put in front of the message, or "" when no sprite is on */
+window.__wcSprTok = () => { sInit(); const id = SS.cur >= 0 ? SS.slots[SS.cur] : null; return id ? "[sprite:" + id + "]" : ""; };
+
+/* ---- showing a sprite next to a message, and typing the text in while it talks ---- */
+function vnType(el, spr) {
+  const t = el.querySelector(".bubble .text"); if (!t || RM.matches) return;
+  if (el.__vn) el.__vn.end();
+  if (t.querySelector("pre,table")) return; // code and tables just appear
+  const units = [], back = []; let iv = 0, i = 0, pause = 0, ended = false;
+  const ctl = { end() {
+    if (ended) return; ended = true; clearInterval(iv);
+    units.forEach(u => u.classList.remove("vnh")); back.forEach(([w, c]) => { if (w.isConnected) w.replaceWith(c); });
+    spr.classList.remove("talk"); if (el.__vn === ctl) el.__vn = null;
+  } };
+  const walk = n => {
+    for (const c of [...n.childNodes]) {
+      if (c.nodeType === 3) {
+        if (!c.nodeValue) continue;
+        const w = document.createElement("span"); w.className = "vnw";
+        for (const ch of c.nodeValue) { const x = document.createElement("span"); x.className = "vnh"; x.textContent = ch; w.append(x); units.push(x); }
+        c.replaceWith(w); back.push([w, c]);
+      } else if (c.nodeType === 1) { if (c.tagName === "IMG") { c.classList.add("vnh"); units.push(c); } else walk(c); }
+    }
+  };
+  walk(t);
+  if (!units.length || units.length > 700) { ctl.end(); return; }
+  el.__vn = ctl;
+  const step = Math.max(1, Math.ceil(units.length / 150)); // long messages still finish in about 4.5 seconds
+  const tick = () => {
+    if (!t.isConnected) return ctl.end();
+    if (pause > 0) { pause--; spr.classList.remove("talk"); return; }
+    spr.classList.add("talk"); let last = "";
+    for (let k = 0; k < step && i < units.length; k++, i++) { units[i].classList.remove("vnh"); last = units[i].textContent; }
+    if (i >= units.length) return ctl.end();
+    if (/[.!?…]/.test(last)) pause = 6; else if (/[,;:]/.test(last)) pause = 3;
+  };
+  iv = setInterval(tick, 30); tick();
+}
+function vnShow(el, m, id) {
+  const b = el.querySelector(":scope > .bubble"); if (!b) return;
+  const mine = el.classList.contains("user"); let s = el.querySelector(":scope > .spr");
+  if (!s) {
+    s = document.createElement("div"); s.className = "spr ld";
+    const im = document.createElement("img"); im.alt = ""; im.draggable = false; im.referrerPolicy = "no-referrer"; s.append(im);
+    b[mine ? "after" : "before"](s);
+    s.onclick = () => { if (el.__vn) el.__vn.end(); else vnType(el, s); };
+  }
+  el.classList.add("vn");
+  const fresh = !window.__wcPrepend && loaded && !el.__vnSeen && Date.now() - (m.ts || 0) < 15000 && document.visibilityState === "visible";
+  el.__vnSeen = 1;
+  if (s.dataset.id !== id) {
+    s.dataset.id = id; s.classList.add("ld");
+    getMedia(id).then(o => {
+      if (s.dataset.id !== id || !s.isConnected) return;
+      const drop = () => { s.remove(); el.classList.remove("vn"); };
+      if (!o || !safeImg(o.u)) return drop();
+      const im = s.firstChild; im.onerror = drop; im.onload = () => s.classList.remove("ld"); im.src = o.u;
+    });
+  }
+  if (fresh) vnType(el, s);
+}
+const _fillV = fill;
+fill = function (el, key, m) {
+  const txt = typeof m.text === "string" ? m.text : "", hit = txt.match(SPK);
+  if (el.__kids) return _fillV(el, key, m); // hidden message: redone with the real text when it comes back
+  if (!hit) {
+    if (el.__vn) el.__vn.end();
+    const o = el.querySelector(":scope > .spr"); if (o) { o.remove(); el.classList.remove("vn"); }
+    return _fillV(el, key, m);
+  }
+  _fillV(el, key, { ...m, text: txt.replace(SPKG, "").trim() });
+  msgs[key] = m; // keep the real text (token included) for editing
+  try { vnShow(el, m, hit[1]); } catch (e) { console.error(e); }
+};
+}
 }
 /* ===================================================================
    wolflock: 9-dot pattern lock. the lock lives in firebase at "siteLock"
