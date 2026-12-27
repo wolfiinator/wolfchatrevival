@@ -42,6 +42,13 @@ button:active{transform:translateY(1px) scale(.97)}
 .user .bubble{background:linear-gradient(color-mix(in srgb,var(--bd) 55%,#000),color-mix(in srgb,var(--bd) 30%,#000))}
 .name{font-size:11px;margin-bottom:5px;color:var(--nm,#93c5fd)}
 .owner-star{color:orange;margin-left:4px}
+#panel .cb2 label.botsw{justify-content:space-between;gap:12px;margin:14px 0 4px;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;font-size:11px;opacity:1;cursor:pointer}
+.botsw small{display:block;opacity:.65;font-size:10px}
+#panel .botsw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:36px;height:20px;margin:0;padding:0;border:1px solid var(--bd);border-radius:10px;background:#000;cursor:pointer;transition:background .2s}
+#panel .botsw input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#94a3b8;transition:transform .2s,background .2s}
+#panel .botsw input:checked{background:var(--glow)}
+#panel .botsw input:checked::after{transform:translateX(16px);background:#fff}
+.bot-tag{display:inline-block;margin-left:5px;padding:0 5px;border:1.5px solid currentColor;border-radius:5px;font-size:9px;font-weight:700;line-height:13px;letter-spacing:.5px;vertical-align:middle}
 .time{font-size:9px;opacity:.6;margin-top:5px;text-align:right}
 .del{position:absolute;top:-10px;right:-10px;padding:2px 5px;font-size:10px;opacity:0;background:#000;border-color:#555}
 .bubble:hover .del{opacity:1}
@@ -1889,6 +1896,7 @@ service firebase.storage {
 <details class="card" open><summary>about you</summary><div class="cb2">
     <label>display name</label><input type="text" id="fDisplay" placeholder="display name">
     <label>pronouns</label><input type="text" id="fPro" placeholder="e.g. he/him">
+    <label class="modtoggle botsw acct-only"><span>bot account<small>shows a BOT tag next to your name</small></span><input type="checkbox" id="fBot" role="switch"></label>
     <label>bio <span style="opacity:.6">(basic html allowed · 2000 chars)</span></label><textarea id="fBio" placeholder="write something cool... try &lt;b&gt;bold&lt;/b&gt;, &lt;a href=&quot;https://...&quot;&gt;links&lt;/a&gt;, &lt;img src=&quot;https://...&quot;&gt;"></textarea>
     <label>status</label><input type="text" id="fStatus" placeholder="what's on your mind?">
     <label>favorite song</label><input type="text" id="fSong" placeholder="song - artist">
@@ -2711,7 +2719,7 @@ function cleanProfile(d) {
   return {
     name: d.dev === true ? (s("name", 20) || s("username", 20)).replace(/[\u0000-\u001f\u007f.$#\[\]\/]/g, "") : (s("name", 20) || s("username", 20)).replace(/[^\w\u00e0-\u00f6\u00f8-\u00ff-]/g, ""),
     ...(d.dev === true ? { dev: true } : {}),
-    displayName: s("displayName", 160), pronouns: s("pronouns", 20), decor: okDecor(d.decor) ? d.decor : "", bio: s("bio", 2000), status: s("status", 200),
+    bot: d.bot === true, displayName: s("displayName", 160), pronouns: s("pronouns", 20), decor: okDecor(d.decor) ? d.decor : "", bio: s("bio", 2000), status: s("status", 200),
     pfp: im("pfp"), banner: im("banner"),
     color: hex(s("color", 7) || s("profileColor", 7)) || "#1e3a8a",
     bg: hex(s("bg", 7) || s("profileCardBg", 7)) || "#111827",
@@ -2859,7 +2867,7 @@ $("bdAdd").onclick = () => {
 
 function hydrate() {
   try { window.__wcPaintPrivacy?.(); } catch {}
-  $("fName").value = ed().name; $("fDisplay").value = ed().displayName; $("fPro").value = ed().pronouns;
+  $("fName").value = ed().name; $("fDisplay").value = ed().displayName; $("fPro").value = ed().pronouns; $("fBot").checked = me.bot === true;
   $("fBio").value = ed().bio; $("fStatus").value = ed().status; $("fSong").value = ed().favSong; $("fLoc").value = ed().location; $("fBday").value = ed().birthday; $("fInt").value = ed().interests; $("fNameColor").value = ed().nameColor || "#93c5fd";
   $("fWeb").value = ed().website; $("fGit").value = ed().github; $("fBadges").value = ed().badges.join(", "); try { bdLoad(); } catch {}
   $("fJoin").value = (ed().joinDate || "").slice(0, 10); $("fColor").value = ed().color; $("fBg").value = ed().bg;
@@ -3312,6 +3320,7 @@ function cleanAs(a) {
   const t = (v, n) => typeof v === "string" ? v.slice(0, n) : "", u = t(a.pfp, 500), c = a.crop || {}, nn = (v, lo, hi, d) => Number.isFinite(+v) && v !== null ? Math.min(hi, Math.max(lo, +v)) : d;
   return { n: t(a.n, 40), p: t(a.p, 20), pfp: /^https:\/\/\S+$/i.test(u) ? u : "", crop: { x: nn(c.x, 0, 100, 50), y: nn(c.y, 0, 100, 50), z: nn(c.z, 1, 4, 1) }, c: /^#[0-9a-f]{6}$/i.test(a.c || "") ? a.c : "", f: nn(a.f, 0, 3, 1) | 0, uc: a.uc === true, up: a.up === true, sp: a.sp === true, tag: t(a.tag, 24) };
 }
+function botTag(n, p) { if (p?.bot !== true) return; const s = document.createElement("span"); s.className = "bot-tag"; s.textContent = "BOT"; n.append(s); }
 function wcAsName(n, as, real) {
   const sm = t => { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = t; n.append(s); };
   if (as.f === 2) { imgInto(n, real); sm(" (" + as.n + ")"); } else imgInto(n, as.n);
@@ -3334,6 +3343,7 @@ function paint(el) {
   if (as) { wcAsName(n, as, p.displayName || el.dataset.name); n.style.color = as.uc && as.c ? as.c : hex(p.nameColor); n.title = "sent by " + el.dataset.name; }
   else { imgInto(n, p.displayName || el.dataset.name); n.style.color = hex(p.nameColor); n.removeAttribute("title"); }
   if (!as && !p._ap && pr.on && pr.name) { const s = document.createElement("small"); s.className = "pl-alt"; s.textContent = " (" + pr.name + ")"; n.append(s); }
+  botTag(n, el.dataset.name === me.name ? me : p);
   if (el.dataset.name === OWNER) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "owner"; s.textContent = "★"; n.append(s); }
   if (BOOKMARKED.includes(String(el.dataset.name).trim().toLowerCase())) { const s = document.createElement("span"); s.className = "owner-star"; s.dataset.tip = "of the record"; s.textContent = "🔖"; n.append(s); }
   tw(n);
@@ -4260,7 +4270,7 @@ function paintUbar() {
   window.__paintCoins?.();
   const who = activeAlt()?.p || me;
   $("ubAv").src = safeImg(who.pfp) || avatar(who.name);
-  imgInto($("ubName"), who.displayName || who.name); setDecor($("ubDecor"), who.decor);
+  imgInto($("ubName"), who.displayName || who.name); botTag($("ubName"), who); setDecor($("ubDecor"), who.decor);
   { const g = myGame(), m = mineAct.mus || mineAct.lb; $("ubSt").textContent = ST[myStatus][1] + (actShare && myStatus !== "invisible" ? (g ? " · 🎮 " + g.n : m ? " · 🎧 " + m.n : "") : ""); }
   $("ubDot").className = dotCls(sender());
 }
@@ -4938,6 +4948,7 @@ $("saveProfile").onclick = async () => {
     joinDate: $("fJoin").value ? new Date($("fJoin").value).toISOString() : T.joinDate
   });
   Object.assign(T, pcxRead());
+  if (!C.alt) T.bot = $("fBot").checked;
   if (C.alt) { T.fx = { b: $("fxSel").value, pm: $("fxPm").value.trim() }; const h = $("fName").value.trim().toLowerCase(); if (h && h !== altEd.handle() && !(await altEd.setHandle(h))) return; }
   await C.save(); toast(C.alt ? "alter profile saved ✅" : "profile saved ✅"); if (!C.alt) try { window.__wcChk?.(); } catch {}
 };
@@ -5056,7 +5067,7 @@ async function openProfile(name) {
   { const g = self ? me : p; $("pGSn").textContent = window.__wcGS ? window.__wcGS.total(g.ach, g.gsBonus) : 0; $("pGS").style.display = p.archiveOf ? "none" : ""; }
   $("pBanner").style.backgroundImage = safeImg(p.banner) ? `url("${p.banner}")` : "";
   $("pDot").className = dotCls(name); setDecor($("pDecor"), (self ? me : p).decor);
-  imgInto($("pDisplay"), p.displayName || name); $("pUser").textContent = p.archiveOf ? archLbl(p) : name + (main !== name ? " · alter of @" + main : ""); imgInto($("pPro"), p.pronouns ? "• " + p.pronouns : "");
+  imgInto($("pDisplay"), p.displayName || name); botTag($("pDisplay"), self ? me : p); $("pUser").textContent = p.archiveOf ? archLbl(p) : name + (main !== name ? " · alter of @" + main : ""); imgInto($("pPro"), p.pronouns ? "• " + p.pronouns : "");
   $("pBadges").replaceChildren(...(p.badges || []).map(b => mk("span", "bdg", bdLbl(b))));
   imgInto($("pStatus"), p.status || ""); paintAct($("pAct"), name);
   $("pBio").replaceChildren(sanitizeBio(p.bio || "no bio set.")); $("pBio").scrollTop = 0; $("pBio").parentElement.hidden = !p.bio;
@@ -5107,7 +5118,7 @@ function openMini(name, anchor) {
   $("mAvatar").src = safeImg(p.pfp) || avatar(name); $("mDot").className = dotCls(name); setDecor($("mDecor"), (self ? me : p).decor);
   $("mDecBtn").hidden = !self; $("mDecBtn").onclick = () => { closeMini(); openDecor(); };
   $("mSwitch").hidden = !isMine(name); $("mSwitch").onclick = () => { closeMini(); openAcc(); };
-  imgInto($("mStatus"), p.status || ""); imgInto($("mDisplay"), p.displayName || name);
+  imgInto($("mStatus"), p.status || ""); imgInto($("mDisplay"), p.displayName || name); botTag($("mDisplay"), self ? me : p);
   $("mUser").textContent = p.archiveOf ? archLbl(p) : name + (mainOf(name) !== name ? " · alter of @" + mainOf(name) : ""); imgInto($("mPro"), p.pronouns ? "• " + p.pronouns : ""); $("mGSn").textContent = window.__wcGS ? window.__wcGS.total(p.ach, p.gsBonus) : 0; $("mGS").style.display = p.archiveOf ? "none" : "";
   $("mBadges").replaceChildren(...(p.badges || []).map(b => mk("span", "bdg", bdLbl(b)))); $("mBadges").hidden = !(p.badges || []).length;
   $("mBio").replaceChildren(sanitizeBio(String(p.bio || "").replace(/<\/?(br|p|div|li|h\d|tr)\b[^>]*>/gi, " "))); $("mBio").hidden = !p.bio; paintAct($("mAct"), name); $("mFull").hidden = (p.bio || "").length < 90;
@@ -8211,6 +8222,87 @@ Object.assign(G,{moondrop(box,done){
   raf=requestAnimationFrame(frame);
   mdLoad().then(()=>{if(!alive)return;M=window.Matter;reset();state="title"}).catch(()=>{box.append(mk("div","","couldn't load the physics engine. check your connection and reopen the game."))});
   return()=>{alive=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",kd,true);document.removeEventListener("keyup",ku);if(ac)ac.close().catch(()=>{})};
+}});
+/* ===== shut the box: roll, then shut tiles that add up to the roll. lowest leftover wins ===== */
+Object.assign(GM,{shutbox:["🎲 shut the box","left",0]});
+Object.assign(G,{shutbox(box,done){
+  const open=new Set([1,2,3,4,5,6,7,8,9]),picked=new Set();let dice=[0,0],need=0,over=false,timer=0;
+  const wrap=mk("div"),tiles=mk("div"),felt=mk("div"),info=mk("div"),bar=mk("div","row");
+  wrap.style.cssText="max-width:380px;border:6px solid #7a4a21;border-radius:10px;background:#14532d;padding:10px;box-shadow:inset 0 0 18px rgba(0,0,0,.6)";
+  tiles.style.cssText="display:grid;grid-template-columns:repeat(9,1fr);gap:3px;perspective:400px";
+  felt.style.cssText="display:flex;justify-content:center;align-items:center;gap:12px;min-height:86px";
+  info.style.cssText="text-align:center;color:#fff;min-height:36px;font-size:13px";
+  bar.style.cssText="justify-content:center;gap:8px;margin-top:6px";
+  const sum=s=>[...s].reduce((a,b)=>a+b,0);
+  /* can some of the numbers in a add up to exactly t? */
+  const fits=(a,t)=>t===0||a.some((n,i)=>n<=t&&fits(a.slice(i+1),t-n));
+  const free=()=>[...open].filter(n=>!picked.has(n));
+  const usable=n=>{const r=need-sum(picked)-n;return r>=0&&fits(free().filter(m=>m!==n),r)};
+  const tb=[1,2,3,4,5,6,7,8,9].map(n=>{const t=mk("button","",String(n));t.type="button";t.onclick=()=>pick(n);tiles.append(t);return t});
+  const die=v=>{const d=mk("div"),on={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
+    d.style.cssText="width:56px;height:56px;padding:6px;box-sizing:border-box;border-radius:10px;background:#f8fafc;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)";
+    d.setAttribute("aria-label","die showing "+v);
+    for(let i=0;i<9;i++){const p=mk("span");p.style.cssText=`place-self:center;width:10px;height:10px;border-radius:50%;background:${on.includes(i)?"#111":"transparent"}`;d.append(p)}return d};
+  const two=mk("button","","roll 2 dice"),one=mk("button","","roll 1 die");two.type=one.type="button";two.onclick=()=>roll(2);one.onclick=()=>roll(1);bar.append(two,one);
+  const oneOk=()=>![7,8,9].some(n=>open.has(n));
+  const draw=()=>{tb.forEach((t,i)=>{const n=i+1,up=open.has(n),sel=picked.has(n),ok=!over&&need>0&&up&&(sel||usable(n));
+      t.disabled=!ok;t.setAttribute("aria-pressed",sel);
+      t.style.cssText=`min-width:0;padding:0;height:58px;font-size:18px;font-weight:bold;border-radius:4px;transform-origin:bottom;transition:transform .3s,opacity .3s;color:#3b2207;background:${sel?"#fbbf24":"#f1d9a7"};border:2px solid ${sel?"#fff":"#7a4a21"};opacity:${!up?.3:ok||!need?1:.65};transform:${up?(sel?"translateY(-4px)":"none"):"rotateX(68deg)"}`});
+    two.disabled=over||need>0;one.disabled=over||need>0||!oneOk();one.hidden=!oneOk()};
+  const roll=k=>{if(over||need||(k===1&&!oneOk()))return;
+    dice=Array.from({length:k},()=>rn(6)+1);need=dice[0]+(dice[1]||0);felt.replaceChildren(...dice.map(die));
+    if(fits([...open],need))info.textContent=`rolled ${need}: tap tiles that add up to ${need}`;
+    else{over=true;const left=sum(open);info.textContent=`rolled ${need}, no moves. ${left} left`;timer=setTimeout(()=>done(left),2200)}
+    draw()};
+  const pick=n=>{if(over||!need||!open.has(n))return;
+    if(picked.has(n))picked.delete(n);else if(usable(n))picked.add(n);else return;
+    const s=sum(picked);
+    if(s===need){picked.forEach(m=>open.delete(m));picked.clear();need=0;
+      if(!open.size){over=true;info.textContent="you shut the box! 🎉";window.__confetti?.();timer=setTimeout(()=>done(0),2200)}
+      else info.textContent=oneOk()?"nice. roll 1 die or 2":"nice. roll again"}
+    else info.textContent=s?`${s} picked, ${need-s} more to go`:`rolled ${need}: tap tiles that add up to ${need}`;
+    draw()};
+  const key=e=>{if(!wrap.offsetParent||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+    if(/^[1-9]$/.test(e.key))pick(+e.key);else if(e.key.toLowerCase()==="r")roll(2);else if(e.key.toLowerCase()==="e")roll(1)};
+  document.addEventListener("keydown",key);
+  info.textContent="roll the dice to start";
+  wrap.append(tiles,felt,info,bar);
+  box.append(wrap,mk("div","","shut tiles that add up to your roll. lowest leftover wins. keys: 1-9, r = 2 dice, e = 1 die"));
+  draw();
+  return()=>{over=true;clearTimeout(timer);document.removeEventListener("keydown",key)}
+}});
+/* ===== candy clock: swap sweets, line up 3+, matches add time ===== */
+Object.assign(GM,{candyclock:["🍬 candy clock","pts",1]});
+Object.assign(G,{candyclock(box,done){
+  const N=7,S=["🍩","🍪","🍬","🍫","🧁","🍓"];let a=[],sel=-1,sc=0,left=60,lock=false,dead=false,sx,sy,from=-1;const T=new Set();
+  const later=(f,ms)=>{const t=setTimeout(()=>{T.delete(t);if(!dead)f()},ms);T.add(t)};
+  const info=mk("div"),bar=mk("div"),fill=mk("div"),bd=mk("div");
+  bar.style.cssText="height:10px;max-width:320px;background:#000;border:1px solid var(--bd);border-radius:5px;overflow:hidden;margin:4px 0 8px";
+  fill.style.cssText="height:100%;background:var(--glow)";bar.append(fill);
+  bd.style.cssText="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:320px;touch-action:none;user-select:none";
+  const hud=()=>{info.textContent=`score ${sc} · ${Math.ceil(left)}s`;fill.style.width=Math.min(100,left/60*100)+"%"};
+  const hits=()=>{const h=new Set();for(let i=0;i<N*N;i++)for(const [st,ok] of [[1,i%N<N-2],[N,i<N*(N-2)]])if(ok&&a[i]===a[i+st]&&a[i]===a[i+2*st])h.add(i).add(i+st).add(i+2*st);return h};
+  const near=(i,j)=>Math.abs(i%N-j%N)+Math.abs((i/N|0)-(j/N|0))===1;
+  const swap=(i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
+  const movable=()=>a.some((_,i)=>[i%N<N-1?i+1:-1,i<N*(N-1)?i+N:-1].some(j=>{if(j<0)return false;swap(i,j);const ok=hits().size>0;swap(i,j);return ok}));
+  const fresh=()=>{do{a=Array.from({length:N*N},()=>rn(S.length))}while(hits().size||!movable())};
+  const cells=Array.from({length:N*N},(_,i)=>{const c=mk("button");c.type="button";
+    c.onpointerdown=e=>{e.preventDefault();from=i;sx=e.clientX;sy=e.clientY;c.releasePointerCapture?.(e.pointerId)};
+    c.onclick=()=>{if(lock)return;if(sel>=0&&near(sel,i))return attempt(sel,i);sel=sel===i?-1:i;draw()};bd.append(c);return c});
+  bd.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy,i=from;from=-1;if(lock||i<0||Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+    const j=Math.abs(dx)>Math.abs(dy)?i+Math.sign(dx):i+N*Math.sign(dy);if(j>=0&&j<N*N&&near(i,j))attempt(i,j)};
+  const draw=(gone=new Set())=>cells.forEach((c,i)=>{c.textContent=S[a[i]];c.style.cssText=`aspect-ratio:1;padding:0;min-width:0;font-size:24px;border-radius:8px;transition:transform .15s,opacity .15s;background:${i===sel?"var(--glow)":"#111827"};opacity:${gone.has(i)?.2:1};transform:${gone.has(i)?"scale(.6)":"none"}`});
+  const attempt=(i,j)=>{sel=-1;lock=true;swap(i,j);draw();
+    if(!hits().size)return later(()=>{swap(i,j);lock=false;draw()},220);later(()=>resolve(1),150)};
+  const resolve=chain=>{const h=hits();
+    if(!h.size){if(!movable()){fresh();toast("no moves, reshuffled",1500)}lock=false;return draw()}
+    sc+=h.size*10*chain;left=Math.min(60,left+h.size*.4+(chain-1));draw(h);hud();
+    later(()=>{for(let x=0;x<N;x++){const col=[];for(let y=N-1;y>=0;y--)if(!h.has(y*N+x))col.push(a[y*N+x]);for(let y=N-1,k=0;y>=0;y--,k++)a[y*N+x]=k<col.length?col[k]:rn(S.length)}
+      draw();later(()=>resolve(chain+1),180)},200)};
+  const clock=setInterval(()=>{if(!bd.offsetParent)return;left-=.1*(1+sc/5000);if(left<=0){left=0;hud();dead=true;clearInterval(clock);return done(sc)}hud()},100);
+  box.append(info,bar,bd,mk("div","","swipe, or tap two neighbours. line up 3 or more to add time."));
+  fresh();draw();hud();
+  return()=>{dead=true;clearInterval(clock);T.forEach(clearTimeout)}
 }});
 let cl=null;const stop=()=>{cl&&cl();cl=null};
 function finish(g,sc,out,again){stop();const[nm,u,hi]=GM[g];if(sc<0){out.textContent="too early! 😅";return again()}
